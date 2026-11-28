@@ -5,721 +5,120 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Symulator Planowania Partii Produkcyjnej (Lot Sizing)</title>
   <style>
-    @page {
-      size: A4 portrait;
-      margin: 8mm 10mm;
-    }
-
+    @page { size: A4 portrait; margin: 8mm 10mm; }
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --navy: #0f172a;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --border: #cbd5e1;
-      --soft: #f8fafc;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --navy: #0f172a;
+      --success: #16a34a; --danger: #dc2626; --border: #cbd5e1; --soft: #f8fafc;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding: 18px;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; padding: 18px; }
+    .container { max-width: 1280px; margin: 0 auto; }
     header.top-header {
-      background: linear-gradient(135deg, #0b192c, #172554);
-      color: #ffffff;
-      padding: 18px 24px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-badge {
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.9rem;
-      padding: 10px 12px;
-      border-radius: 10px;
-      letter-spacing: 0.5px;
-    }
-
-    header.top-header h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-    }
-
-    header.top-header p {
-      font-size: 0.86rem;
-      color: #cbd5e1;
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .nav-btn {
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .nav-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-report {
-      background: var(--success);
-      border: none;
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-report:hover {
-      background: #15803d;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-
-    .card-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card h2 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--navy);
-    }
-
-    .btn {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 7px 13px;
-      border-radius: 7px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      background: #cbd5e1;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-success:hover {
-      background: #15803d;
-    }
-
-    .params-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
-    .param-box {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 12px;
-    }
-
-    .param-box label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #1e293b;
-    }
-
-    .param-hint {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .demand-grid {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(105px, 1fr));
-      gap: 10px;
-      overflow-x: auto;
-    }
-
-    .demand-cell {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .demand-cell span {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 5px;
-    }
-
-    .num-box {
-      display: inline-flex;
-      align-items: stretch;
-      height: 32px;
-      width: 100%;
-      border: 1px solid #64748b;
-      border-radius: 6px;
-      background: #ffffff;
-      overflow: hidden;
-    }
-
-    .num-box.table-num {
-      width: 108px;
-      height: 32px;
-      border-color: #eab308;
-      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25);
-    }
-
-    .num-box.inline-num {
-      width: 140px;
-    }
-
-    .num-input {
-      width: 100%;
-      min-width: 0;
-      border: none;
-      outline: none;
-      padding: 0 6px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text);
-      text-align: right;
-      background: #ffffff;
-    }
-
-    .spin-col {
-      display: flex;
-      flex-direction: column;
-      width: 24px;
-      flex-shrink: 0;
-      border-left: 1px solid #94a3b8;
-      background: #e2e8f0;
-    }
-
-    .spin-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: #0f172a;
-      font-size: 9px;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      user-select: none;
-    }
-
-    .spin-btn:first-child {
-      border-bottom: 1px solid #94a3b8;
-    }
-
-    .spin-btn:hover {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .methods-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .method-tab {
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .method-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table.mrp-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-
-    table.mrp-table thead th {
-      background: var(--navy);
-      color: #ffffff;
-      padding: 10px 8px;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      border: 1px solid #1e293b;
-    }
-
-    table.mrp-table thead th.sum-col {
-      background: #020617;
-    }
-
-    table.mrp-table tbody td {
-      border: 1px solid var(--border);
-      padding: 8px;
-      text-align: right;
-      vertical-align: middle;
-    }
-
-    table.mrp-table tbody td.label-col {
-      text-align: left;
-      font-weight: 600;
-      background: var(--soft);
-      min-width: 185px;
-    }
-
-    table.mrp-table tbody td.sum-cell {
-      font-weight: 700;
-      background: #f8fafc;
-    }
-
-    table.mrp-table tbody tr.manual-row {
-      background: #fffbeb;
-    }
-
-    table.mrp-table tbody tr.total-row td {
-      background: var(--navy);
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    table.mrp-table tbody tr.total-row td.label-col {
-      color: var(--navy);
-      background: #e2e8f0;
-    }
-
-    table.mrp-table tbody tr.total-row td.sum-cell {
-      background: #020617;
-      color: #facc15;
-    }
-
-    .shortage-cell {
-      background: #fef2f2 !important;
-      color: var(--danger) !important;
-      font-weight: 700;
-    }
-
-    .manual-banner {
-      margin-top: 12px;
-      background: #fef9c3;
-      border: 1px solid #fde047;
-      border-radius: 9px;
-      padding: 12px 14px;
-    }
-
-    .manual-banner p {
-      font-size: 0.85rem;
-      color: #422006;
-      margin-bottom: 8px;
-    }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .kpi-box {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 11px;
-      text-align: center;
-    }
-
-    .kpi-box .k-label {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .kpi-box .k-val {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-top: 3px;
-    }
-
-    .chart-row {
-      display: grid;
-      grid-template-columns: 185px 1fr 90px;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 9px;
-      font-size: 0.84rem;
-    }
-
-    .bar-bg {
-      height: 20px;
-      background: #e2e8f0;
-      border-radius: 5px;
-      overflow: hidden;
-      display: flex;
-    }
-
-    .bar-s {
-      background: #2563eb;
-      height: 100%;
-    }
-
-    .bar-h {
-      background: #f59e0b;
-      height: 100%;
-    }
-
-    .a4-sheet {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 18px;
-    }
-
-    .task-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 13px;
-      margin-bottom: 9px;
-      background: #fcfcfd;
-    }
-
-    .task-item h3 {
-      font-size: 0.96rem;
-      color: #1d4ed8;
-      margin-bottom: 3px;
-    }
-
-    .task-item p {
-      font-size: 0.85rem;
-      color: #1e293b;
-      margin-bottom: 7px;
-    }
-
-    .task-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .task-select {
-      height: 32px;
-      padding: 0 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      background: #ffffff;
-    }
-
-    .feedback {
-      margin-top: 6px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      display: none;
-    }
-
-    .feedback.show {
-      display: block;
-    }
-
-    .feedback.ok {
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      color: #166534;
-    }
-
-    .feedback.err {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-    }
-
-    .sign-area {
-      border: 1px solid #94a3b8;
-      border-radius: 8px;
-      padding: 10px 13px;
-      background: #f8fafc;
-      margin-top: 6px;
-    }
-
-    .sign-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 12px;
-      margin-top: 5px;
-    }
-
-    .sign-text {
-      width: 100%;
-      height: 58px;
-      padding: 7px 9px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #ffffff;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .sign-canvas-box {
-      border: 1px dashed #64748b;
-      border-radius: 6px;
-      background: #ffffff;
-      height: 58px;
-    }
-
-    #sign-pad {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    .mail-submit-box {
-      border: 1px solid #2563eb;
-      background: #eff6ff;
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-top: 10px;
-    }
-
-    .mail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-      margin-bottom: 10px;
-    }
-
-    .mail-input {
-      width: 100%;
-      height: 36px;
-      padding: 0 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      background: #ffffff;
-      font-size: 0.88rem;
-    }
-
-    .theory-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-      margin-bottom: 16px;
-    }
-    .formula-card {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-left: 4px solid #2563eb;
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-    .formula-card.amber {
-      border-left-color: #d97706;
-    }
-    .formula-card.green {
-      border-left-color: #16a34a;
-    }
-    .formula-card h3 {
-      font-size: 0.98rem;
-      color: #0f172a;
-      margin-bottom: 6px;
-    }
-    .formula-card .f-desc {
-      font-size: 0.83rem;
-      color: #475569;
-      margin-bottom: 10px;
-    }
-    .formula-box {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px 12px;
-      text-align: center;
-      font-size: 1rem;
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 8px;
-    }
-    .radical {
-      display: inline-flex;
-      align-items: center;
-      font-weight: 700;
-    }
-    .radical-sign {
-      font-size: 1.25em;
-      line-height: 1;
-      margin-right: 1px;
-    }
-    .radical-body {
-      border-top: 2px solid #0f172a;
-      padding: 1px 5px 0 3px;
-      line-height: 1.25;
-    }
-    .symbols-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      margin-top: 8px;
-      margin-bottom: 14px;
-    }
-    .symbols-table th {
-      background: #0f172a;
-      color: #ffffff;
-      text-align: left;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-    }
-    .symbols-table td {
-      border: 1px solid #cbd5e1;
-      padding: 7px 10px;
-    }
-    .symbols-table td:first-child {
-      font-weight: 700;
-      color: #1d4ed8;
-      width: 110px;
-    }
-    .methods-guide {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .guide-item {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-    }
-    .guide-item strong {
-      display: block;
-      color: #0f172a;
-      margin-bottom: 3px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
+      background: linear-gradient(135deg, #0b192c, #172554); color: #ffffff; padding: 18px 24px;
+      border-radius: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge { background: var(--primary); color: #ffffff; font-weight: 800; font-size: 0.9rem; padding: 10px 12px; border-radius: 10px; letter-spacing: 0.5px; }
+    header.top-header h1 { font-size: 1.35rem; font-weight: 700; }
+    header.top-header p { font-size: 0.86rem; color: #cbd5e1; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .nav-btn { border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: #e2e8f0; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .nav-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-report { background: var(--success); border: none; color: #ffffff; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-report:hover { background: #15803d; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
+    .card-title-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .card h2 { font-size: 1.08rem; font-weight: 700; color: var(--navy); }
+    .btn { background: var(--primary); color: #ffffff; border: none; padding: 7px 13px; border-radius: 7px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover { background: #15803d; }
+    .params-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .param-box { background: var(--soft); border: 1px solid var(--border); border-radius: 9px; padding: 12px; }
+    .param-box label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; color: #1e293b; }
+    .param-hint { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .demand-grid { display: grid; grid-template-columns: repeat(8, minmax(105px, 1fr)); gap: 10px; overflow-x: auto; }
+    .demand-cell { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .demand-cell span { display: block; font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+    .num-box { display: inline-flex; align-items: stretch; height: 32px; width: 100%; border: 1px solid #64748b; border-radius: 6px; background: #ffffff; overflow: hidden; }
+    .num-box.table-num { width: 108px; height: 32px; border-color: #eab308; box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25); }
+    .num-box.inline-num { width: 140px; }
+    .num-input { width: 100%; min-width: 0; border: none; outline: none; padding: 0 6px; font-size: 0.9rem; font-weight: 700; color: var(--text); text-align: right; background: #ffffff; }
+    .spin-col { display: flex; flex-direction: column; width: 24px; flex-shrink: 0; border-left: 1px solid #94a3b8; background: #e2e8f0; }
+    .spin-btn { flex: 1; border: none; background: transparent; color: #0f172a; font-size: 9px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 800; user-select: none; }
+    .spin-btn:first-child { border-bottom: 1px solid #94a3b8; }
+    .spin-btn:hover { background: var(--primary); color: #ffffff; }
+    .methods-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .method-tab { border: 1px solid var(--border); background: #ffffff; color: var(--text); padding: 7px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 600; cursor: pointer; }
+    .method-tab.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .table-wrap { overflow-x: auto; }
+    table.mrp-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table.mrp-table thead th { background: var(--navy); color: #ffffff; padding: 10px 8px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.4px; border: 1px solid #1e293b; }
+    table.mrp-table thead th.sum-col { background: #020617; }
+    table.mrp-table tbody td { border: 1px solid var(--border); padding: 8px; text-align: right; vertical-align: middle; }
+    table.mrp-table tbody td.label-col { text-align: left; font-weight: 600; background: var(--soft); min-width: 185px; }
+    table.mrp-table tbody td.sum-cell { font-weight: 700; background: #f8fafc; }
+    table.mrp-table tbody tr.manual-row { background: #fffbeb; }
+    table.mrp-table tbody tr.total-row td { background: var(--navy); color: #ffffff; font-weight: 700; }
+    table.mrp-table tbody tr.total-row td.label-col { color: var(--navy); background: #e2e8f0; }
+    table.mrp-table tbody tr.total-row td.sum-cell { background: #020617; color: #facc15; }
+    .shortage-cell { background: #fef2f2 !important; color: var(--danger) !important; font-weight: 700; }
+    .manual-banner { margin-top: 12px; background: #fef9c3; border: 1px solid #fde047; border-radius: 9px; padding: 12px 14px; }
+    .manual-banner p { font-size: 0.85rem; color: #422006; margin-bottom: 8px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi-box { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 11px; text-align: center; }
+    .kpi-box .k-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .kpi-box .k-val { font-size: 1.15rem; font-weight: 700; margin-top: 3px; }
+    .chart-row { display: grid; grid-template-columns: 185px 1fr 90px; gap: 12px; align-items: center; margin-bottom: 9px; font-size: 0.84rem; }
+    .bar-bg { height: 20px; background: #e2e8f0; border-radius: 5px; overflow: hidden; display: flex; }
+    .bar-s { background: #2563eb; height: 100%; }
+    .bar-h { background: #f59e0b; height: 100%; }
+    .a4-sheet { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+    .task-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 13px; margin-bottom: 9px; background: #fcfcfd; }
+    .task-item h3 { font-size: 0.96rem; color: #1d4ed8; margin-bottom: 3px; }
+    .task-item p { font-size: 0.85rem; color: #1e293b; margin-bottom: 7px; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .task-select { height: 32px; padding: 0 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 0.84rem; font-weight: 600; background: #ffffff; }
+    .feedback { margin-top: 6px; padding: 6px 10px; border-radius: 6px; font-size: 0.83rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+    .feedback.err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .sign-area { border: 1px solid #94a3b8; border-radius: 8px; padding: 10px 13px; background: #f8fafc; margin-top: 6px; }
+    .sign-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; margin-top: 5px; }
+    .sign-text { width: 100%; height: 58px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; font-size: 0.9rem; font-weight: 600; }
+    .sign-canvas-box { border: 1px dashed #64748b; border-radius: 6px; background: #ffffff; height: 58px; }
+    #sign-pad { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+    .mail-submit-box { border: 1px solid #2563eb; background: #eff6ff; border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
+    .mail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 8px; margin-bottom: 10px; }
+    .mail-input { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #94a3b8; border-radius: 6px; background: #ffffff; font-size: 0.88rem; }
+    .mail-input.locked-email { background: #e2e8f0; color: #334155; cursor: not-allowed; font-weight: 600; }
+    .theory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 12px; margin-bottom: 16px; }
+    .formula-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 10px; padding: 14px 16px; }
+    .formula-card.amber { border-left-color: #d97706; }
+    .formula-card.green { border-left-color: #16a34a; }
+    .formula-card h3 { font-size: 0.98rem; color: #0f172a; margin-bottom: 6px; }
+    .formula-card .f-desc { font-size: 0.83rem; color: #475569; margin-bottom: 10px; }
+    .formula-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; text-align: center; font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+    .radical { display: inline-flex; align-items: center; font-weight: 700; }
+    .radical-sign { font-size: 1.25em; line-height: 1; margin-right: 1px; }
+    .radical-body { border-top: 2px solid #0f172a; padding: 1px 5px 0 3px; line-height: 1.25; }
+    .symbols-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; margin-bottom: 14px; }
+    .symbols-table th { background: #0f172a; color: #ffffff; text-align: left; padding: 8px 10px; font-size: 0.78rem; }
+    .symbols-table td { border: 1px solid #cbd5e1; padding: 7px 10px; }
+    .symbols-table td:first-child { font-weight: 700; color: #1d4ed8; width: 110px; }
+    .methods-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-top: 10px; }
+    .guide-item { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; }
+    .guide-item strong { display: block; color: #0f172a; margin-bottom: 3px; }
+    .hidden { display: none !important; }
     @media print {
-      body {
-        background: #ffffff;
-        padding: 0;
-        font-size: 11px;
-      }
-      header.top-header,
-      .btn,
-      .btn-report,
-      .mail-submit-box {
-        display: none !important;
-      }
-      .card,
-      .a4-sheet {
-        border: none;
-        box-shadow: none;
-        padding: 0;
-        margin: 0;
-      }
+      body { background: #ffffff; padding: 0; font-size: 11px; }
+      header.top-header, .btn, .btn-report, .mail-submit-box { display: none !important; }
+      .card, .a4-sheet { border: none; box-shadow: none; padding: 0; margin: 0; }
     }
   </style>
 </head>
@@ -733,7 +132,6 @@
           <p>Moduł dydaktyczny logistyki produkcji • Analiza kosztów przezbrojeń i utrzymania zapasów</p>
         </div>
       </div>
-
       <div class="nav-tabs">
         <button type="button" class="nav-btn active" id="nav-lab" onclick="showSection('lab')">1. Laboratorium i porównanie</button>
         <button type="button" class="nav-btn" id="nav-tasks" onclick="showSection('tasks')">2. Zadania dla ucznia (3)</button>
@@ -752,7 +150,6 @@
             <button type="button" class="btn btn-secondary" onclick="applyPreset('highHold')">Drogi zapas</button>
           </div>
         </div>
-
         <div class="params-grid">
           <div class="param-box">
             <label for="inp-S">Koszt przezbrojenia S [zł / uruchomienie]</label>
@@ -765,7 +162,6 @@
             </div>
             <div class="param-hint">Koszt przygotowania stanowiska/linii do nowej serii produkcyjnej.</div>
           </div>
-
           <div class="param-box">
             <label for="inp-H">Koszt utrzymania zapasu H [zł / szt. / tydz.]</label>
             <div class="num-box">
@@ -777,7 +173,6 @@
             </div>
             <div class="param-hint">Koszt magazynowania 1 szt. zapasu końcowego na koniec tygodnia.</div>
           </div>
-
           <div class="param-box">
             <label for="inp-p">Zdolność produkcyjna p [szt. / tydz.]</label>
             <div class="num-box">
@@ -808,7 +203,6 @@
           <button type="button" class="method-tab" data-m="SM" onclick="setMethod('SM')">Dynamiczna (śr. koszt)</button>
           <button type="button" class="method-tab active" data-m="MANUAL" onclick="setMethod('MANUAL')">Planowanie ucznia</button>
         </div>
-
         <p id="method-note" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;"></p>
 
         <div class="table-wrap">
@@ -899,9 +293,7 @@
 
         <div class="task-item">
           <h3>Zadanie 1. Wpływ kosztu przezbrojeń na wybór strategii</h3>
-          <p>
-            Dla zestawu <strong>„Drogie przezbrojenia”</strong> (S = 900 zł, H = 1,5 zł/szt./tydz., popyt: 40, 60, 30, 80, 50, 40, 70, 30 szt.) wskaż metodę dającą najniższy koszt całkowity.
-          </p>
+          <p>Dla zestawu <strong>„Drogie przezbrojenia”</strong> (S = 900 zł, H = 1,5 zł/szt./tydz., popyt: 40, 60, 30, 80, 50, 40, 70, 30 szt.) wskaż metodę dającą najniższy koszt całkowity.</p>
           <div class="task-actions">
             <select id="t1-sel" class="task-select">
               <option value="">-- Wybierz metodę --</option>
@@ -917,10 +309,7 @@
 
         <div class="task-item">
           <h3>Zadanie 2. Obliczanie ekonomicznej wielkości partii produkcyjnej (EPQ)</h3>
-          <p>
-            Dla d = 50 szt./tydz., S = 400 zł, H = 2 zł/szt./tydz. oraz p = 200 szt./tydz. oblicz <strong>Q_EPQ</strong> (w pełnych sztukach):
-            Q_EPQ = √[ (2 · d · S) / (H · (1 − d / p)) ].
-          </p>
+          <p>Dla d = 50 szt./tydz., S = 400 zł, H = 2 zł/szt./tydz. oraz p = 200 szt./tydz. oblicz <strong>Q_EPQ</strong> (w pełnych sztukach): Q_EPQ = √[ (2 · d · S) / (H · (1 − d / p)) ].</p>
           <div class="task-actions">
             <div class="num-box inline-num">
               <input type="text" id="t2-inp" class="num-input" placeholder="wpisz wynik" />
@@ -936,9 +325,7 @@
 
         <div class="task-item">
           <h3>Zadanie 3. Ręczne planowanie partii bez braków i z limitem partii</h3>
-          <p>
-            W trybie <strong>Planowanie ucznia</strong> ułóż harmonogram dla 8 tygodni tak, aby zapas końcowy był ≥ 0 w każdym tygodniu, żadna partia nie przekraczała 180 szt., a koszt całkowity wynosił nie więcej niż 2 200 zł.
-          </p>
+          <p>W trybie <strong>Planowanie ucznia</strong> ułóż harmonogram dla 8 tygodni tak, aby zapas końcowy był ≥ 0 w każdym tygodniu, żadna partia nie przekraczała 180 szt., a koszt całkowity wynosił nie więcej niż 2 200 zł.</p>
           <div class="task-actions">
             <button type="button" class="btn btn-success" onclick="checkT3()">Sprawdź aktualny plan ręczny</button>
           </div>
@@ -972,8 +359,8 @@
               <input type="email" id="student-email" class="mail-input" placeholder="uczen@szkola.pl" />
             </div>
             <div>
-              <label for="teacher-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:3px;">E-mail nauczyciela (kopia):</label>
-              <input type="email" id="teacher-email" class="mail-input" value="logistyka.robert.c@gmail.com" />
+              <label for="teacher-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:3px;">E-mail nauczyciela (kopia — stały, nieedytowalny):</label>
+              <input type="email" id="teacher-email" class="mail-input locked-email" value="logistyka.robert.c@gmail.com" readonly aria-readonly="true" tabindex="-1" />
             </div>
           </div>
           <button type="button" class="btn btn-success" id="btn-send-report" onclick="submitReportByEmail()">Zatwierdź i wyślij raport</button>
@@ -985,10 +372,7 @@
     <section id="sec-theory" class="hidden">
       <div class="card">
         <h2>Wzory i zasady metod Lot Sizing</h2>
-        <p style="font-size:0.87rem; color:#475569; margin-top:4px;">
-          Kompendium pojęć, symboli oraz wzorów stosowanych w planowaniu wielkości partii produkcyjnych (MRP / Lot Sizing).
-        </p>
-
+        <p style="font-size:0.87rem; color:#475569; margin-top:4px;">Kompendium pojęć, symboli oraz wzorów stosowanych w planowaniu wielkości partii produkcyjnych (MRP / Lot Sizing).</p>
         <div class="theory-grid">
           <div class="formula-card">
             <h3>Koszt całkowity w okresie (TC)</h3>
@@ -996,99 +380,48 @@
             <div class="formula-box">TC = N<sub>przezbr.</sub> · S + (∑ I<sub>t</sub>) · H</div>
             <p class="f-desc" style="margin-bottom:0;">Gdzie <strong>N<sub>przezbr.</sub></strong> to liczba uruchomień partii (Q<sub>t</sub> &gt; 0), a <strong>I<sub>t</sub></strong> to zapas końcowy w tygodniu <em>t</em>.</p>
           </div>
-
           <div class="formula-card amber">
             <h3>Ekonomiczna wielkość partii — EOQ (Wilsona)</h3>
             <p class="f-desc">Klasyczny model równoważący koszt przezbrojeń z kosztem utrzymania zapasu przy stałym popycie.</p>
-            <div class="formula-box">
-              Q<sub>EOQ</sub> = <span class="radical"><span class="radical-sign">√</span><span class="radical-body">(2 · D · S) / H</span></span>
-            </div>
+            <div class="formula-box">Q<sub>EOQ</sub> = <span class="radical"><span class="radical-sign">√</span><span class="radical-body">(2 · D · S) / H</span></span></div>
             <p class="f-desc" style="margin-bottom:0;">Stosowany jako punkt odniesienia przy analizie kompromisu między częstością serii a poziomem zapasów.</p>
           </div>
-
           <div class="formula-card green">
             <h3>Ekonomiczna wielkość produkcji — EPQ</h3>
             <p class="f-desc">Rozszerzenie modelu EOQ uwzględniające skończoną wydajność linii produkcyjnej (<em>p</em> &gt; <em>d</em>).</p>
-            <div class="formula-box">
-              Q<sub>EPQ</sub> = <span class="radical"><span class="radical-sign">√</span><span class="radical-body">(2 · d · S) / [H · (1 − d / p)]</span></span>
-            </div>
+            <div class="formula-box">Q<sub>EPQ</sub> = <span class="radical"><span class="radical-sign">√</span><span class="radical-body">(2 · d · S) / [H · (1 − d / p)]</span></span></div>
             <p class="f-desc" style="margin-bottom:0;">Ponieważ wyrób spływa do magazynu stopniowo w trakcie produkcji, zapas rośnie wolniej niż w modelu EOQ.</p>
           </div>
         </div>
-
         <h3 style="font-size:0.98rem; color:#0f172a; margin-bottom:4px;">Oznaczenia i do czego służą parametry</h3>
         <table class="symbols-table">
           <thead>
-            <tr>
-              <th>Symbol</th>
-              <th>Nazwa parametru</th>
-              <th>Zastosowanie w planowaniu produkcji</th>
-            </tr>
+            <tr><th>Symbol</th><th>Nazwa parametru</th><th>Zastosowanie w planowaniu produkcji</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td>S</td>
-              <td>Koszt przezbrojenia [zł]</td>
-              <td>Ponoszony przy każdym uruchomieniu partii (Q<sub>t</sub> &gt; 0); im wyższy, tym opłaca się łączyć więcej tygodni.</td>
-            </tr>
-            <tr>
-              <td>H</td>
-              <td>Koszt utrzymania zapasu [zł/szt./tydz.]</td>
-              <td>Koszt przetrzymania 1 sztuki zapasu końcowego przez 1 tydzień; im wyższy, tym bardziej opłacają się mniejsze partie.</td>
-            </tr>
-            <tr>
-              <td>p</td>
-              <td>Zdolność produkcyjna [szt./tydz.]</td>
-              <td>Maksymalna wydajność stanowiska lub linii; wpływa na mianownik we wzorze EPQ oraz weryfikację limitów partii.</td>
-            </tr>
-            <tr>
-              <td>d / D</td>
-              <td>Zapotrzebowanie netto [szt.]</td>
-              <td>Wielkość popytu w danym tygodniu (<em>d</em>) lub w całym horyzoncie / średnio na okres (<em>D</em>), którą musi pokryć plan produkcji.</td>
-            </tr>
-            <tr>
-              <td>I<sub>t</sub></td>
-              <td>Zapas końcowy [szt.]</td>
-              <td>Stan na koniec tygodnia <em>t</em>: I<sub>t</sub> = I<sub>t−1</sub> + Q<sub>t</sub> − d<sub>t</sub>. Wartość ujemna oznacza brak towaru (niedobór).</td>
-            </tr>
+            <tr><td>S</td><td>Koszt przezbrojenia [zł]</td><td>Ponoszony przy każdym uruchomieniu partii (Q<sub>t</sub> &gt; 0); im wyższy, tym opłaca się łączyć więcej tygodni.</td></tr>
+            <tr><td>H</td><td>Koszt utrzymania zapasu [zł/szt./tydz.]</td><td>Koszt przetrzymania 1 sztuki zapasu końcowego przez 1 tydzień; im wyższy, tym bardziej opłacają się mniejsze partie.</td></tr>
+            <tr><td>p</td><td>Zdolność produkcyjna [szt./tydz.]</td><td>Maksymalna wydajność stanowiska lub linii; wpływa na mianownik we wzorze EPQ oraz weryfikację limitów partii.</td></tr>
+            <tr><td>d / D</td><td>Zapotrzebowanie netto [szt.]</td><td>Wielkość popytu w danym tygodniu (<em>d</em>) lub w całym horyzoncie / średnio na okres (<em>D</em>), którą musi pokryć plan produkcji.</td></tr>
+            <tr><td>I<sub>t</sub></td><td>Zapas końcowy [szt.]</td><td>Stan na koniec tygodnia <em>t</em>: I<sub>t</sub> = I<sub>t−1</sub> + Q<sub>t</sub> − d<sub>t</sub>. Wartość ujemna oznacza brak towaru (niedobór).</td></tr>
           </tbody>
         </table>
-
         <h3 style="font-size:0.98rem; color:#0f172a; margin-bottom:4px;">Przegląd metod dostępnych w symulatorze</h3>
         <div class="methods-guide">
-          <div class="guide-item">
-            <strong>Partia na partię (L4L)</strong>
-            Produkuje dokładnie tyle, ile wynosi zapotrzebowanie w danym tygodniu — zero zapasu końcowego, ale wiele przezbrojeń.
-          </div>
-          <div class="guide-item">
-            <strong>Stała wielkość partii (FOQ)</strong>
-            Uruchamia produkcję zadaną wielkością (np. 150 szt. lub jej wielokrotnością), gdy zapas nie wystarcza na bieżący popyt.
-          </div>
-          <div class="guide-item">
-            <strong>Stały okres (FOP)</strong>
-            Łączy zapotrzebowanie ze stałej liczby tygodni (np. co 2 tygodnie) w jednej partii produkcyjnej.
-          </div>
-          <div class="guide-item">
-            <strong>Ekonomiczna (Wilson / EOQ) oraz EPQ</strong>
-            Wyznaczają wielkość partii na podstawie wzorów pierwiastkowych dla parametrów procesu i popytu.
-          </div>
-          <div class="guide-item">
-            <strong>Dynamiczna (Silver-Meal)</strong>
-            Heurystyka krok po kroku dołączająca kolejne tygodnie, dopóki średni koszt na okres maleje.
-          </div>
-          <div class="guide-item">
-            <strong>Planowanie ucznia</strong>
-            Tryb ręczny do samodzielnego układania harmonogramu, testowania strategii i rozwiązywania zadań.
-          </div>
+          <div class="guide-item"><strong>Partia na partię (L4L)</strong>Produkuje dokładnie tyle, ile wynosi zapotrzebowanie w danym tygodniu — zero zapasu końcowego, ale wiele przezbrojeń.</div>
+          <div class="guide-item"><strong>Stała wielkość partii (FOQ)</strong>Uruchamia produkcję zadaną wielkością (np. 150 szt. lub jej wielokrotnością), gdy zapas nie wystarcza na bieżący popyt.</div>
+          <div class="guide-item"><strong>Stały okres (FOP)</strong>Łączy zapotrzebowanie ze stałej liczby tygodni (np. co 2 tygodnie) w jednej partii produkcyjnej.</div>
+          <div class="guide-item"><strong>Ekonomiczna (Wilson / EOQ) oraz EPQ</strong>Wyznaczają wielkość partii na podstawie wzorów pierwiastkowych dla parametrów procesu i popytu.</div>
+          <div class="guide-item"><strong>Dynamiczna (Silver-Meal)</strong>Heurystyka krok po kroku dołączająca kolejne tygodnie, dopóki średni koszt na okres maleje.</div>
+          <div class="guide-item"><strong>Planowanie ucznia</strong>Tryb ręczny do samodzielnego układania harmonogramu, testowania strategii i rozwiązywania zadań.</div>
         </div>
       </div>
     </section>
   </div>
 
   <script>
-    // Wklej tutaj adres URL swojego wdrożenia Google Apps Script (kończący się na /exec):
-    const REPORT_WEBHOOK_URL = "";
-
+    const REPORT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzOBs0q5mB959mogT7eQSU4NAtknpX13roz48dIl6tSdIhxlaxgJTlJA5PP4XPRMI2H/exec";
+    const LOCKED_TEACHER_EMAIL = "logistyka.robert.c@gmail.com";
     const WEEKS = 8;
     const DEFAULT_DEMAND = [50, 80, 120, 40, 150, 60, 90, 110];
     let demand = [...DEFAULT_DEMAND];
@@ -1106,13 +439,20 @@
       MANUAL: "Planowanie ucznia: wpisuj własne wartości partii w żółtych polach wiersza „Wielkość partii produkcyjnej [szt.]”."
     };
 
+    function keepTeacherEmailLocked() {
+      const tInp = document.getElementById("teacher-email");
+      if (!tInp) return;
+      tInp.value = LOCKED_TEACHER_EMAIL;
+      tInp.readOnly = true;
+    }
+
     function parseNonNegInt(raw) {
-      const n = parseInt(String(raw).replace(/[^0-9]/g, ""), 10);
+      const n = parseInt(String(raw ?? "").replace(/[^0-9]/g, ""), 10);
       return Number.isFinite(n) && n >= 0 ? n : 0;
     }
 
     function parseNonNegFloat(raw) {
-      const n = parseFloat(String(raw).replace(",", ".").replace(/[^0-9.]/g, ""));
+      const n = parseFloat(String(raw ?? "").replace(",", ".").replace(/[^0-9.]/g, ""));
       return Number.isFinite(n) && n >= 0 ? n : 0;
     }
 
@@ -1125,44 +465,16 @@
       inpH.addEventListener("input", renderAll);
       inpP.addEventListener("input", renderAll);
 
-      document.getElementById("btn-S-up").addEventListener("click", () => {
-        inpS.value = String(parseNonNegInt(inpS.value) + 10);
-        renderAll();
-      });
-      document.getElementById("btn-S-dn").addEventListener("click", () => {
-        inpS.value = String(Math.max(0, parseNonNegInt(inpS.value) - 10));
-        renderAll();
-      });
-
-      document.getElementById("btn-H-up").addEventListener("click", () => {
-        const next = Math.max(0, Math.round((parseNonNegFloat(inpH.value) + 0.5) * 100) / 100);
-        inpH.value = String(next);
-        renderAll();
-      });
-      document.getElementById("btn-H-dn").addEventListener("click", () => {
-        const next = Math.max(0, Math.round((parseNonNegFloat(inpH.value) - 0.5) * 100) / 100);
-        inpH.value = String(next);
-        renderAll();
-      });
-
-      document.getElementById("btn-p-up").addEventListener("click", () => {
-        inpP.value = String(parseNonNegInt(inpP.value) + 10);
-        renderAll();
-      });
-      document.getElementById("btn-p-dn").addEventListener("click", () => {
-        inpP.value = String(Math.max(0, parseNonNegInt(inpP.value) - 10));
-        renderAll();
-      });
+      document.getElementById("btn-S-up").addEventListener("click", () => { inpS.value = String(parseNonNegInt(inpS.value) + 10); renderAll(); });
+      document.getElementById("btn-S-dn").addEventListener("click", () => { inpS.value = String(Math.max(0, parseNonNegInt(inpS.value) - 10)); renderAll(); });
+      document.getElementById("btn-H-up").addEventListener("click", () => { inpH.value = String(Math.max(0, Math.round((parseNonNegFloat(inpH.value) + 0.5) * 100) / 100)); renderAll(); });
+      document.getElementById("btn-H-dn").addEventListener("click", () => { inpH.value = String(Math.max(0, Math.round((parseNonNegFloat(inpH.value) - 0.5) * 100) / 100)); renderAll(); });
+      document.getElementById("btn-p-up").addEventListener("click", () => { inpP.value = String(parseNonNegInt(inpP.value) + 10); renderAll(); });
+      document.getElementById("btn-p-dn").addEventListener("click", () => { inpP.value = String(Math.max(0, parseNonNegInt(inpP.value) - 10)); renderAll(); });
 
       const t2Inp = document.getElementById("t2-inp");
-      document.getElementById("t2-up").addEventListener("click", () => {
-        const cur = parseInt(t2Inp.value, 10);
-        t2Inp.value = String(Number.isNaN(cur) ? 1 : cur + 1);
-      });
-      document.getElementById("t2-dn").addEventListener("click", () => {
-        const cur = parseInt(t2Inp.value, 10);
-        t2Inp.value = String(Number.isNaN(cur) ? 0 : Math.max(0, cur - 1));
-      });
+      document.getElementById("t2-up").addEventListener("click", () => { const cur = parseInt(t2Inp.value, 10); t2Inp.value = String(Number.isNaN(cur) ? 1 : cur + 1); });
+      document.getElementById("t2-dn").addEventListener("click", () => { const cur = parseInt(t2Inp.value, 10); t2Inp.value = String(Number.isNaN(cur) ? 0 : Math.max(0, cur - 1)); });
 
       const grid = document.getElementById("demand-grid");
       grid.innerHTML = "";
@@ -1183,20 +495,9 @@
         grid.appendChild(cell);
 
         const dInp = document.getElementById("dem-inp-" + t);
-        dInp.addEventListener("input", () => {
-          demand[t] = parseNonNegInt(dInp.value);
-          renderAll();
-        });
-        document.getElementById("dem-up-" + t).addEventListener("click", () => {
-          demand[t] = parseNonNegInt(dInp.value) + 10;
-          dInp.value = String(demand[t]);
-          renderAll();
-        });
-        document.getElementById("dem-dn-" + t).addEventListener("click", () => {
-          demand[t] = Math.max(0, parseNonNegInt(dInp.value) - 10);
-          dInp.value = String(demand[t]);
-          renderAll();
-        });
+        dInp.addEventListener("input", () => { demand[t] = parseNonNegInt(dInp.value); renderAll(); });
+        document.getElementById("dem-up-" + t).addEventListener("click", () => { demand[t] = parseNonNegInt(dInp.value) + 10; dInp.value = String(demand[t]); renderAll(); });
+        document.getElementById("dem-dn-" + t).addEventListener("click", () => { demand[t] = Math.max(0, parseNonNegInt(dInp.value) - 10); dInp.value = String(demand[t]); renderAll(); });
 
         const qTd = document.getElementById("td-q" + t);
         qTd.innerHTML = `
@@ -1210,20 +511,19 @@
         `;
 
         const mInp = document.getElementById("man-inp-" + t);
-        mInp.addEventListener("input", () => {
-          manualLots[t] = parseNonNegInt(mInp.value);
-          renderAll();
-        });
-        document.getElementById("man-up-" + t).addEventListener("click", () => {
-          manualLots[t] = parseNonNegInt(mInp.value) + 10;
-          mInp.value = String(manualLots[t]);
-          renderAll();
-        });
-        document.getElementById("man-dn-" + t).addEventListener("click", () => {
-          manualLots[t] = Math.max(0, parseNonNegInt(mInp.value) - 10);
-          mInp.value = String(manualLots[t]);
-          renderAll();
-        });
+        mInp.addEventListener("input", () => { manualLots[t] = parseNonNegInt(mInp.value); renderAll(); });
+        document.getElementById("man-up-" + t).addEventListener("click", () => { manualLots[t] = parseNonNegInt(mInp.value) + 10; mInp.value = String(manualLots[t]); renderAll(); });
+        document.getElementById("man-dn-" + t).addEventListener("click", () => { manualLots[t] = Math.max(0, parseNonNegInt(mInp.value) - 10); mInp.value = String(manualLots[t]); renderAll(); });
+      }
+
+      const tInp = document.getElementById("teacher-email");
+      if (tInp) {
+        tInp.addEventListener("keydown", e => e.preventDefault());
+        tInp.addEventListener("paste", e => e.preventDefault());
+        tInp.addEventListener("cut", e => e.preventDefault());
+        tInp.addEventListener("input", keepTeacherEmailLocked);
+        tInp.addEventListener("change", keepTeacherEmailLocked);
+        keepTeacherEmailLocked();
       }
     }
 
@@ -1231,7 +531,6 @@
       for (let t = 0; t < WEEKS; t++) {
         const dInp = document.getElementById("dem-inp-" + t);
         if (dInp && document.activeElement !== dInp) dInp.value = String(demand[t]);
-
         const mInp = document.getElementById("man-inp-" + t);
         if (mInp && document.activeElement !== mInp) mInp.value = String(manualLots[t]);
       }
@@ -1260,9 +559,7 @@
 
     function setMethod(m) {
       currentMethod = m;
-      document.querySelectorAll(".method-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.m === m);
-      });
+      document.querySelectorAll(".method-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.m === m));
       document.getElementById("manual-panel").classList.toggle("hidden", m !== "MANUAL");
       document.getElementById("tr-lot").classList.toggle("manual-row", m === "MANUAL");
 
@@ -1286,17 +583,8 @@
       renderAll();
     }
 
-    function copyFromL4L() {
-      manualLots = [...demand];
-      syncInputsFromState();
-      renderAll();
-    }
-
-    function zeroManualLots() {
-      manualLots = new Array(WEEKS).fill(0);
-      syncInputsFromState();
-      renderAll();
-    }
+    function copyFromL4L() { manualLots = [...demand]; syncInputsFromState(); renderAll(); }
+    function zeroManualLots() { manualLots = new Array(WEEKS).fill(0); syncInputsFromState(); renderAll(); }
 
     function calcMethod(method, S, H, p, demArr, customLots) {
       const lots = new Array(WEEKS).fill(0);
@@ -1347,18 +635,11 @@
       } else if (method === "SM") {
         let t = 0;
         while (t < WEEKS) {
-          let bestK = t;
-          let bestAvg = Infinity;
-          let holdAcc = 0;
+          let bestK = t, bestAvg = Infinity, holdAcc = 0;
           for (let k = t; k < WEEKS; k++) {
             if (k > t) holdAcc += demArr[k] * (k - t) * H;
             const avg = (S + holdAcc) / (k - t + 1);
-            if (avg <= bestAvg) {
-              bestAvg = avg;
-              bestK = k;
-            } else {
-              break;
-            }
+            if (avg <= bestAvg) { bestAvg = avg; bestK = k; } else break;
           }
           let sum = 0;
           for (let j = t; j <= bestK; j++) sum += demArr[j];
@@ -1375,11 +656,7 @@
       const holdCostArr = new Array(WEEKS).fill(0);
       const totalRowArr = new Array(WEEKS).fill(0);
 
-      let curInv = 0;
-      let totalSetups = 0;
-      let totalInvSum = 0;
-      let shortages = 0;
-
+      let curInv = 0, totalSetups = 0, totalInvSum = 0, shortages = 0;
       for (let t = 0; t < WEEKS; t++) {
         setup[t] = lots[t] > 0 ? 1 : 0;
         if (setup[t]) totalSetups++;
@@ -1387,7 +664,6 @@
         endInv[t] = curInv;
         if (curInv > 0) totalInvSum += curInv;
         if (curInv < 0) shortages += Math.abs(curInv);
-
         setupCostArr[t] = setup[t] * S;
         holdCostArr[t] = Math.max(0, curInv) * H;
         totalRowArr[t] = setupCostArr[t] + holdCostArr[t];
@@ -1398,31 +674,18 @@
       const totalCost = setupCost + holdCost;
       const maxLot = Math.max(...lots);
 
-      return {
-        lots,
-        endInv,
-        setup,
-        setupCostArr,
-        holdCostArr,
-        totalRowArr,
-        totalSetups,
-        totalInvSum,
-        setupCost,
-        holdCost,
-        totalCost,
-        shortages,
-        maxLot
-      };
+      return { lots, endInv, setup, setupCostArr, holdCostArr, totalRowArr, totalSetups, totalInvSum, setupCost, holdCost, totalCost, shortages, maxLot };
     }
 
     function renderAll() {
-      const S = parseNonNegFloat(document.getElementById("inp-S").value);
-      const H = parseNonNegFloat(document.getElementById("inp-H").value);
-      const p = parseNonNegFloat(document.getElementById("inp-p").value) || 1;
+      const S = parseNonNegFloat(document.getElementById("inp-S")?.value);
+      const H = parseNonNegFloat(document.getElementById("inp-H")?.value);
+      const p = parseNonNegFloat(document.getElementById("inp-p")?.value) || 1;
 
-      document.getElementById("method-note").textContent = methodNotes[currentMethod];
+      const noteEl = document.getElementById("method-note");
+      if (noteEl) noteEl.textContent = methodNotes[currentMethod] || "";
+
       const res = calcMethod(currentMethod, S, H, p, demand, manualLots);
-
       const demSum = demand.reduce((a, b) => a + b, 0);
       const lotSum = res.lots.reduce((a, b) => a + b, 0);
       const avgInv = (res.endInv.reduce((a, b) => a + b, 0) / WEEKS).toFixed(1).replace(".", ",");
@@ -1431,11 +694,9 @@
         document.getElementById("td-d" + t).textContent = demand[t];
         const st = document.getElementById("q-static-" + t);
         if (st) st.textContent = res.lots[t];
-
         const iTd = document.getElementById("td-i" + t);
         iTd.textContent = res.endInv[t];
         iTd.className = res.endInv[t] < 0 ? "shortage-cell" : "";
-
         document.getElementById("td-s" + t).textContent = res.setup[t];
         document.getElementById("td-sc" + t).textContent = res.setupCostArr[t];
         document.getElementById("td-hc" + t).textContent = res.holdCostArr[t];
@@ -1454,20 +715,8 @@
         generatedAt: new Date().toLocaleString("pl-PL"),
         method: currentMethod,
         params: { S, H, p },
-        summary: {
-          totalSetups: res.totalSetups,
-          setupCost: res.setupCost,
-          holdCost: res.holdCost,
-          totalCost: res.totalCost,
-          shortages: res.shortages
-        },
-        table: {
-          demand: [...demand],
-          lots: [...res.lots],
-          endInv: [...res.endInv],
-          setup: [...res.setup],
-          totalRow: [...res.totalRowArr]
-        }
+        summary: { totalSetups: res.totalSetups, setupCost: res.setupCost, holdCost: res.holdCost, totalCost: res.totalCost, shortages: res.shortages },
+        table: { demand: [...demand], lots: [...res.lots], endInv: [...res.endInv], setup: [...res.setup], totalRow: [...res.totalRowArr] }
       };
 
       renderKpis(res);
@@ -1486,20 +735,11 @@
 
     function renderChart(S, H, p) {
       const list = [
-        ["L4L", "Partia na partię"],
-        ["FOQ", "Stała wielkość partii"],
-        ["FOP", "Stały okres"],
-        ["EOQ", "Ekonomiczna (Wilson)"],
-        ["EPQ", "Ekonom. produkcyjna"],
-        ["SM", "Dynamiczna (SM)"],
-        ["MANUAL", "Planowanie ucznia"]
+        ["L4L", "Partia na partię"], ["FOQ", "Stała wielkość partii"], ["FOP", "Stały okres"],
+        ["EOQ", "Ekonomiczna (Wilson)"], ["EPQ", "Ekonom. produkcyjna"], ["SM", "Dynamiczna (SM)"], ["MANUAL", "Planowanie ucznia"]
       ];
-      const rows = list.map(([id, label]) => ({
-        label,
-        r: calcMethod(id, S, H, p, demand, manualLots)
-      }));
+      const rows = list.map(([id, label]) => ({ label, r: calcMethod(id, S, H, p, demand, manualLots) }));
       const maxC = Math.max(...rows.map(x => x.r.totalCost), 1);
-
       const box = document.getElementById("chart-box");
       box.innerHTML = "";
       rows.forEach(x => {
@@ -1509,10 +749,7 @@
         div.className = "chart-row";
         div.innerHTML = `
           <div><strong>${x.label}</strong></div>
-          <div class="bar-bg">
-            <div class="bar-s" style="width:${sPct}%"></div>
-            <div class="bar-h" style="width:${hPct}%"></div>
-          </div>
+          <div class="bar-bg"><div class="bar-s" style="width:${sPct}%"></div><div class="bar-h" style="width:${hPct}%"></div></div>
           <div style="text-align:right; font-weight:700;">${x.r.totalCost} zł</div>
         `;
         box.appendChild(div);
@@ -1531,20 +768,15 @@
       const v = document.getElementById("t1-sel").value;
       const m = document.getElementById("t1-msg");
       m.className = "feedback show " + (v === "SM" ? "ok" : "err");
-      m.textContent = v === "SM"
-        ? "Poprawnie — metoda dynamiczna (Silver-Meal) daje najniższy koszt całkowity (2 610 zł)."
-        : "Spróbuj ponownie — porównaj koszty dla parametrów S = 900 zł, H = 1,5 zł.";
+      m.textContent = v === "SM" ? "Poprawnie — metoda dynamiczna (Silver-Meal) daje najniższy koszt całkowity (2 610 zł)." : "Spróbuj ponownie — porównaj koszty dla parametrów S = 900 zł, H = 1,5 zł.";
     }
 
     function checkT2() {
-      const inp = document.getElementById("t2-inp");
-      const v = parseNonNegInt(inp.value);
+      const v = parseNonNegInt(document.getElementById("t2-inp").value);
       const m = document.getElementById("t2-msg");
       const expectedEpq = Math.round(Math.sqrt((2 * 50 * 400) / (2 * (1 - 50 / 200))));
       m.className = "feedback show " + (v === expectedEpq ? "ok" : "err");
-      m.textContent = v === expectedEpq
-        ? "Poprawnie — wynik obliczeń z wzoru EPQ jest prawidłowy."
-        : "Niepoprawnie — podstaw dane do wzoru EPQ i zaokrąglij do pełnych sztuk.";
+      m.textContent = v === expectedEpq ? "Poprawnie — wynik obliczeń z wzoru EPQ jest prawidłowy." : "Niepoprawnie — podstaw dane do wzoru EPQ i zaokrąglij do pełnych sztuk.";
     }
 
     function checkT3() {
@@ -1559,21 +791,16 @@
     }
 
     async function submitReportByEmail() {
+      keepTeacherEmailLocked();
       renderAll();
       const studentEmail = document.getElementById("student-email").value.trim();
-      const teacherEmail = document.getElementById("teacher-email").value.trim() || "logistyka.robert.c@gmail.com";
+      const teacherEmail = LOCKED_TEACHER_EMAIL;
       const studentSign = document.getElementById("sign-name").value.trim();
       const msgEl = document.getElementById("report-mail-msg");
 
       if (!studentEmail || !studentEmail.includes("@")) {
         msgEl.className = "feedback show err";
         msgEl.textContent = "Podaj poprawny adres e-mail ucznia przed wysłaniem raportu.";
-        return;
-      }
-
-      if (!REPORT_WEBHOOK_URL) {
-        msgEl.className = "feedback show err";
-        msgEl.textContent = "Wklej w kodzie HTML adres /exec z Google Apps Script w stałej REPORT_WEBHOOK_URL.";
         return;
       }
 
@@ -1608,6 +835,7 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Zatwierdź i wyślij raport";
+        keepTeacherEmailLocked();
       }
     }
 
@@ -1624,7 +852,6 @@
     }
 
     window.addEventListener("resize", resizePad);
-
     pad.addEventListener("pointerdown", e => {
       drawing = true;
       pad.setPointerCapture(e.pointerId);
@@ -1635,26 +862,22 @@
       pctx.lineCap = "round";
       pctx.strokeStyle = "#0f172a";
     });
-
     pad.addEventListener("pointermove", e => {
       if (!drawing) return;
       const r = pad.getBoundingClientRect();
       pctx.lineTo(e.clientX - r.left, e.clientY - r.top);
       pctx.stroke();
     });
-
     pad.addEventListener("pointerup", () => { drawing = false; });
     pad.addEventListener("pointercancel", () => { drawing = false; });
-
-    function clearPad() {
-      pctx.clearRect(0, 0, pad.width, pad.height);
-    }
+    function clearPad() { pctx.clearRect(0, 0, pad.width, pad.height); }
 
     function clearTasks() {
       document.getElementById("t1-sel").value = "";
       document.getElementById("t2-inp").value = "";
       document.getElementById("sign-name").value = "";
       document.getElementById("student-email").value = "";
+      keepTeacherEmailLocked();
       clearPad();
       ["t1-msg", "t2-msg", "t3-msg", "report-mail-msg"].forEach(id => {
         const el = document.getElementById(id);
@@ -1665,6 +888,7 @@
 
     initStaticControls();
     setMethod("MANUAL");
+    keepTeacherEmailLocked();
   </script>
 </body>
 </html>

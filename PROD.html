@@ -573,6 +573,32 @@
       cursor: crosshair;
     }
 
+    .mail-submit-box {
+      border: 1px solid #2563eb;
+      background: #eff6ff;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
+    .mail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mail-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 0.88rem;
+    }
+
     .theory-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -683,7 +709,8 @@
       }
       header.top-header,
       .btn,
-      .btn-report {
+      .btn-report,
+      .mail-submit-box {
         display: none !important;
       }
       .card,
@@ -865,7 +892,7 @@
         <div class="card-title-row" style="margin-bottom:8px;">
           <div>
             <h2>Zestaw zadań praktycznych dla ucznia (1 strona A4)</h2>
-            <p style="font-size:0.84rem; color:var(--muted);">Wykonaj polecenia i kliknij <strong>Zatwierdź i wyślij</strong>.</p>
+            <p style="font-size:0.84rem; color:var(--muted);">Wykonaj polecenia i wyślij raport na skrzynkę.</p>
           </div>
           <button type="button" class="btn btn-secondary" onclick="clearTasks()">Wyczyść zadania</button>
         </div>
@@ -883,7 +910,7 @@
               <option value="EPQ">Ekonom. produkcyjna (EPQ)</option>
               <option value="SM">Dynamiczna (Silver-Meal)</option>
             </select>
-            <button type="button" class="btn" onclick="checkT1()">Zatwierdź i wyślij</button>
+            <button type="button" class="btn" onclick="checkT1()">Zatwierdź odpowiedź</button>
           </div>
           <div id="t1-msg" class="feedback"></div>
         </div>
@@ -902,7 +929,7 @@
                 <button type="button" class="spin-btn" id="t2-dn">▼</button>
               </div>
             </div>
-            <button type="button" class="btn" onclick="checkT2()">Zatwierdź i wyślij</button>
+            <button type="button" class="btn" onclick="checkT2()">Zatwierdź odpowiedź</button>
           </div>
           <div id="t2-msg" class="feedback"></div>
         </div>
@@ -935,6 +962,22 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="mail-submit-box">
+          <strong style="font-size:0.92rem; color:#1e3a8a;">Wysyłka raportu (uczeń + kopia do nauczyciela + zapis w arkuszu)</strong>
+          <div class="mail-grid">
+            <div>
+              <label for="student-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:3px;">E-mail ucznia:</label>
+              <input type="email" id="student-email" class="mail-input" placeholder="uczen@szkola.pl" />
+            </div>
+            <div>
+              <label for="teacher-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:3px;">E-mail nauczyciela (kopia):</label>
+              <input type="email" id="teacher-email" class="mail-input" value="logistyka.robert.c@gmail.com" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-success" id="btn-send-report" onclick="submitReportByEmail()">Zatwierdź i wyślij raport</button>
+          <div id="report-mail-msg" class="feedback"></div>
         </div>
       </div>
     </section>
@@ -1043,11 +1086,15 @@
   </div>
 
   <script>
+    // Wklej tutaj adres URL swojego wdrożenia Google Apps Script (kończący się na /exec):
+    const REPORT_WEBHOOK_URL = "";
+
     const WEEKS = 8;
     const DEFAULT_DEMAND = [50, 80, 120, 40, 150, 60, 90, 110];
     let demand = [...DEFAULT_DEMAND];
     let manualLots = [...DEFAULT_DEMAND];
     let currentMethod = "MANUAL";
+    let lastReportSnapshot = null;
 
     const methodNotes = {
       L4L: "Partia na partię (L4L): produkuje dokładnie tyle, ile wynosi zapotrzebowanie netto w danym tygodniu.",
@@ -1403,6 +1450,26 @@
       document.getElementById("td-hcSum").textContent = res.holdCost + " zł";
       document.getElementById("td-tcSum").textContent = res.totalCost + " zł";
 
+      lastReportSnapshot = {
+        generatedAt: new Date().toLocaleString("pl-PL"),
+        method: currentMethod,
+        params: { S, H, p },
+        summary: {
+          totalSetups: res.totalSetups,
+          setupCost: res.setupCost,
+          holdCost: res.holdCost,
+          totalCost: res.totalCost,
+          shortages: res.shortages
+        },
+        table: {
+          demand: [...demand],
+          lots: [...res.lots],
+          endInv: [...res.endInv],
+          setup: [...res.setup],
+          totalRow: [...res.totalRowArr]
+        }
+      };
+
       renderKpis(res);
       renderChart(S, H, p);
     }
@@ -1491,6 +1558,59 @@
       m.textContent = `Koszt całkowity: ${r.totalCost} zł, maks. partia: ${r.maxLot} szt., braki: ${r.shortages} szt. ${ok ? "— cel osiągnięty!" : "— sprawdź ograniczenia."}`;
     }
 
+    async function submitReportByEmail() {
+      renderAll();
+      const studentEmail = document.getElementById("student-email").value.trim();
+      const teacherEmail = document.getElementById("teacher-email").value.trim() || "logistyka.robert.c@gmail.com";
+      const studentSign = document.getElementById("sign-name").value.trim();
+      const msgEl = document.getElementById("report-mail-msg");
+
+      if (!studentEmail || !studentEmail.includes("@")) {
+        msgEl.className = "feedback show err";
+        msgEl.textContent = "Podaj poprawny adres e-mail ucznia przed wysłaniem raportu.";
+        return;
+      }
+
+      if (!REPORT_WEBHOOK_URL) {
+        msgEl.className = "feedback show err";
+        msgEl.textContent = "Wklej w kodzie HTML adres /exec z Google Apps Script w stałej REPORT_WEBHOOK_URL.";
+        return;
+      }
+
+      const payload = {
+        ...lastReportSnapshot,
+        studentEmail,
+        teacherEmail,
+        studentSign,
+        tasks: {
+          t1: document.getElementById("t1-sel").value || "(brak wyboru)",
+          t2: document.getElementById("t2-inp").value.trim() || "(brak wyniku)",
+          t3: document.getElementById("t3-msg").textContent || "(nie sprawdzono)"
+        }
+      };
+
+      const btn = document.getElementById("btn-send-report");
+      btn.disabled = true;
+      btn.textContent = "Wysyłanie...";
+
+      try {
+        await fetch(REPORT_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        msgEl.className = "feedback show ok";
+        msgEl.textContent = `Raport wysłany na adres ucznia (${studentEmail}) oraz kopią na ${teacherEmail} i zapisany w arkuszu.`;
+      } catch (err) {
+        msgEl.className = "feedback show err";
+        msgEl.textContent = "Błąd wysyłki raportu: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Zatwierdź i wyślij raport";
+      }
+    }
+
     const pad = document.getElementById("sign-pad");
     const pctx = pad.getContext("2d");
     let drawing = false;
@@ -1534,8 +1654,9 @@
       document.getElementById("t1-sel").value = "";
       document.getElementById("t2-inp").value = "";
       document.getElementById("sign-name").value = "";
+      document.getElementById("student-email").value = "";
       clearPad();
-      ["t1-msg", "t2-msg", "t3-msg"].forEach(id => {
+      ["t1-msg", "t2-msg", "t3-msg", "report-mail-msg"].forEach(id => {
         const el = document.getElementById(id);
         el.className = "feedback";
         el.textContent = "";

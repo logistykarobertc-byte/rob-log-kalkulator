@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Symulator Planowania Partii Produkcyjnej (Lot Sizing)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     @page { size: A4 portrait; margin: 8mm 10mm; }
     :root {
@@ -136,7 +137,7 @@
         <button type="button" class="nav-btn active" id="nav-lab" onclick="showSection('lab')">1. Laboratorium i porównanie</button>
         <button type="button" class="nav-btn" id="nav-tasks" onclick="showSection('tasks')">2. Zadania dla ucznia (3)</button>
         <button type="button" class="nav-btn" id="nav-theory" onclick="showSection('theory')">Wzory i teoria</button>
-        <button type="button" class="btn-report" onclick="window.print()">Raport ucznia (A4)</button>
+        <button type="button" class="btn-report" onclick="downloadPdfOnly()">Pobierz PDF</button>
       </div>
     </header>
 
@@ -286,7 +287,7 @@
         <div class="card-title-row" style="margin-bottom:8px;">
           <div>
             <h2>Zestaw zadań praktycznych dla ucznia (1 strona A4)</h2>
-            <p style="font-size:0.84rem; color:var(--muted);">Wykonaj polecenia i wyślij raport na skrzynkę.</p>
+            <p style="font-size:0.84rem; color:var(--muted);">Rozwiąż zadania, podpisz się, a następnie wygeneruj i wyślij raport PDF.</p>
           </div>
           <button type="button" class="btn btn-secondary" onclick="clearTasks()">Wyczyść zadania</button>
         </div>
@@ -352,7 +353,7 @@
         </div>
 
         <div class="mail-submit-box">
-          <strong style="font-size:0.92rem; color:#1e3a8a;">Wysyłka raportu (uczeń + kopia do nauczyciela + zapis w arkuszu)</strong>
+          <strong style="font-size:0.92rem; color:#1e3a8a;">Generowanie PDF i wysyłka raportu (uczeń + nauczyciel + arkusz)</strong>
           <div class="mail-grid">
             <div>
               <label for="student-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:3px;">E-mail ucznia:</label>
@@ -363,7 +364,10 @@
               <input type="email" id="teacher-email" class="mail-input locked-email" value="logistyka.robert.c@gmail.com" readonly aria-readonly="true" tabindex="-1" />
             </div>
           </div>
-          <button type="button" class="btn btn-success" id="btn-send-report" onclick="submitReportByEmail()">Zatwierdź i wyślij raport</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" id="btn-send-report" onclick="submitReportWithPdf()">Generuj PDF i wyślij mailem (uczeń + nauczyciel)</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadPdfOnly()">Pobierz sam plik PDF</button>
+          </div>
           <div id="report-mail-msg" class="feedback"></div>
         </div>
       </div>
@@ -790,7 +794,103 @@
       m.textContent = `Koszt całkowity: ${r.totalCost} zł, maks. partia: ${r.maxLot} szt., braki: ${r.shortages} szt. ${ok ? "— cel osiągnięty!" : "— sprawdź ograniczenia."}`;
     }
 
-    async function submitReportByEmail() {
+    function buildPrintableReportHtml(snap, studentEmail, studentSign, tasks, signatureDataUrl) {
+      const weeksHead = Array.from({ length: WEEKS }, (_, i) => `<th>Tydz. ${i + 1}</th>`).join("");
+      const rowCells = arr => arr.map(v => `<td>${v}</td>`).join("");
+      const sigImgHtml = signatureDataUrl ? `<img src="${signatureDataUrl}" style="max-height:46px; border:1px solid #cbd5e1; border-radius:4px;" />` : "<em>(brak podpisu odręcznego)</em>";
+
+      return `
+        <div style="font-family:Arial,sans-serif; color:#0f172a; padding:14px; font-size:11px; line-height:1.4;">
+          <div style="background:#0f172a; color:#fff; padding:10px 14px; border-radius:6px; margin-bottom:10px;">
+            <h2 style="margin:0; font-size:15px;">Raport ucznia — Symulator Planowania Partii Produkcyjnej (MRP)</h2>
+            <div style="font-size:10px; color:#cbd5e1; margin-top:2px;">Data wygenerowania: ${snap.generatedAt} | Metoda aktywna: ${snap.method}</div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:10.5px;">
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><strong>Uczeń / podpis:</strong> ${studentSign || "(nie podano)"}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><strong>E-mail ucznia:</strong> ${studentEmail || "(nie podano)"}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><strong>Nauczyciel:</strong> ${LOCKED_TEACHER_EMAIL}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><strong>Parametr S:</strong> ${snap.params.S} zł</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><strong>Parametr H:</strong> ${snap.params.H} zł/szt./tydz.</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><strong>Zdolność p:</strong> ${snap.params.p} szt./tydz.</td>
+            </tr>
+          </table>
+
+          <h3 style="font-size:12px; margin:6px 0;">Harmonogram MRP (8 tygodni)</h3>
+          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:10px; margin-bottom:10px;">
+            <thead>
+              <tr style="background:#1e293b; color:#fff;">
+                <th style="text-align:left; padding:5px;">Pozycja</th>${weeksHead}<th style="padding:5px;">Suma</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="text-align:left; border:1px solid #cbd5e1; padding:4px;">Zapotrzebowanie [szt.]</td>${rowCells(snap.table.demand)}<td style="border:1px solid #cbd5e1; padding:4px; font-weight:bold;">${snap.table.demand.reduce((a,b)=>a+b,0)}</td></tr>
+              <tr><td style="text-align:left; border:1px solid #cbd5e1; padding:4px;">Partia produkcyjna [szt.]</td>${rowCells(snap.table.lots)}<td style="border:1px solid #cbd5e1; padding:4px; font-weight:bold;">${snap.table.lots.reduce((a,b)=>a+b,0)}</td></tr>
+              <tr><td style="text-align:left; border:1px solid #cbd5e1; padding:4px;">Zapas końcowy [szt.]</td>${rowCells(snap.table.endInv)}<td style="border:1px solid #cbd5e1; padding:4px;">Braki: ${snap.summary.shortages}</td></tr>
+              <tr><td style="text-align:left; border:1px solid #cbd5e1; padding:4px;">Przezbrojenie [0/1]</td>${rowCells(snap.table.setup)}<td style="border:1px solid #cbd5e1; padding:4px; font-weight:bold;">${snap.summary.totalSetups}</td></tr>
+              <tr style="background:#f1f5f9; font-weight:bold;"><td style="text-align:left; border:1px solid #cbd5e1; padding:4px;">Koszt łączny [zł]</td>${rowCells(snap.table.totalRow)}<td style="border:1px solid #cbd5e1; padding:4px;">${snap.summary.totalCost} zł</td></tr>
+            </tbody>
+          </table>
+
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-bottom:10px;">
+            <strong>Podsumowanie kosztów:</strong> Przezbrojenia: ${snap.summary.totalSetups} (${snap.summary.setupCost} zł) | Utrzymanie zapasów: ${snap.summary.holdCost} zł | <strong>Koszt całkowity: ${snap.summary.totalCost} zł</strong>
+          </div>
+
+          <h3 style="font-size:12px; margin:6px 0;">Rozwiązania zadań praktycznych</h3>
+          <table style="width:100%; border-collapse:collapse; font-size:10.5px; margin-bottom:10px;">
+            <tr><td style="border:1px solid #cbd5e1; padding:5px; width:28%;"><strong>Zadanie 1 (Drogie przezbr.)</strong></td><td style="border:1px solid #cbd5e1; padding:5px;">Wybrana metoda: <strong>${tasks.t1}</strong></td></tr>
+            <tr><td style="border:1px solid #cbd5e1; padding:5px;"><strong>Zadanie 2 (Obliczenia EPQ)</strong></td><td style="border:1px solid #cbd5e1; padding:5px;">Wynik ucznia: <strong>${tasks.t2} szt.</strong></td></tr>
+            <tr><td style="border:1px solid #cbd5e1; padding:5px;"><strong>Zadanie 3 (Plan ręczny)</strong></td><td style="border:1px solid #cbd5e1; padding:5px;">${tasks.t3}</td></tr>
+          </table>
+
+          <div style="border:1px solid #94a3b8; border-radius:6px; padding:8px; display:flex; justify-content:space-between; align-items:center;">
+            <div><strong>Podpis czytelny:</strong><br/>${studentSign || "(brak)"}</div>
+            <div style="text-align:right;"><strong>Podpis odręczny:</strong><br/>${sigImgHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function generatePdfArtifact(studentEmail, studentSign, tasks) {
+      renderAll();
+      const signatureDataUrl = pad.toDataURL("image/png");
+      const htmlString = buildPrintableReportHtml(lastReportSnapshot, studentEmail, studentSign, tasks, signatureDataUrl);
+      const container = document.createElement("div");
+      container.innerHTML = htmlString;
+
+      const safeName = (studentSign || "uczen").replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]/g, "_");
+      const filename = `Raport_MRP_${safeName}.pdf`;
+
+      const opt = {
+        margin: 6,
+        filename,
+        image: { type: "jpeg", quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+
+      const worker = html2pdf().set(opt).from(container);
+      const dataUri = await worker.outputPdf("datauristring");
+      const pdfBase64 = dataUri.split(",")[1];
+      await worker.save();
+      return { filename, pdfBase64 };
+    }
+
+    async function downloadPdfOnly() {
+      const studentEmail = document.getElementById("student-email").value.trim();
+      const studentSign = document.getElementById("sign-name").value.trim();
+      const tasks = {
+        t1: document.getElementById("t1-sel").value || "(brak wyboru)",
+        t2: document.getElementById("t2-inp").value.trim() || "(brak wyniku)",
+        t3: document.getElementById("t3-msg").textContent || "(nie sprawdzono)"
+      };
+      await generatePdfArtifact(studentEmail, studentSign, tasks);
+    }
+
+    async function submitReportWithPdf() {
       keepTeacherEmailLocked();
       renderAll();
       const studentEmail = document.getElementById("student-email").value.trim();
@@ -800,41 +900,48 @@
 
       if (!studentEmail || !studentEmail.includes("@")) {
         msgEl.className = "feedback show err";
-        msgEl.textContent = "Podaj poprawny adres e-mail ucznia przed wysłaniem raportu.";
+        msgEl.textContent = "Podaj poprawny adres e-mail ucznia przed wygenerowaniem i wysłaniem raportu PDF.";
         return;
       }
 
-      const payload = {
-        ...lastReportSnapshot,
-        studentEmail,
-        teacherEmail,
-        studentSign,
-        tasks: {
-          t1: document.getElementById("t1-sel").value || "(brak wyboru)",
-          t2: document.getElementById("t2-inp").value.trim() || "(brak wyniku)",
-          t3: document.getElementById("t3-msg").textContent || "(nie sprawdzono)"
-        }
+      const tasks = {
+        t1: document.getElementById("t1-sel").value || "(brak wyboru)",
+        t2: document.getElementById("t2-inp").value.trim() || "(brak wyniku)",
+        t3: document.getElementById("t3-msg").textContent || "(nie sprawdzono)"
       };
 
       const btn = document.getElementById("btn-send-report");
       btn.disabled = true;
-      btn.textContent = "Wysyłanie...";
+      btn.textContent = "Generowanie PDF i wysyłanie...";
 
       try {
+        const { filename, pdfBase64 } = await generatePdfArtifact(studentEmail, studentSign, tasks);
+
+        const payload = {
+          ...lastReportSnapshot,
+          studentEmail,
+          teacherEmail,
+          studentSign,
+          tasks,
+          pdfFilename: filename,
+          pdfBase64
+        };
+
         await fetch(REPORT_WEBHOOK_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
+
         msgEl.className = "feedback show ok";
-        msgEl.textContent = `Raport wysłany na adres ucznia (${studentEmail}) oraz kopią na ${teacherEmail} i zapisany w arkuszu.`;
+        msgEl.textContent = `Wygenerowano plik ${filename} i wysłano go jako załącznik PDF na adres ucznia (${studentEmail}) oraz do nauczyciela (${teacherEmail}).`;
       } catch (err) {
         msgEl.className = "feedback show err";
-        msgEl.textContent = "Błąd wysyłki raportu: " + err.message;
+        msgEl.textContent = "Błąd generowania lub wysyłki PDF: " + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Zatwierdź i wyślij raport";
+        btn.textContent = "Generuj PDF i wyślij mailem (uczeń + nauczyciel)";
         keepTeacherEmailLocked();
       }
     }

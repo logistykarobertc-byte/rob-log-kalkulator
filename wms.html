@@ -19,17 +19,23 @@
             cursor: crosshair;
             display: block;
             width: 100%;
-            height: 92px;
+            height: 62px;
             background: #ffffff;
-            border-radius: 6px;
+            border-radius: 4px;
         }
         @media print {
             body * { visibility: hidden; }
             #print-modal, #print-modal * { visibility: visible; }
-            #print-modal { position: absolute; left: 0; top: 0; width: 100%; background: white !important; color: black !important; padding: 10px; box-shadow: none !important; }
+            #print-modal { position: absolute; left: 0; top: 0; width: 100%; background: white !important; color: black !important; padding: 6px !important; box-shadow: none !important; max-height: none !important; overflow: visible !important; }
             #print-modal-actions, .sig-no-print { display: none !important; }
             .print-no-shadow { box-shadow: none !important; border: 1px solid #000 !important; }
-            .sig-canvas-box { border: 1px solid #444 !important; background: #fff !important; }
+            .sig-section-wrap { margin-top: 8px !important; padding-top: 6px !important; border-top-width: 1px !important; }
+            .sig-grid-two { gap: 8px !important; }
+            .sig-canvas-box { border: 1px solid #555 !important; background: #fff !important; padding: 4px 6px !important; border-radius: 4px !important; }
+            .sig-name-input { border: none !important; border-bottom: 1px solid #888 !important; border-radius: 0 !important; padding: 1px 2px !important; font-size: 9px !important; }
+            .sig-canvas-wrap { border: 1px solid #bbb !important; }
+            .sig-canvas { height: 38px !important; }
+            .sig-status-row { display: none !important; }
         }
     </style>
 </head>
@@ -2781,7 +2787,7 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
 
         // --- MODUŁ PODPISÓW ODRĘCZNYCH UCZNIÓW NA DOKUMENTACH (PZ, WZ, FV) ---
         let docSignatures = JSON.parse(localStorage.getItem('smakolyk_doc_signatures')) || {};
-        const activeSigStrokes = {}; // canvasId -> array of strokes [{points:[{x,y}], color, width}]
+        const activeSigStrokes = {};
         let activeDrawingId = null;
 
         function saveDocSignaturesCache() {
@@ -2792,9 +2798,7 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             if (!docSignatures[docId]) {
                 docSignatures[docId] = {
                     wystawil: { name: '', imageData: '', signedAt: '' },
-                    zatwierdzil: { name: '', imageData: '', signedAt: '' },
-                    odebral: { name: '', imageData: '', signedAt: '' },
-                    upowazniony: { name: '', imageData: '', signedAt: '' }
+                    odebral: { name: '', imageData: '', signedAt: '' }
                 };
             }
             return docSignatures[docId];
@@ -2826,7 +2830,7 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             const statusEl = document.getElementById(`sig-status-${encodeURIComponent(docId)}-${roleKey}`);
             if (statusEl) {
                 statusEl.textContent = 'Brak podpisu odręcznego';
-                statusEl.className = 'text-[10px] text-slate-400';
+                statusEl.className = 'text-[9px] text-slate-400';
             }
         }
 
@@ -2837,8 +2841,8 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
 
             const dpr = Math.max(window.devicePixelRatio || 1, 1);
             const rect = canvas.getBoundingClientRect();
-            const logicalW = Math.max(rect.width || 240, 120);
-            const logicalH = 92;
+            const logicalW = Math.max(rect.width || 220, 100);
+            const logicalH = 62;
 
             canvas.width = Math.round(logicalW * dpr);
             canvas.height = Math.round(logicalH * dpr);
@@ -2848,7 +2852,7 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 2.4;
+            ctx.lineWidth = 2.1;
 
             const rec = getDocSigRecord(docId);
             if (rec[roleKey] && rec[roleKey].imageData) {
@@ -2908,7 +2912,7 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
                     const statusEl = document.getElementById(`sig-status-${encodeURIComponent(docId)}-${roleKey}`);
                     if (statusEl) {
                         statusEl.textContent = `Podpisano (${rec[roleKey].signedAt})`;
-                        statusEl.className = 'text-[10px] text-emerald-700 font-bold';
+                        statusEl.className = 'text-[9px] text-emerald-700 font-bold';
                     }
                 } catch (e) {
                     console.error('Błąd zapisu podpisu:', e);
@@ -2923,7 +2927,6 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
                 if (activeDrawingId === canvasId) endDraw(evt);
             };
 
-            // Dodatkowe wsparcie touch dla starszych widoków dotykowych
             canvas.ontouchstart = startDraw;
             canvas.ontouchmove = moveDraw;
             canvas.ontouchend = endDraw;
@@ -2943,10 +2946,10 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             const hasImg = Boolean(entry.imageData);
 
             return `
-                <div class="sig-canvas-box bg-slate-50 border border-slate-300 rounded-lg p-2.5 flex flex-col justify-between space-y-1.5">
+                <div class="sig-canvas-box bg-slate-50 border border-slate-300 rounded-md p-2 flex flex-col justify-between space-y-1">
                     <div class="flex items-center justify-between gap-1">
                         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-800">${roleLabel}</span>
-                        <button type="button" onclick="clearSignatureRole('${docId}', '${roleKey}')" class="sig-no-print text-[10px] px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 font-semibold transition" title="Wyczyść podpis">
+                        <button type="button" onclick="clearSignatureRole('${docId}', '${roleKey}')" class="sig-no-print text-[9px] px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 font-semibold transition" title="Wyczyść podpis">
                             Wyczyść
                         </button>
                     </div>
@@ -2954,13 +2957,13 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
                         value="${displayName.replace(/"/g, '&quot;')}"
                         oninput="updateSigSignerName('${docId}', '${roleKey}', this.value)"
                         placeholder="Imię i nazwisko ucznia..."
-                        class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-[11px] font-semibold text-slate-900 placeholder:text-slate-400">
-                    <div class="relative border border-dashed border-slate-400 rounded bg-white">
+                        class="sig-name-input w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-[10px] font-semibold text-slate-900 placeholder:text-slate-400">
+                    <div class="sig-canvas-wrap relative border border-dashed border-slate-400 rounded bg-white">
                         <canvas id="${canvasId}" class="sig-canvas"></canvas>
-                        <span class="sig-no-print pointer-events-none absolute bottom-1 right-2 text-[9px] text-slate-400">Podpisz myszką lub palcem</span>
+                        <span class="sig-no-print pointer-events-none absolute bottom-0.5 right-1.5 text-[8px] text-slate-400">Podpisz myszką lub palcem</span>
                     </div>
-                    <div class="flex items-center justify-between pt-0.5 border-t border-slate-200">
-                        <span id="${statusId}" class="text-[10px] ${hasImg ? 'text-emerald-700 font-bold' : 'text-slate-400'}">
+                    <div class="sig-status-row flex items-center justify-between pt-0.5 border-t border-slate-200">
+                        <span id="${statusId}" class="text-[9px] ${hasImg ? 'text-emerald-700 font-bold' : 'text-slate-400'}">
                             ${hasImg ? `Podpisano (${entry.signedAt || 'zapisano'})` : 'Brak podpisu odręcznego'}
                         </span>
                     </div>
@@ -2971,9 +2974,7 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
         function renderDocumentSignaturesBlock(docId, defaults = {}) {
             const roles = [
                 { key: 'wystawil', label: 'Wystawił', def: defaults.wystawil || '' },
-                { key: 'zatwierdzil', label: 'Zatwierdził', def: defaults.zatwierdzil || '' },
-                { key: 'odebral', label: 'Odebrał', def: defaults.odebral || '' },
-                { key: 'upowazniony', label: 'Osoba upoważniona do odbioru dokumentu', def: defaults.upowazniony || '' }
+                { key: 'odebral', label: 'Odebrał', def: defaults.odebral || '' }
             ];
 
             setTimeout(() => {
@@ -2981,14 +2982,14 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             }, 30);
 
             return `
-                <div class="pt-3 mt-3 border-t-2 border-slate-300 space-y-2">
+                <div class="sig-section-wrap pt-2.5 mt-2.5 border-t border-slate-300 space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-900">
-                            Podpisy odręczne na dokumencie (uczniowie):
+                        <span class="text-[10px] font-bold uppercase tracking-wide text-slate-900">
+                            Podpisy odręczne:
                         </span>
-                        <span class="text-[10px] text-slate-600">Wpisz imię i nazwisko oraz złóż podpis w odpowiednim polu</span>
+                        <span class="sig-no-print text-[9px] text-slate-600">Wpisz imię i nazwisko oraz złóż podpis</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div class="sig-grid-two grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         ${roles.map(r => renderSignatureRoleCard(docId, r.key, r.label, r.def)).join('')}
                     </div>
                 </div>

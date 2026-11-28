@@ -599,6 +599,14 @@
       font-size: 0.88rem;
     }
 
+    .mail-input.locked-email {
+      background: #e2e8f0;
+      color: #334155;
+      cursor: not-allowed;
+      font-weight: 600;
+      user-select: none;
+    }
+
     .theory-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -972,8 +980,17 @@
               <input type="email" id="student-email" class="mail-input" placeholder="uczen@szkola.pl" />
             </div>
             <div>
-              <label for="teacher-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:3px;">E-mail nauczyciela (kopia):</label>
-              <input type="email" id="teacher-email" class="mail-input" value="logistyka.robert.c@gmail.com" />
+              <label for="teacher-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:3px;">E-mail nauczyciela (kopia — stały, nieedytowalny):</label>
+              <input
+                type="email"
+                id="teacher-email"
+                class="mail-input locked-email"
+                value="logistyka.robert.c@gmail.com"
+                readonly
+                disabled
+                aria-readonly="true"
+                tabindex="-1"
+              />
             </div>
           </div>
           <button type="button" class="btn btn-success" id="btn-send-report" onclick="submitReportByEmail()">Zatwierdź i wyślij raport</button>
@@ -1086,8 +1103,8 @@
   </div>
 
   <script>
-    // Wklej tutaj adres URL swojego wdrożenia Google Apps Script (kończący się na /exec):
-   const REPORT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzOBs0q5mB959mogT7eQSU4NAtknpX13roz48dIl6tSdIhxlaxgJTlJA5PP4XPRMI2H/exec";
+    const REPORT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzOBs0q5mB959mogT7eQSU4NAtknpX13roz48dIl6tSdIhxlaxgJTlJA5PP4XPRMI2H/exec";
+    const LOCKED_TEACHER_EMAIL = "logistyka.robert.c@gmail.com";
 
     const WEEKS = 8;
     const DEFAULT_DEMAND = [50, 80, 120, 40, 150, 60, 90, 110];
@@ -1105,6 +1122,32 @@
       SM: "Dynamiczna (Silver-Meal): łączy kolejne tygodnie tak długo, dopóki średni koszt na okres spada.",
       MANUAL: "Planowanie ucznia: wpisuj własne wartości partii w żółtych polach wiersza „Wielkość partii produkcyjnej [szt.]”."
     };
+
+    function lockTeacherEmailField() {
+      const tInp = document.getElementById("teacher-email");
+      if (!tInp) return;
+
+      const enforce = () => {
+        if (tInp.value !== LOCKED_TEACHER_EMAIL) tInp.value = LOCKED_TEACHER_EMAIL;
+        if (!tInp.readOnly) tInp.readOnly = true;
+        if (!tInp.disabled) tInp.disabled = true;
+        tInp.setAttribute("readonly", "readonly");
+        tInp.setAttribute("disabled", "disabled");
+        tInp.setAttribute("value", LOCKED_TEACHER_EMAIL);
+      };
+
+      enforce();
+
+      const observer = new MutationObserver(enforce);
+      observer.observe(tInp, { attributes: true, attributeFilter: ["value", "readonly", "disabled", "type"] });
+
+      tInp.addEventListener("keydown", e => e.preventDefault());
+      tInp.addEventListener("paste", e => e.preventDefault());
+      tInp.addEventListener("cut", e => e.preventDefault());
+      tInp.addEventListener("input", enforce);
+      tInp.addEventListener("change", enforce);
+      setInterval(enforce, 500);
+    }
 
     function parseNonNegInt(raw) {
       const n = parseInt(String(raw).replace(/[^0-9]/g, ""), 10);
@@ -1559,9 +1602,10 @@
     }
 
     async function submitReportByEmail() {
+      lockTeacherEmailField();
       renderAll();
       const studentEmail = document.getElementById("student-email").value.trim();
-      const teacherEmail = document.getElementById("teacher-email").value.trim() || "logistyka.robert.c@gmail.com";
+      const teacherEmail = LOCKED_TEACHER_EMAIL;
       const studentSign = document.getElementById("sign-name").value.trim();
       const msgEl = document.getElementById("report-mail-msg");
 
@@ -1573,7 +1617,7 @@
 
       if (!REPORT_WEBHOOK_URL) {
         msgEl.className = "feedback show err";
-        msgEl.textContent = "Wklej w kodzie HTML adres /exec z Google Apps Script w stałej REPORT_WEBHOOK_URL.";
+        msgEl.textContent = "Brak adresu /exec w stałej REPORT_WEBHOOK_URL.";
         return;
       }
 
@@ -1608,6 +1652,7 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Zatwierdź i wyślij raport";
+        lockTeacherEmailField();
       }
     }
 
@@ -1655,6 +1700,7 @@
       document.getElementById("t2-inp").value = "";
       document.getElementById("sign-name").value = "";
       document.getElementById("student-email").value = "";
+      lockTeacherEmailField();
       clearPad();
       ["t1-msg", "t2-msg", "t3-msg", "report-mail-msg"].forEach(id => {
         const el = document.getElementById(id);
@@ -1665,6 +1711,7 @@
 
     initStaticControls();
     setMethod("MANUAL");
+    lockTeacherEmailField();
   </script>
 </body>
 </html>

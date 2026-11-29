@@ -40,9 +40,9 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 .label{width:100%;min-height:270px;background:white;border:1px solid #222;padding:18px 22px;color:#111;box-shadow:0 2px 8px #0001}
 .label-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:8px}
 .brand{font-size:20px;font-weight:900;letter-spacing:1px}.label-type{font-size:11px;font-weight:bold;text-align:right;text-transform:uppercase}
-.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.2px solid #666;border-radius:5px;padding:8px 12px;margin-bottom:10px;width:100%}
-.order-top-box canvas{max-width:96%!important;max-height:78px!important;width:auto!important;height:auto!important;image-rendering:pixelated}
-.order-top-box .codecaption{font-size:11.5px;font-weight:700;max-width:100%}
+.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.5px solid #444;border-radius:6px;padding:10px 14px;margin-bottom:12px;width:100%}
+.order-top-box canvas{max-width:98%!important;max-height:105px!important;width:auto!important;height:auto!important;image-rendering:pixelated}
+.order-top-box .codecaption{font-size:13px;font-weight:800;max-width:100%;margin-top:4px}
 .product-name{font-size:22px;font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere}
 .data{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:12.5px}.data div{border-bottom:1px dotted #aaa;padding-bottom:4px;overflow-wrap:anywhere}.data b{display:block;font-size:10px;text-transform:uppercase;color:#555;margin-bottom:2px}
 .codes-section{margin:12px auto 4px;padding-top:8px;border-top:1px dashed #bbb}
@@ -82,9 +82,9 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  .label .label-top{padding-bottom:1mm;margin-bottom:1.2mm}
  .label .brand{font-size:14.5pt}
  .label .label-type{font-size:9pt}
- .label .order-top-box{padding:1.2mm 3mm;margin-bottom:1.4mm;background:white;border:1px solid #333}
- .label .order-top-box canvas{max-width:140mm!important;max-height:14mm!important;width:auto!important}
- .label .order-top-box .codecaption{font-size:9pt;font-weight:700;margin-top:1px}
+ .label .order-top-box{padding:1.4mm 3.5mm;margin-bottom:1.6mm;background:white;border:1.2px solid #222}
+ .label .order-top-box canvas{max-width:165mm!important;max-height:20mm!important;width:auto!important}
+ .label .order-top-box .codecaption{font-size:10.5pt;font-weight:800;margin-top:1.2mm}
  .label .product-name{font-size:15.5pt;margin:1mm 0 1.8mm}
  .label .data{font-size:9.4pt;gap:1.1mm 5mm}
  .label .data div{padding-bottom:0.9mm}
@@ -103,12 +103,12 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  .label .footer{margin-top:1.2mm;padding-top:1mm;font-size:8pt}
 
  body.layout-half .label-sheet{
-  padding-top:121mm;
+  padding-top:118mm;
  }
  body.layout-half .label-sheet::before{
   content:"--- LINIA ZGIĘCIA (GÓRNĄ CZĘŚĆ ZAGIĄĆ I WSUNĄĆ MIĘDZY KARTONY) ---";
   position:absolute;
-  top:118mm;
+  top:115mm;
   left:0;
   right:0;
   border-top:1px dashed #666;
@@ -118,14 +118,14 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
   padding-top:0.8mm;
  }
  body.layout-half .label{
-  padding:2.3mm 4.5mm;
+  padding:2.2mm 4.5mm;
  }
  body.layout-half .label .label-top{padding-bottom:0.7mm;margin-bottom:0.9mm}
  body.layout-half .label .brand{font-size:12.5pt}
  body.layout-half .label .label-type{font-size:8pt}
- body.layout-half .label .order-top-box{padding:0.8mm 2mm;margin-bottom:0.9mm}
- body.layout-half .label .order-top-box canvas{max-height:10.5mm!important}
- body.layout-half .label .order-top-box .codecaption{font-size:8.2pt}
+ body.layout-half .label .order-top-box{padding:1mm 2.5mm;margin-bottom:1mm}
+ body.layout-half .label .order-top-box canvas{max-height:14.5mm!important;max-width:155mm!important}
+ body.layout-half .label .order-top-box .codecaption{font-size:9.2pt}
  body.layout-half .label .product-name{font-size:13pt;margin:0.7mm 0 1.1mm}
  body.layout-half .label .data{font-size:8.3pt;gap:0.7mm 4mm}
  body.layout-half .label .data div{padding-bottom:0.5mm}
@@ -269,7 +269,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <div class="label-sheet">
 <div class="fold-spacer hidden" id="foldSpacer">Górna połowa A4 (do zagięcia między kartony)<br>✂ - - - - - - - - - LINIA ZGIĘCIA - - - - - - - - -</div>
 <div class="label" id="label">
-<div class="label-top"><div><div class="brand">ROB-LOG</div><div style="font-size:9.5px">IDENTYFIKACJA I WSPARCIE LOGISTYCZNE</div></div><div class="label-type" id="labelType">ETYKIETA PRODUKTOWA</div></div>
+<div class="label-top"><div><div class="brand">ROB-LOG</div><div style="font-size:9.5px">WSPARCIE I IDENTYFIKACJA LOGISTYCZNA</div></div><div class="label-type" id="labelType">ETYKIETA PRODUKTOWA</div></div>
 <div class="order-top-box hidden" id="orderTopBox">
 <div class="code-label">NR ZAMÓWIENIA (1D)</div>
 <div id="orderBarcode"></div>
@@ -528,6 +528,25 @@ function renderCode(targetEl, opts){
  targetEl.appendChild(canvas);
 }
 
+function renderBarcodeSafe(targetEl, bcid, rawText, baseOpts){
+ const prepared=prepare1dText(bcid,rawText);
+ try{
+  renderCode(targetEl,{
+   ...baseOpts,
+   bcid,
+   text:prepared
+  });
+  return {text:prepared,fallback:false};
+ }catch(_){
+  renderCode(targetEl,{
+   ...baseOpts,
+   bcid:'code128',
+   text:rawText
+  });
+  return {text:rawText,fallback:true};
+ }
+}
+
 function generate(){
  updateLayout();
  syncSignature();
@@ -571,18 +590,15 @@ function generate(){
  const statusParts=[];
  try{
   if(showOrder){
-   const ordBcid=$('orderBcType').value;
-   renderCode($('orderBarcode'),{
-    bcid:ordBcid,
-    text:orderText,
-    scale:3.4,
-    height:17,
-    padding:3,
+   const ordRes=renderBarcodeSafe($('orderBarcode'),$('orderBcType').value,orderText,{
+    scale:4.2,
+    height:22,
+    padding:4,
     backgroundcolor:'FFFFFF',
     barcolor:'000000',
     includetext:true
    });
-   $('orderCaption').textContent=orderText;
+   $('orderCaption').textContent=ordRes.text;
    statusParts.push('Zamówienie 1D');
   }
 
@@ -600,11 +616,7 @@ function generate(){
   }
 
   if(showSku){
-   const skuBcid=$('skuBcType').value;
-   const preparedSku=prepare1dText(skuBcid,skuText);
-   renderCode($('skuBarcode'),{
-    bcid:skuBcid,
-    text:preparedSku,
+   const skuRes=renderBarcodeSafe($('skuBarcode'),$('skuBcType').value,skuText,{
     scale:2.8,
     height:12,
     padding:2,
@@ -612,25 +624,21 @@ function generate(){
     barcolor:'000000',
     includetext:true
    });
-   $('skuCaption').textContent=preparedSku;
+   $('skuCaption').textContent=skuRes.text;
    statusParts.push('SKU 1D');
   }
 
   if(showGtin){
-   const gtinBcid=$('gtinBcType').value;
-   const preparedGtin=prepare1dText(gtinBcid,gtinText);
-   renderCode($('gtinBarcode'),{
-    bcid:gtinBcid,
-    text:preparedGtin,
-    scale:2.8,
-    height:12,
+   const gtinRes=renderBarcodeSafe($('gtinBarcode'),$('gtinBcType').value,gtinText,{
+    scale:3.0,
+    height:13,
     padding:2,
     backgroundcolor:'FFFFFF',
     barcolor:'000000',
     includetext:true
    });
-   $('gtinCaption').textContent=preparedGtin;
-   statusParts.push('GTIN 1D');
+   $('gtinCaption').textContent=gtinRes.text;
+   statusParts.push(gtinRes.fallback?'GTIN (Code 128 fallback)':'GTIN 1D');
   }
 
   $('status').textContent=statusParts.length

@@ -10,7 +10,17 @@
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 Arial,sans-serif;background:var(--bg);color:#182230}
 header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1180px)/2))}
 header h1{margin:0;font-size:23px;letter-spacing:.5px}header p{margin:5px 0 0;color:#d9e5f5}
-main{max-width:1180px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,.9fr);gap:20px}
+.task-banner{max-width:1180px;margin:18px auto 0;padding:0 16px}
+.task-card{background:#fff;border:2px solid #1769aa;border-radius:12px;padding:16px 20px;box-shadow:0 2px 8px #152b4d0b}
+.task-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.task-top h2{margin:0;font-size:17px;color:var(--navy)}
+.task-select-wrap{display:flex;align-items:center;gap:10px;min-width:260px}
+.task-select-wrap label{white-space:nowrap;margin:0}
+.task-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.55}
+.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin:10px 0;background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #e2e8f0}
+.task-grid div{font-size:13px}.task-grid b{color:var(--navy)}
+.task-rules{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:#35465c}
+main{max-width:1180px;margin:20px auto 24px;padding:0 16px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,.9fr);gap:20px}
 .panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 2px 8px #152b4d0b}
 h2{font-size:18px;margin:0 0 15px;color:var(--navy)}h3{font-size:15px;margin:20px 0 10px;color:var(--navy)}
 .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button,.actions button,.small-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:600}
@@ -53,7 +63,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 @media print{
  @page{size:A4 portrait;margin:10mm}
  body{background:white}
- header,main>.panel:first-child,.preview-head,.screen-only{display:none!important}
+ header,.task-banner,main>.panel:first-child,.preview-head,.screen-only{display:none!important}
  main{display:block;margin:0;padding:0;max-width:none}
  .panel{border:0;padding:0;box-shadow:none}
  .label-sheet{background:white;padding:0;min-height:0;display:block}
@@ -115,6 +125,30 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 </head>
 <body>
 <header><h1>ROB-LOG | GENERATOR ETYKIET 1D / 2D</h1><p>Etykiety produktowe i logistyczne • druk na arkuszu A4</p></header>
+
+<section class="task-banner">
+<div class="task-card">
+<div class="task-top">
+<h2>Zadanie praktyczne — Klasa 2 Technikum Logistycznego</h2>
+<div class="task-select-wrap">
+<label for="studentTask">Wybierz swój numer:</label>
+<select id="studentTask">
+<option value="">-- wybierz nr ucznia (1–17) --</option>
+</select>
+</div>
+</div>
+<div class="task-body hidden" id="taskDetails">
+<div id="taskIntro"></div>
+<div class="task-grid" id="taskGrid"></div>
+<ul class="task-rules">
+<li><b>Wskazówka:</b> Oblicz samodzielnie <b>masę brutto ładunku</b>, przyjmując wagę jednej pustej palety <b>EPAL = 25 kg</b> (dla 0,5 EPAL przyjmij 12,5 kg).</li>
+<li>Wybierz typ etykiety podany w zadaniu, ustaw układ wydruku <b>Od połowy kartki A4</b>, wpisz dzisiejszą datę, wygeneruj numer <b>SSCC</b> (dla etykiety logistycznej), podpisz się imieniem i nazwiskiem oraz złóż podpis odręczny myszką.</li>
+<li>Gotową etykietę zapisz jako plik <b>PDF</b> (przycisk <i>Drukuj arkusz A4 / PDF</i>).</li>
+</ul>
+</div>
+</div>
+</section>
+
 <main>
 <section class="panel">
 <h2>1. Dane etykiety</h2>
@@ -260,6 +294,57 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 let mode='product';
 let hasDrawnSignature=false;
 const $=id=>document.getElementById(id);
+
+const TASKS=[
+ {nr:1,type:'Logistyczna',name:'Wiertarka udarowa 18 V',sku:'WIERT-UD-001',gtin:'5901234001017',qty:'450 szt.',unitWeight:'2,1 kg/szt.',order:'ZZD/2026/2501',lot:'LOT-2026-101',sn:'SN-10001-10450',pack:'Paleta EPAL (folia stretch)',epal:'2',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Magazyn W1'},
+ {nr:2,type:'Logistyczna',name:'Szlifierka kątowa 1400W/125',sku:'SZLIF-KAT-125',gtin:'5901234001024',qty:'650 szt.',unitWeight:'2,6 kg/szt.',order:'ZZD/2026/2502',lot:'LOT-2026-102',sn:'SN-20001-20650',pack:'Paleta EPAL + taśma',epal:'3',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Nie piętrzyć'},
+ {nr:3,type:'Logistyczna',name:'Wkrętarka akumulatorowa 18V 214Nm',sku:'WKRET-AK-214',gtin:'5901234001031',qty:'280 szt.',unitWeight:'0,8 kg/szt.',order:'ZZD/2026/2501',lot:'LOT-2026-103',sn:'SN-30001-30280',pack:'Karton na palecie EPAL',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Strefa B'},
+ {nr:4,type:'Logistyczna',name:'Tarcza do cięcia INOX 125/1.2',sku:'TARCZA-INX-125',gtin:'5901234001048',qty:'3000 szt.',unitWeight:'0,125 kg/szt.',order:'ZZD/2026/2503',lot:'LOT-2026-104',sn:'brak (partia)',pack:'Karton na palecie EPAL',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Chronić przed wilgocią'},
+ {nr:5,type:'Logistyczna',name:'Gogle ochronne z atestem GS5110',sku:'BHP-GOG-5110',gtin:'5901234001055',qty:'600 szt.',unitWeight:'0,100 kg/szt.',order:'ZZD/2026/2503',lot:'LOT-2026-105',sn:'SN-50001-50600',pack:'Paleta EPAL (folia stretch)',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Delikatne'},
+ {nr:6,type:'Produktowa',name:'Młotowiertarka SDS-Plus 850W',sku:'MLOT-SDS-850',gtin:'5901234001062',qty:'120 szt.',unitWeight:'3,2 kg/szt.',order:'ZZD/2026/2504',lot:'LOT-2026-106',sn:'SN-60001-60120',pack:'Paleta EPAL + taśma',epal:'2',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Rampa 4'},
+ {nr:7,type:'Logistyczna',name:'Pilarka tarczowa 1600W 190mm',sku:'PILA-TAR-190',gtin:'5901234001079',qty:'180 szt.',unitWeight:'4,1 kg/szt.',order:'ZZD/2026/2504',lot:'LOT-2026-107',sn:'SN-70001-70180',pack:'Paleta EPAL (folia stretch)',epal:'2',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Góra/Dół'},
+ {nr:8,type:'Produktowa',name:'Wyrzynarka wahadłowa 750W',sku:'WYRZ-WAH-750',gtin:'5901234001086',qty:'240 szt.',unitWeight:'2,3 kg/szt.',order:'ZZD/2026/2505',lot:'LOT-2026-108',sn:'SN-80001-80240',pack:'Karton na palecie EPAL',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Sektor C2'},
+ {nr:9,type:'Logistyczna',name:'Szlifierka mimośrodowa 350W',sku:'SZLIF-MIM-350',gtin:'5901234001093',qty:'320 szt.',unitWeight:'1,5 kg/szt.',order:'ZZD/2026/2505',lot:'LOT-2026-109',sn:'SN-90001-90320',pack:'Karton na palecie EPAL',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Dostawa pilna'},
+ {nr:10,type:'Produktowa',name:'Opalarka elektryczna 2000W LCD',sku:'OPAL-EL-2000',gtin:'5901234001109',qty:'400 szt.',unitWeight:'0,95 kg/szt.',order:'ZZD/2026/2506',lot:'LOT-2026-110',sn:'SN-10001-10400',pack:'Paleta EPAL (folia stretch)',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Magazyn Główny'},
+ {nr:11,type:'Logistyczna',name:'Laser krzyżowy samopoziomujący',sku:'LASER-KRZ-360',gtin:'5901234001116',qty:'150 szt.',unitWeight:'0,65 kg/szt.',order:'ZZD/2026/2506',lot:'LOT-2026-111',sn:'SN-11001-11150',pack:'Karton zbiorczy',epal:'0.5',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Ostrożnie szkło/optyka'},
+ {nr:12,type:'Produktowa',name:'Akumulator Li-Ion 18V 5.0Ah',sku:'AKU-LI-1850',gtin:'5901234001123',qty:'500 szt.',unitWeight:'0,62 kg/szt.',order:'ZZD/2026/2507',lot:'LOT-2026-112',sn:'SN-12001-12500',pack:'Paleta EPAL + taśma',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Towar UN3480'},
+ {nr:13,type:'Logistyczna',name:'Szybka ładowarka 18V 6A',sku:'LAD-18V-6A',gtin:'5901234001130',qty:'350 szt.',unitWeight:'0,75 kg/szt.',order:'ZZD/2026/2507',lot:'LOT-2026-113',sn:'SN-13001-13350',pack:'Karton na palecie EPAL',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Magazyn W2'},
+ {nr:14,type:'Produktowa',name:'Rękawice robocze powlekane nitrylem',sku:'BHP-REK-NIT9',gtin:'5901234001147',qty:'2400 par',unitWeight:'0,085 kg/para',order:'ZZD/2026/2508',lot:'LOT-2026-114',sn:'brak (partia)',pack:'Worek / zgrzewka',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Rozmiar 9 (L)'},
+ {nr:15,type:'Logistyczna',name:'Kask ochronny budowlany biały',sku:'BHP-KASK-WH',gtin:'5901234001154',qty:'480 szt.',unitWeight:'0,38 kg/szt.',order:'ZZD/2026/2508',lot:'LOT-2026-115',sn:'SN-15001-15480',pack:'Paleta EPAL (folia stretch)',epal:'2',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Norma EN 397'},
+ {nr:16,type:'Produktowa',name:'Zestaw wierteł do metalu HSS-G 19el.',sku:'WIERT-HSS-19',gtin:'5901234001161',qty:'800 kpl.',unitWeight:'0,45 kg/kpl.',order:'ZZD/2026/2509',lot:'LOT-2026-116',sn:'brak (partia)',pack:'Karton na palecie EPAL',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Strefa A1'},
+ {nr:17,type:'Logistyczna',name:'Klucz udarowy pneumatyczny 1/2"',sku:'KLUCZ-PNEU-12',gtin:'5901234001178',qty:'210 szt.',unitWeight:'2,4 kg/szt.',order:'ZZD/2026/2509',lot:'LOT-2026-117',sn:'SN-17001-17210',pack:'Paleta EPAL + taśma',epal:'1',loc:'Continex SA Gdynia, ul. Portowa 100',extra:'Rampa 2'}
+];
+
+(function initTasks(){
+ const sel=$('studentTask');
+ TASKS.forEach(t=>{
+  const opt=document.createElement('option');
+  opt.value=t.nr;
+  opt.textContent=`Uczeń nr ${t.nr} — ${t.name} (${t.type})`;
+  sel.appendChild(opt);
+ });
+ sel.addEventListener('change',()=>{
+  const nr=Number(sel.value);
+  const t=TASKS.find(x=>x.nr===nr);
+  if(!t){$('taskDetails').classList.add('hidden');return;}
+  $('taskDetails').classList.remove('hidden');
+  $('taskIntro').innerHTML=`<b>Polecenie dla ucznia nr ${t.nr}:</b> Wygeneruj etykietę typu <b>${t.type.toUpperCase()}</b> dla poniższej partii towaru:`;
+  $('taskGrid').innerHTML=`
+   <div><b>Nazwa produktu:</b> ${escapeHtml(t.name)}</div>
+   <div><b>Typ etykiety:</b> ${escapeHtml(t.type)}</div>
+   <div><b>Indeks SKU:</b> ${escapeHtml(t.sku)}</div>
+   <div><b>Kod GTIN (EAN-13):</b> ${escapeHtml(t.gtin)}</div>
+   <div><b>Numer zamówienia:</b> ${escapeHtml(t.order)}</div>
+   <div><b>Ilość:</b> ${escapeHtml(t.qty)}</div>
+   <div><b>Masa jednostkowa netto:</b> ${escapeHtml(t.unitWeight)}</div>
+   <div><b>Sposób pakowania:</b> ${escapeHtml(t.pack)}</div>
+   <div><b>Ilość jednostek EPAL:</b> ${escapeHtml(t.epal)}</div>
+   <div><b>Partia / Nr seryjny:</b> ${escapeHtml(t.lot)} / ${escapeHtml(t.sn)}</div>
+   <div><b>Odbiorca:</b> ${escapeHtml(t.loc)}</div>
+   <div><b>Dodatkowe info:</b> ${escapeHtml(t.extra)}</div>
+  `;
+ });
+})();
 
 function todayIso(){
  const now=new Date();

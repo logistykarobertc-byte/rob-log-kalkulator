@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROB-LOG | Generator etykiet 1D i 2D</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23172b4d'/%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='none' stroke='%231769aa' stroke-width='3'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial,sans-serif' font-size='28' font-weight='900' fill='%23ffffff' letter-spacing='1'%3ERL%3C/text%3E%3C/svg%3E">
 <style>
 :root{--navy:#172b4d;--blue:#1769aa;--bg:#f3f6fa;--line:#d8e0ea;--muted:#607086}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 Arial,sans-serif;background:var(--bg);color:#182230}
@@ -16,6 +17,7 @@ h2{font-size:18px;margin:0 0 15px;color:var(--navy)}h3{font-size:15px;margin:20p
 .tabs button.active,.actions button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 .small-btn{padding:6px 10px;font-size:12px;margin-top:6px}
 .fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+.checkrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#35465c;margin-top:4px}.checkrow input{width:auto;margin:0}
 label{font-size:13px;font-weight:700;color:#35465c}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:white}
 textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin-top:4px}
 .sig-pad-wrap{border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc;padding:8px}
@@ -30,7 +32,9 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 .brand{font-size:18px;font-weight:900;letter-spacing:1px}.label-type{font-size:10px;font-weight:bold;text-align:right;text-transform:uppercase}
 .product-name{font-size:19px;font-weight:800;margin:8px 0 10px;overflow-wrap:anywhere}
 .data{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:11px}.data div{border-bottom:1px dotted #aaa;padding-bottom:4px;overflow-wrap:anywhere}.data b{display:block;font-size:9px;text-transform:uppercase;color:#555;margin-bottom:2px}
-.codearea{display:flex;align-items:center;justify-content:center;margin:10px auto 4px;min-height:115px}.codearea canvas,.codearea img{max-width:100%;height:auto!important;image-rendering:pixelated}
+.codes-combo{display:flex;align-items:center;justify-content:space-around;gap:12px;margin:10px auto 4px;padding:6px 0;flex-wrap:wrap}
+.code-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:96px}
+.code-slot canvas,.code-slot img{max-width:100%;height:auto!important;image-rendering:pixelated}
 .codecaption{text-align:center;font:10px monospace;overflow-wrap:anywhere;margin-top:3px}
 .sign-box{margin-top:8px;padding-top:6px;border-top:1px dashed #777;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:44px}
 .sign-left{font-size:9.5px;color:#333;line-height:1.3}.sign-left b{display:block;font-size:8.5px;text-transform:uppercase;color:#555}
@@ -54,8 +58,8 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  .label .product-name{font-size:19pt}
  .label .data{font-size:10.5pt;gap:3.5mm 8mm}
  .label .data b{font-size:8.5pt}
- .label .codearea{min-height:38mm;margin:4mm auto 2mm}
- .label .codearea canvas{max-height:38mm;max-width:100%}
+ .label .codes-combo{margin:3.5mm auto 2mm;gap:8mm}
+ .label .code-slot canvas{max-height:32mm;max-width:92mm}
  .label .sign-img{max-height:12mm;max-width:45mm}
  .label .sign-line{width:42mm;height:7mm}
 
@@ -88,8 +92,8 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  body.layout-half .label .product-name{font-size:15pt;margin:1.5mm 0 2.5mm}
  body.layout-half .label .data{font-size:9pt;gap:2mm 6mm}
  body.layout-half .label .data b{font-size:7.5pt}
- body.layout-half .label .codearea{min-height:23mm;margin:2mm auto 1mm}
- body.layout-half .label .codearea canvas{max-height:23mm}
+ body.layout-half .label .codes-combo{margin:1.5mm auto 1mm;gap:5mm}
+ body.layout-half .label .code-slot canvas{max-height:20mm;max-width:85mm}
  body.layout-half .label .sign-box{margin-top:2mm;padding-top:1.5mm;min-height:0}
  body.layout-half .label .sign-img{max-height:8mm}
  body.layout-half .label .sign-line{height:4mm;width:35mm}
@@ -126,13 +130,18 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 </div>
 <h3>2. Rodzaj kodu kreskowego</h3>
 <div class="fieldgrid">
-<div class="field"><label for="barcodeDim">Wymiar kodu</label><select id="barcodeDim"><option value="1d">1D – jednowymiarowy</option><option value="2d" selected>2D – dwuwymiarowy</option></select></div>
-<div class="field"><label for="codeType">Format kodu</label><select id="codeType"><option value="qrcode">QR Code</option><option value="datamatrix">DataMatrix</option></select></div>
-<div class="field full hidden" id="oneDDataWrap"><label for="oneDData">Treść kodu 1D (np. GTIN lub SKU)</label><input id="oneDData" value="5901234123457"></div>
+<div class="field"><label for="barcodeDim">Główny wymiar kodu</label><select id="barcodeDim"><option value="1d">1D – jednowymiarowy</option><option value="2d" selected>2D – dwuwymiarowy</option></select></div>
+<div class="field"><label for="codeType">Format głównego kodu</label><select id="codeType"><option value="qrcode">QR Code</option><option value="datamatrix">DataMatrix</option></select></div>
+<div class="field full hidden" id="oneDDataWrap"><label for="oneDData">Treść kodu 1D (np. GTIN, SSCC lub SKU)</label><input id="oneDData" value="5901234123457"></div>
 <div class="field"><label for="payloadMode">Zawartość kodu 2D</label><select id="payloadMode"><option value="auto">Dane etykiety (automatycznie)</option><option value="raw">Własny tekst / adres / dane</option></select></div>
 <div class="field full hidden" id="rawWrap"><label for="raw">Treść do zakodowania</label><textarea id="raw" placeholder="Wpisz tekst, adres URL lub własne dane"></textarea></div>
+<div class="field full" id="extra1dConfig">
+<label class="checkrow"><input type="checkbox" id="showExtra1d"> Pokazuj na etykiecie oba kody (2D oraz kod kreskowy 1D — automatycznie aktywne dla etykiety logistycznej)</label>
 </div>
-<div class="hint" id="codeHint">Kod QR / DataMatrix zawiera dane tekstowe z pól etykiety. Sam wybór kodu 2D nie oznacza jeszcze zgodności z GS1.</div>
+<div class="field hidden" id="extra1dTypeWrap"><label for="extra1dType">Format kodu kreskowego 1D</label><select id="extra1dType"><option value="code128" selected>Code 128</option><option value="ean13">EAN-13</option><option value="gs1-128">GS1-128</option></select></div>
+<div class="field hidden" id="extra1dTextWrap"><label for="extra1dText">Treść kodu kreskowego 1D (puste = automatycznie SSCC / SKU / GTIN)</label><input id="extra1dText" placeholder="Np. SSCC, SKU lub GTIN"></div>
+</div>
+<div class="hint" id="codeHint">Kod QR / DataMatrix zawiera dane tekstowe z pól etykiety (bez prefiksu „Nazwa:”). Sam wybór kodu 2D nie oznacza jeszcze zgodności z GS1.</div>
 
 <h3>3. Podpis osoby przygotowującej</h3>
 <div class="fieldgrid">
@@ -163,8 +172,16 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <div class="label-top"><div><div class="brand">ROB-LOG</div><div style="font-size:9px">IDENTYFIKACJA LOGISTYCZNA</div></div><div class="label-type" id="labelType">ETYKIETA PRODUKTOWA</div></div>
 <div class="product-name" id="pName">Wiertarka akumulatorowa 18 V</div>
 <div class="data" id="dataGrid"></div>
-<div class="codearea" id="barcode"></div>
+<div class="codes-combo">
+<div class="code-slot" id="mainCodeSlot">
+<div id="barcode"></div>
 <div class="codecaption" id="codeCaption"></div>
+</div>
+<div class="code-slot hidden" id="extra1dBox">
+<div id="extra1dBarcode"></div>
+<div class="codecaption" id="extra1dCaption"></div>
+</div>
+</div>
 <div class="sign-box">
 <div class="sign-left"><b>Przygotował(a):</b><span id="preparerOut">—</span></div>
 <div class="sign-right">
@@ -259,7 +276,10 @@ function setMode(m){
  $('labelType').textContent=m==='product'?'ETYKIETA PRODUKTOWA':'ETYKIETA LOGISTYCZNA';
  $('previewType').textContent=m==='product'?'ETYKIETA PRODUKTOWA':'ETYKIETA LOGISTYCZNA';
  $('footerMode').textContent=m==='product'?'PRODUKT':'JEDNOSTKA LOGISTYCZNA';
- if(m==='logistics'&&!$('sscc').value) makeSSCC();
+ if(m==='logistics'){
+  if(!$('sscc').value) makeSSCC();
+  $('showExtra1d').checked=true;
+ }
  generate();
 }
 function val(id){return $(id).value.trim()}
@@ -272,10 +292,25 @@ function makeSSCC(){
 }
 function payload(){
  if($('payloadMode').value==='raw') return val('raw');
- const fields=[['Nazwa',val('name')],['SKU',val('sku')],['GTIN',val('gtin')],['Partia',val('lot')],
- ['Nr seryjny',val('serial')],['Ilość',val('qty')],['Masa brutto',val('weight')],['SSCC',val('sscc')],
- ['Lokalizacja / odbiorca',val('location')],['Dodatkowe informacje',val('extra')],['Przygotował(a)',val('preparer')]];
- return fields.filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n');
+ const nameVal=val('name');
+ const fields=[
+  [nameVal?'':'Nazwa', nameVal],
+  ['SKU',val('sku')],['GTIN',val('gtin')],['Partia',val('lot')],
+  ['Nr seryjny',val('serial')],['Ilość',val('qty')],['Masa brutto',val('weight')],['SSCC',val('sscc')],
+  ['Lokalizacja / odbiorca',val('location')],['Dodatkowe informacje',val('extra')],['Przygotował(a)',val('preparer')]
+ ];
+ return fields.filter(x=>x[1]).map(x=>x[0]?(x[0]+': '+x[1]):x[1]).join('\n');
+}
+function default1dText(){
+ const custom=val('extra1dText');
+ if(custom) return custom;
+ if(mode==='logistics') return val('sscc')||val('gtin')||val('sku')||val('name');
+ return val('sku')||val('gtin')||val('name');
+}
+function prepare1dText(bcid, rawText){
+ let t=rawText;
+ if(bcid==='ean13' && /^\d{14}$/.test(t) && t.startsWith('0')) t=t.slice(1);
+ return t;
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function generate(){
@@ -289,8 +324,14 @@ function generate(){
  $('oneDDataWrap').classList.toggle('hidden',is2d);
  $('payloadMode').disabled=!is2d;
  $('rawWrap').classList.toggle('hidden',!is2d || $('payloadMode').value!=='raw');
+ $('extra1dConfig').classList.toggle('hidden',!is2d);
+ const showExtra=is2d && ($('showExtra1d').checked || mode==='logistics');
+ $('extra1dTypeWrap').classList.toggle('hidden',!showExtra);
+ $('extra1dTextWrap').classList.toggle('hidden',!showExtra);
+ $('extra1dBox').classList.toggle('hidden',!showExtra);
+
  $('codeHint').textContent=is2d
-   ? 'QR Code / DataMatrix koduje tekst z pól etykiety. Dla zgodności GS1 należy zastosować właściwą składnię i identyfikatory GS1.'
+   ? 'QR Code / DataMatrix koduje dane tekstowe z pól etykiety (bez prefiksu „Nazwa:”). Na etykiecie logistycznej obok kodu 2D widoczny jest też kod 1D.'
    : 'EAN-13 służy do identyfikacji jednostki handlowej; Code 128 koduje tekst i cyfry; GS1-128 wymaga danych z identyfikatorami zastosowania GS1.';
  $('pName').textContent=val('name')||'Bez nazwy';
  const fields=mode==='product'
@@ -298,29 +339,41 @@ function generate(){
  :[['SSCC',val('sscc')],['GTIN zawartości',val('gtin')],['Ilość jednostek',val('qty')],['Masa brutto',val('weight')],['Lokalizacja / odbiorca',val('location')],['Partia',val('lot')]];
  $('dataGrid').innerHTML=fields.filter(x=>x[1]).map(x=>'<div><b>'+escapeHtml(x[0])+'</b>'+escapeHtml(x[1])+'</div>').join('');
  $('barcode').innerHTML='';
+ $('extra1dBarcode').innerHTML='';
+ $('extra1dCaption').textContent='';
+
  let text, bcid=$('codeType').value;
  if(is2d) text=payload();
- else {
-   text=val('oneDData');
-   if(bcid==='ean13' && /^\d{14}$/.test(text) && text.startsWith('0')) text=text.slice(1);
- }
+ else text=prepare1dText(bcid, val('oneDData'));
  $('codeCaption').textContent=text.length>100?text.slice(0,97)+'…':text;
+
  if(!text){$('status').textContent='Wpisz dane do zakodowania.';return}
  try{
    if(!window.bwipjs) throw new Error('Nie załadowano biblioteki kodów. Sprawdź połączenie z internetem i odśwież stronę.');
    const canvas=document.createElement('canvas');
-   let opts={bcid,text,scale:is2d?4:3,padding:3,backgroundcolor:'FFFFFF',barcolor:'000000'};
-   if(bcid==='ean13') opts.includetext=true;
-   if(bcid==='code128') opts.includetext=true;
-   if(bcid==='gs1-128') opts.includetext=true;
+   let opts={bcid,text,scale:is2d?3.6:3,padding:3,backgroundcolor:'FFFFFF',barcolor:'000000'};
+   if(!is2d) opts.includetext=true;
    bwipjs.toCanvas(canvas,opts);
    $('barcode').appendChild(canvas);
-   $('status').textContent='Etykieta wygenerowana. Kod '+(is2d?'2D':'1D')+'; '+text.length+' znaków.';
+
+   if(showExtra){
+     const eBcid=$('extra1dType').value;
+     const eText=prepare1dText(eBcid, default1dText());
+     $('extra1dCaption').textContent=eText;
+     if(eText){
+       const eCanvas=document.createElement('canvas');
+       bwipjs.toCanvas(eCanvas,{bcid:eBcid,text:eText,scale:2.4,padding:2,backgroundcolor:'FFFFFF',barcolor:'000000',includetext:true});
+       $('extra1dBarcode').appendChild(eCanvas);
+     }
+   }
+
+   $('status').textContent='Etykieta wygenerowana. Kod '+(is2d?'2D':'1D')+(showExtra?' + 1D':'')+'; '+text.length+' znaków.';
  }catch(e){$('status').textContent='Błąd generowania kodu: '+e.message;}
 }
 function resetForm(){
- ['name','sku','gtin','lot','serial','qty','weight','sscc','location','extra','raw','preparer'].forEach(id=>$(id).value='');
+ ['name','sku','gtin','lot','serial','qty','weight','sscc','location','extra','raw','preparer','extra1dText'].forEach(id=>$(id).value='');
  $('oneDData').value='';
+ $('showExtra1d').checked=(mode==='logistics');
  clearSignature();
  generate();
 }
@@ -328,6 +381,8 @@ $('printLayout').addEventListener('change',updateLayout);
 $('payloadMode').addEventListener('change',generate);
 $('barcodeDim').addEventListener('change',generate);
 $('codeType').addEventListener('change',generate);
+$('showExtra1d').addEventListener('change',generate);
+$('extra1dType').addEventListener('change',generate);
 document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>{if(el.id!=='raw')generate()}));
 generate();
 </script>

@@ -39,9 +39,9 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 .label{width:100%;max-width:430px;min-height:270px;background:white;border:1px solid #222;padding:16px;color:#111;box-shadow:0 2px 8px #0001}
 .label-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:8px}
 .brand{font-size:18px;font-weight:900;letter-spacing:1px}.label-type{font-size:10px;font-weight:bold;text-align:right;text-transform:uppercase}
-.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1px solid #888;border-radius:5px;padding:6px 10px;margin-bottom:8px;width:100%}
-.order-top-box canvas{max-width:85%!important;max-height:54px!important;width:auto!important;height:auto!important;image-rendering:pixelated}
-.order-top-box .codecaption{font-size:10px;font-weight:700;max-width:100%}
+.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.2px solid #666;border-radius:5px;padding:7px 10px;margin-bottom:9px;width:100%}
+.order-top-box canvas{max-width:92%!important;max-height:66px!important;width:auto!important;height:auto!important;image-rendering:pixelated}
+.order-top-box .codecaption{font-size:10.5px;font-weight:700;max-width:100%}
 .product-name{font-size:19px;font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere}
 .data{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:11px}.data div{border-bottom:1px dotted #aaa;padding-bottom:4px;overflow-wrap:anywhere}.data b{display:block;font-size:9px;text-transform:uppercase;color:#555;margin-bottom:2px}
 .codes-section{margin:10px auto 4px;padding-top:6px;border-top:1px dashed #bbb}
@@ -69,9 +69,9 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  .label-sheet{background:white;padding:0;min-height:0;display:block}
  .fold-spacer{display:none!important}
  .label{width:190mm;max-width:190mm;min-height:0;margin:0 auto;border:1px solid #111;box-shadow:none;padding:6.5mm;break-inside:avoid}
- .label .order-top-box{padding:2mm 4mm;margin-bottom:3mm;background:white;border:1px solid #333}
- .label .order-top-box canvas{max-width:115mm!important;max-height:15mm!important;width:auto!important}
- .label .order-top-box .codecaption{font-size:9.5pt;font-weight:700}
+ .label .order-top-box{padding:2.2mm 4mm;margin-bottom:3.2mm;background:white;border:1px solid #333}
+ .label .order-top-box canvas{max-width:135mm!important;max-height:19mm!important;width:auto!important}
+ .label .order-top-box .codecaption{font-size:10pt;font-weight:700}
  .label .product-name{font-size:19pt}
  .label .data{font-size:10.5pt;gap:3.5mm 8mm}
  .label .data b{font-size:8.5pt}
@@ -108,8 +108,8 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  }
  body.layout-half .label .label-top{padding-bottom:1.5mm;margin-bottom:1.5mm}
  body.layout-half .label .order-top-box{padding:1.5mm 3mm;margin-bottom:2mm}
- body.layout-half .label .order-top-box canvas{max-width:105mm!important;max-height:11mm!important;width:auto!important}
- body.layout-half .label .order-top-box .codecaption{font-size:8.5pt}
+ body.layout-half .label .order-top-box canvas{max-width:125mm!important;max-height:13.5mm!important;width:auto!important}
+ body.layout-half .label .order-top-box .codecaption{font-size:9pt}
  body.layout-half .label .product-name{font-size:15pt;margin:1.5mm 0 2.5mm}
  body.layout-half .label .data{font-size:9pt;gap:2mm 6mm}
  body.layout-half .label .data b{font-size:7.5pt}
@@ -129,11 +129,11 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <section class="task-banner">
 <div class="task-card">
 <div class="task-top">
-<h2>Zadanie praktyczne — Wypełnij i wygeneruj etykietę</h2>
+<h2>Zadanie praktyczne — Uzupełnij i wygeneruj etykietę</h2>
 <div class="task-select-wrap">
 <label for="studentTask">Wybierz swój numer:</label>
 <select id="studentTask">
-<option value="">-- wybierz nr ucznia (1–17) --</option>
+<option value="">-- wybierz nr (1–17) --</option>
 </select>
 </div>
 </div>
@@ -220,7 +220,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 </select>
 </div>
 </div>
-<div class="hint">Kod numeru zamówienia ma wyważony rozmiar czytelny dla skanera. QR zawiera wyłącznie nazwę przedmiotu, a SKU i GTIN generują się jako kody 1D.</div>
+<div class="hint">Kod numeru zamówienia ma powiększony rozmiar czytelny dla skanera. QR zawiera wyłącznie nazwę przedmiotu, a SKU i GTIN generują się jako kody 1D.</div>
 
 <h3>3. Podpis osoby przygotowującej</h3>
 <div class="fieldgrid">
@@ -506,8 +506,8 @@ function generate(){
    renderCode($('orderBarcode'),{
     bcid:ordBcid,
     text:orderText,
-    scale:2.5,
-    height:12,
+    scale:3.0,
+    height:15,
     padding:3,
     backgroundcolor:'FFFFFF',
     barcolor:'000000',

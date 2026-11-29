@@ -29,9 +29,9 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 .label{width:100%;max-width:430px;min-height:270px;background:white;border:1px solid #222;padding:16px;color:#111;box-shadow:0 2px 8px #0001}
 .label-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:8px}
 .brand{font-size:18px;font-weight:900;letter-spacing:1px}.label-type{font-size:10px;font-weight:bold;text-align:right;text-transform:uppercase}
-.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.5px solid #222;border-radius:5px;padding:8px 10px;margin-bottom:10px;width:100%}
-.order-top-box canvas{width:100%!important;max-width:100%!important;height:auto!important;image-rendering:pixelated}
-.order-top-box .codecaption{font-size:11px;font-weight:700;max-width:100%}
+.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1px solid #888;border-radius:5px;padding:6px 10px;margin-bottom:8px;width:100%}
+.order-top-box canvas{max-width:85%!important;max-height:54px!important;width:auto!important;height:auto!important;image-rendering:pixelated}
+.order-top-box .codecaption{font-size:10px;font-weight:700;max-width:100%}
 .product-name{font-size:19px;font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere}
 .data{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:11px}.data div{border-bottom:1px dotted #aaa;padding-bottom:4px;overflow-wrap:anywhere}.data b{display:block;font-size:9px;text-transform:uppercase;color:#555;margin-bottom:2px}
 .codes-section{margin:10px auto 4px;padding-top:6px;border-top:1px dashed #bbb}
@@ -59,9 +59,9 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  .label-sheet{background:white;padding:0;min-height:0;display:block}
  .fold-spacer{display:none!important}
  .label{width:190mm;max-width:190mm;min-height:0;margin:0 auto;border:1px solid #111;box-shadow:none;padding:6.5mm;break-inside:avoid}
- .label .order-top-box{padding:2.5mm 4mm;margin-bottom:3.5mm;background:white;border:1.5px solid #111}
- .label .order-top-box canvas{width:100%!important;max-width:100%!important;max-height:24mm!important}
- .label .order-top-box .codecaption{font-size:11pt;font-weight:700}
+ .label .order-top-box{padding:2mm 4mm;margin-bottom:3mm;background:white;border:1px solid #333}
+ .label .order-top-box canvas{max-width:115mm!important;max-height:15mm!important;width:auto!important}
+ .label .order-top-box .codecaption{font-size:9.5pt;font-weight:700}
  .label .product-name{font-size:19pt}
  .label .data{font-size:10.5pt;gap:3.5mm 8mm}
  .label .data b{font-size:8.5pt}
@@ -98,8 +98,8 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
  }
  body.layout-half .label .label-top{padding-bottom:1.5mm;margin-bottom:1.5mm}
  body.layout-half .label .order-top-box{padding:1.5mm 3mm;margin-bottom:2mm}
- body.layout-half .label .order-top-box canvas{width:100%!important;max-width:100%!important;max-height:16mm!important}
- body.layout-half .label .order-top-box .codecaption{font-size:9.5pt}
+ body.layout-half .label .order-top-box canvas{max-width:105mm!important;max-height:11mm!important;width:auto!important}
+ body.layout-half .label .order-top-box .codecaption{font-size:8.5pt}
  body.layout-half .label .product-name{font-size:15pt;margin:1.5mm 0 2.5mm}
  body.layout-half .label .data{font-size:9pt;gap:2mm 6mm}
  body.layout-half .label .data b{font-size:7.5pt}
@@ -130,7 +130,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 </select>
 </div>
 <div class="field"><label for="labelDate">Data</label><input id="labelDate" type="date"></div>
-<div class="field"><label for="orderNumber">Numer zamówienia (duży kod 1D u góry)</label><input id="orderNumber" placeholder="Np. ZAM-2026-0042"></div>
+<div class="field"><label for="orderNumber">Numer zamówienia (kod 1D u góry)</label><input id="orderNumber" placeholder="Np. ZAM-2026-0042"></div>
 <div class="field"><label for="orderBcType">Format kodu zamówienia</label>
 <select id="orderBcType">
 <option value="code128" selected>Code 128</option>
@@ -144,6 +144,21 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <div class="field"><label for="serial">Numer seryjny</label><input id="serial" value="SN-000125"></div>
 <div class="field"><label for="qty">Ilość</label><input id="qty" value="1 szt."></div>
 <div class="field"><label for="weight">Masa brutto</label><input id="weight" value="4,8 kg"></div>
+<div class="field"><label for="packingMethod">Sposób pakowania</label>
+<select id="packingMethod">
+<option value="">-- wybierz --</option>
+<option value="Karton zbiorczy">Karton zbiorczy</option>
+<option value="Paleta EPAL (folia stretch)">Paleta EPAL (folia stretch)</option>
+<option value="Paleta EPAL + taśma">Paleta EPAL + taśma</option>
+<option value="Karton na palecie EPAL">Karton na palecie EPAL</option>
+<option value="Folia termokurczliwa">Folia termokurczliwa</option>
+<option value="Worek / zgrzewka">Worek / zgrzewka</option>
+<option value="Luzem">Luzem</option>
+<option value="Inny">Inny (wpisz poniżej)</option>
+</select>
+</div>
+<div class="field"><label for="epalCount">Ilość jednostek EPAL</label><input id="epalCount" type="number" min="0" step="0.5" placeholder="Np. 1"></div>
+<div class="field full hidden" id="packingCustomWrap"><label for="packingCustom">Własny sposób pakowania</label><input id="packingCustom" placeholder="Wpisz sposób pakowania"></div>
 <div class="field"><label for="sscc">SSCC (18 cyfr)</label><input id="sscc" placeholder="Wpisz SSCC lub wygeneruj"></div>
 <div class="field"><label for="location">Lokalizacja / odbiorca</label><input id="location" value="Magazyn A"></div>
 <div class="field full"><label for="extra">Dodatkowe informacje</label><input id="extra" placeholder="Np. uwagi"></div>
@@ -171,7 +186,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 </select>
 </div>
 </div>
-<div class="hint">Kod numeru zamówienia jest powiększony na całą szerokość etykiety, aby skaner łatwo go odczytał. QR zawiera wyłącznie nazwę przedmiotu, a SKU i GTIN generują się jako kody 1D.</div>
+<div class="hint">Kod numeru zamówienia ma wyważony rozmiar czytelny dla skanera. QR zawiera wyłącznie nazwę przedmiotu, a SKU i GTIN generują się jako kody 1D.</div>
 
 <h3>3. Podpis osoby przygotowującej</h3>
 <div class="fieldgrid">
@@ -202,7 +217,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <div class="label-top"><div><div class="brand">ROB-LOG</div><div style="font-size:9px">IDENTYFIKACJA LOGISTYCZNA</div></div><div class="label-type" id="labelType">ETYKIETA PRODUKTOWA</div></div>
 <div class="order-top-box hidden" id="orderTopBox">
 <div class="code-label">NR ZAMÓWIENIA (1D)</div>
-<div id="orderBarcode" style="width:100%"></div>
+<div id="orderBarcode"></div>
 <div class="codecaption" id="orderCaption"></div>
 </div>
 <div class="product-name" id="pName">Wiertarka akumulatorowa 18 V</div>
@@ -333,6 +348,12 @@ function setMode(m){
  generate();
 }
 function val(id){return $(id).value.trim()}
+function getPackingValue(){
+ const sel=$('packingMethod').value;
+ $('packingCustomWrap').classList.toggle('hidden',sel!=='Inny');
+ if(sel==='Inny') return val('packingCustom');
+ return sel;
+}
 function makeSSCC(){
  const base='05901234000000001';
  let sum=0, weight=3;
@@ -364,11 +385,13 @@ function generate(){
  const nameText=val('name');
  const skuText=val('sku');
  const gtinText=val('gtin');
+ const packingText=getPackingValue();
+ const epalText=val('epalCount');
 
  $('pName').textContent=nameText||'Bez nazwy';
  const fields=mode==='product'
- ?[['Data',dateText],['Nr zamówienia',orderText],['SKU',skuText],['GTIN',gtinText],['Partia',val('lot')],['Numer seryjny',val('serial')],['Ilość',val('qty')],['Masa brutto',val('weight')],['Lokalizacja',val('location')],['Dodatkowe',val('extra')]]
- :[['Data',dateText],['Nr zamówienia',orderText],['SSCC',val('sscc')],['GTIN zawartości',gtinText],['SKU',skuText],['Ilość jednostek',val('qty')],['Masa brutto',val('weight')],['Lokalizacja / odbiorca',val('location')],['Partia',val('lot')],['Dodatkowe',val('extra')]];
+ ?[['Data',dateText],['Nr zamówienia',orderText],['SKU',skuText],['GTIN',gtinText],['Sposób pakowania',packingText],['Jednostki EPAL',epalText],['Partia',val('lot')],['Numer seryjny',val('serial')],['Ilość',val('qty')],['Masa brutto',val('weight')],['Lokalizacja',val('location')],['Dodatkowe',val('extra')]]
+ :[['Data',dateText],['Nr zamówienia',orderText],['SSCC',val('sscc')],['GTIN zawartości',gtinText],['Sposób pakowania',packingText],['Jednostki EPAL',epalText],['SKU',skuText],['Ilość jednostek',val('qty')],['Masa brutto',val('weight')],['Lokalizacja / odbiorca',val('location')],['Partia',val('lot')],['Dodatkowe',val('extra')]];
  $('dataGrid').innerHTML=fields.filter(x=>x[1]).map(x=>'<div><b>'+escapeHtml(x[0])+'</b>'+escapeHtml(x[1])+'</div>').join('');
 
  $('orderBarcode').innerHTML='';
@@ -398,15 +421,15 @@ function generate(){
    renderCode($('orderBarcode'),{
     bcid:ordBcid,
     text:orderText,
-    scale:3.6,
-    height:18,
-    padding:4,
+    scale:2.5,
+    height:12,
+    padding:3,
     backgroundcolor:'FFFFFF',
     barcolor:'000000',
     includetext:true
    });
    $('orderCaption').textContent=orderText;
-   statusParts.push('Zamówienie 1D (duży)');
+   statusParts.push('Zamówienie 1D');
   }
 
   if(showQr){
@@ -463,11 +486,13 @@ function generate(){
 }
 
 function resetForm(){
- ['labelDate','orderNumber','name','sku','gtin','lot','serial','qty','weight','sscc','location','extra','preparer'].forEach(id=>$(id).value='');
+ ['labelDate','orderNumber','name','sku','gtin','packingCustom','epalCount','lot','serial','qty','weight','sscc','location','extra','preparer'].forEach(id=>$(id).value='');
+ $('packingMethod').value='';
  clearSignature();
  generate();
 }
 $('printLayout').addEventListener('change',updateLayout);
+$('packingMethod').addEventListener('change',generate);
 $('orderBcType').addEventListener('change',generate);
 $('showQr').addEventListener('change',generate);
 $('skuBcType').addEventListener('change',generate);

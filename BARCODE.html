@@ -62,65 +62,73 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 .hidden{display:none!important}
 @media(max-width:800px){main{grid-template-columns:1fr}.fieldgrid{grid-template-columns:1fr 1fr}}
 @media print{
- @page{size:A4 portrait;margin:10mm}
- body{background:white}
- header,.task-banner,main>.panel:first-child,.preview-head,.screen-only{display:none!important}
- main{display:block;margin:0;padding:0;max-width:none}
- .panel{border:0;padding:0;box-shadow:none}
- .label-sheet{background:white;padding:0;min-height:0;display:block}
- .fold-spacer{display:none!important}
- .label{width:190mm;max-width:190mm;min-height:0;margin:0 auto;border:1px solid #111;box-shadow:none;padding:6.5mm;break-inside:avoid}
- .label .order-top-box{padding:2.2mm 4mm;margin-bottom:3.2mm;background:white;border:1px solid #333}
- .label .order-top-box canvas{max-width:135mm!important;max-height:19mm!important;width:auto!important}
- .label .order-top-box .codecaption{font-size:10pt;font-weight:700}
- .label .product-name{font-size:19pt}
- .label .data{font-size:10.5pt;gap:3.5mm 8mm}
- .label .data b{font-size:8.5pt}
- .label .codes-section{margin:3.5mm auto 2mm;padding-top:2mm}
- .label .codes-row{gap:6mm}
- .label .code-slot canvas{max-height:24mm;max-width:56mm}
- .label .sign-img{max-height:12mm;max-width:45mm}
- .label .sign-line{width:42mm;height:7mm}
+ @page{size:A4 portrait;margin:8mm}
+ html,body{background:white;margin:0;padding:0;width:100%;height:auto;overflow:visible}
+ header,.task-banner,main>.panel:first-child,.preview-head,.screen-only,.fold-spacer{display:none!important}
+ main{display:block;margin:0;padding:0;max-width:none;width:100%}
+ .panel{border:0;padding:0;margin:0;box-shadow:none;background:white}
+ .label-sheet{background:white;padding:0;margin:0;min-height:0;width:100%;display:block;position:relative}
+ .label{
+  width:194mm;
+  max-width:194mm;
+  min-height:0;
+  margin:0 auto;
+  border:1px solid #111;
+  box-shadow:none;
+  padding:4.5mm 5.5mm;
+  break-inside:avoid;
+  page-break-inside:avoid;
+  break-after:avoid;
+  page-break-after:avoid
+ }
+ .label .label-top{padding-bottom:1.5mm;margin-bottom:2mm}
+ .label .brand{font-size:14pt}
+ .label .order-top-box{padding:1.5mm 3mm;margin-bottom:2mm;background:white;border:1px solid #333}
+ .label .order-top-box canvas{max-width:125mm!important;max-height:13mm!important;width:auto!important}
+ .label .order-top-box .codecaption{font-size:8.5pt;font-weight:700}
+ .label .product-name{font-size:15pt;margin:1.5mm 0 2.5mm}
+ .label .data{font-size:8.8pt;gap:1.8mm 5mm}
+ .label .data div{padding-bottom:1.5mm}
+ .label .data b{font-size:7pt}
+ .label .codes-section{margin:2mm auto 1.5mm;padding-top:1.5mm}
+ .label .codes-row{gap:4mm}
+ .label .code-slot{min-width:65px}
+ .label .code-slot canvas{max-height:16mm!important;max-width:52mm!important;width:auto!important}
+ .label .codecaption{font-size:7.5pt;max-width:60mm}
+ .label .sign-box{margin-top:2mm;padding-top:1.5mm;min-height:0}
+ .label .sign-left{font-size:8pt}
+ .label .sign-img{max-height:9mm;max-width:38mm}
+ .label .sign-line{width:36mm;height:5mm}
+ .label .sign-cap{font-size:6.5pt}
+ .label .footer{margin-top:2mm;padding-top:1mm;font-size:7.5pt}
 
- /* Tryb od połowy kartki A4 (dolne 148,5 mm kartki A4, uwzględniając marginesy 10 mm) */
+ /* Tryb od połowy kartki A4 — płynne odsunięcie bez wymuszania drugiej strony */
  body.layout-half .label-sheet{
-  position:relative;
-  height:277mm;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
+  padding-top:136mm;
  }
  body.layout-half .label-sheet::before{
   content:"--- LINIA ZGIĘCIA (GÓRNĄ CZĘŚĆ ZAGIĄĆ I WSUNĄĆ MIĘDZY KARTONY) ---";
   position:absolute;
-  top:138.5mm;
+  top:132mm;
   left:0;
   right:0;
   border-top:1px dashed #666;
   text-align:center;
-  font-size:8pt;
+  font-size:7.5pt;
   color:#555;
-  padding-top:1.5mm;
+  padding-top:1mm;
  }
  body.layout-half .label{
-  margin-top:143mm;
-  max-height:133mm;
-  padding:4.5mm;
+  padding:3.5mm 5mm;
  }
- body.layout-half .label .label-top{padding-bottom:1.5mm;margin-bottom:1.5mm}
- body.layout-half .label .order-top-box{padding:1.5mm 3mm;margin-bottom:2mm}
- body.layout-half .label .order-top-box canvas{max-width:125mm!important;max-height:13.5mm!important;width:auto!important}
- body.layout-half .label .order-top-box .codecaption{font-size:9pt}
- body.layout-half .label .product-name{font-size:15pt;margin:1.5mm 0 2.5mm}
- body.layout-half .label .data{font-size:9pt;gap:2mm 6mm}
- body.layout-half .label .data b{font-size:7.5pt}
+ body.layout-half .label .order-top-box{padding:1mm 2.5mm;margin-bottom:1.5mm}
+ body.layout-half .label .order-top-box canvas{max-height:10mm!important}
+ body.layout-half .label .product-name{font-size:13pt;margin:1mm 0 2mm}
+ body.layout-half .label .data{font-size:8pt;gap:1.2mm 4mm}
  body.layout-half .label .codes-section{margin:1.5mm auto 1mm;padding-top:1mm}
- body.layout-half .label .codes-row{gap:4mm}
- body.layout-half .label .code-slot canvas{max-height:15mm;max-width:52mm}
- body.layout-half .label .sign-box{margin-top:2mm;padding-top:1.5mm;min-height:0}
- body.layout-half .label .sign-img{max-height:8mm}
- body.layout-half .label .sign-line{height:4mm;width:35mm}
- body.layout-half .label .footer{margin-top:2mm;padding-top:1mm}
+ body.layout-half .label .code-slot canvas{max-height:12.5mm!important}
+ body.layout-half .label .sign-box{margin-top:1.5mm;padding-top:1mm}
+ body.layout-half .label .footer{margin-top:1.5mm;padding-top:1mm}
 }
 </style>
 </head>
@@ -130,11 +138,11 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <section class="task-banner">
 <div class="task-card">
 <div class="task-top">
-<h2>Zadanie praktyczne — Wypełnij i wygeneruj etykietę</h2>
+<h2>Zadanie praktyczne — Uzupełnij i wygeneruj etykietę</h2>
 <div class="task-select-wrap">
 <label for="studentTask">Wybierz swój numer:</label>
 <select id="studentTask">
-<option value="">-- wybierz wylosowany numer zadania (1–17) --</option>
+<option value="">-- wybierz nr zadania (1–17) --</option>
 </select>
 </div>
 </div>
@@ -458,7 +466,7 @@ function nextUniqueSerial9(){
  const taskNr=String(Number($('studentTask').value)||0).padStart(2,'0');
  const timePart=String(Date.now()).slice(-4);
  const seqPart=String((storedSeq+ssccSessionCounter)%1000).padStart(3,'0');
- return taskNr+timePart+seqPart; // 9 unikalnych cyfr
+ return taskNr+timePart+seqPart;
 }
 
 function calcGs1CheckDigit(base17){
@@ -489,7 +497,7 @@ function makeSSCC(){
  const ext='0';
  const prefix='5901234';
  const serial=nextUniqueSerial9();
- const base=ext+prefix+serial; // 17 cyfr
+ const base=ext+prefix+serial;
  const fullSscc=base+calcGs1CheckDigit(base);
  $('sscc').value=fullSscc;
  updateSsccBreakdown(fullSscc);

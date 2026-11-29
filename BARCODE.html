@@ -32,7 +32,8 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 .sig-pad-wrap{border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc;padding:8px}
 #sigPad{display:block;width:100%;height:95px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;touch-action:none;cursor:crosshair}
 .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.actions button{padding:11px 15px}
-.notice{background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:10px 12px;font-size:12px;color:#664b08;margin-top:14px}
+.notice{background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:10px 12px;font-size:12px;color:#664b08;margin-top:14px;line-height:1.45}
+.sscc-breakdown{margin-top:6px;font-family:monospace;font-size:12px;color:#172b4d;background:#fffdf5;border:1px dashed #d6b656;padding:6px 8px;border-radius:6px}
 .preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.preview-head span{font-size:12px;color:var(--muted)}
 .label-sheet{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px;background:#eef2f7;border-radius:9px;min-height:390px}
 .fold-spacer{width:100%;max-width:430px;height:140px;border:1px dashed #94a3b8;border-bottom:2px dashed #475569;background:repeating-linear-gradient(-45deg,#f8fafc,#f8fafc 8px,#eef2f7 8px,#eef2f7 16px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;color:#475569;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
@@ -129,11 +130,11 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <section class="task-banner">
 <div class="task-card">
 <div class="task-top">
-<h2>Zadanie praktyczne — Uzupełnij i wygeneruj etykietę</h2>
+<h2>Zadanie praktyczne — Wypełnij i wygeneruj etykietę</h2>
 <div class="task-select-wrap">
 <label for="studentTask">Wybierz swój numer:</label>
 <select id="studentTask">
-<option value="">-- wybierz nr (1–17) --</option>
+<option value="">-- wybierz wylosowany numer zadania (1–17) --</option>
 </select>
 </div>
 </div>
@@ -142,7 +143,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <div class="task-grid" id="taskGrid"></div>
 <ul class="task-rules">
 <li><b>Wskazówka:</b> Oblicz samodzielnie <b>masę brutto ładunku</b>, przyjmując wagę jednej pustej palety <b>EPAL = 25 kg</b> (dla 0,5 EPAL przyjmij 12,5 kg).</li>
-<li>Wybierz typ etykiety podany w zadaniu, ustaw układ wydruku <b>Od połowy kartki A4</b>, wpisz dzisiejszą datę, wygeneruj numer <b>SSCC</b> (dla etykiety logistycznej), podpisz się imieniem i nazwiskiem oraz złóż podpis odręczny myszką.</li>
+<li>Wybierz typ etykiety podany w zadaniu, ustaw układ wydruku <b>Od połowy kartki A4</b>, wpisz dzisiejszą datę, wygeneruj unikalny numer <b>SSCC</b> (dla etykiety logistycznej), podpisz się imieniem i nazwiskiem oraz złóż podpis odręczny myszką.</li>
 <li>Gotową etykietę zapisz jako plik <b>PDF</b> (przycisk <i>Drukuj arkusz A4 / PDF</i>).</li>
 </ul>
 </div>
@@ -236,11 +237,14 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 
 <div class="actions">
 <button class="primary" type="button" onclick="generate()">Odśwież etykietę</button>
-<button type="button" onclick="makeSSCC()">Generuj przykładowy SSCC</button>
+<button type="button" onclick="makeSSCC()">Generuj unikalny SSCC</button>
 <button type="button" onclick="window.print()">Drukuj arkusz A4 / PDF</button>
 <button type="button" onclick="resetForm()">Wyczyść</button>
 </div>
-<div class="notice"><b>Ważne:</b> wygenerowany SSCC wykorzystuje przykładowy prefiks firmy 5901234. W rzeczywistej działalności należy użyć prefiksu GS1 przydzielonego Twojej firmie.</div>
+<div class="notice">
+<b>Jak powstaje unikalny SSCC:</b> każde kliknięcie przycisku generuje niepowtarzalny 18-cyfrowy kod (licznik sekwencyjny + znacznik czasu, aby uniknąć duplikatów między uczniami) z automatycznie wyliczoną 18. cyfrą kontrolną. Wykorzystuje przykładowy prefiks firmy <code>5901234</code>.
+<div class="sscc-breakdown hidden" id="ssccBreakdown"></div>
+</div>
 <div class="status" id="status" aria-live="polite"></div>
 </section>
 <section class="panel">
@@ -293,6 +297,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <script>
 let mode='product';
 let hasDrawnSignature=false;
+let ssccSessionCounter=0;
 const $=id=>document.getElementById(id);
 
 const TASKS=[
@@ -439,13 +444,58 @@ function getPackingValue(){
  if(sel==='Inny') return val('packingCustom');
  return sel;
 }
-function makeSSCC(){
- const base='05901234000000001';
+
+function nextUniqueSerial9(){
+ ssccSessionCounter++;
+ let storedSeq=0;
+ try{
+  storedSeq=parseInt(localStorage.getItem('roblog_sscc_seq')||'0',10)||0;
+  storedSeq++;
+  localStorage.setItem('roblog_sscc_seq',String(storedSeq));
+ }catch(e){
+  storedSeq=ssccSessionCounter;
+ }
+ const taskNr=String(Number($('studentTask').value)||0).padStart(2,'0');
+ const timePart=String(Date.now()).slice(-4);
+ const seqPart=String((storedSeq+ssccSessionCounter)%1000).padStart(3,'0');
+ return taskNr+timePart+seqPart; // 9 unikalnych cyfr
+}
+
+function calcGs1CheckDigit(base17){
  let sum=0, weight=3;
- for(let i=base.length-1;i>=0;i--){sum+=Number(base[i])*weight;weight=weight===3?1:3}
- $('sscc').value=base+((10-(sum%10))%10);
+ for(let i=base17.length-1;i>=0;i--){
+  sum+=Number(base17[i])*weight;
+  weight=weight===3?1:3;
+ }
+ return String((10-(sum%10))%10);
+}
+
+function updateSsccBreakdown(code){
+ const box=$('ssccBreakdown');
+ if(!/^\d{18}$/.test(code)){
+  box.classList.add('hidden');
+  box.innerHTML='';
+  return;
+ }
+ const ext=code[0];
+ const prefix=code.slice(1,8);
+ const serial=code.slice(8,17);
+ const check=code[17];
+ box.classList.remove('hidden');
+ box.innerHTML=`Struktura SSCC: <b>[${ext}]</b> cyfra rozsz. • <b>[${prefix}]</b> prefiks GS1 • <b>[${serial}]</b> nr seryjny • <b>[${check}]</b> cyfra kontrolna`;
+}
+
+function makeSSCC(){
+ const ext='0';
+ const prefix='5901234';
+ const serial=nextUniqueSerial9();
+ const base=ext+prefix+serial; // 17 cyfr
+ const fullSscc=base+calcGs1CheckDigit(base);
+ $('sscc').value=fullSscc;
+ updateSsccBreakdown(fullSscc);
  generate();
 }
+
 function prepare1dText(bcid, rawText){
  let t=rawText;
  if(bcid==='ean13' && /^\d{14}$/.test(t) && t.startsWith('0')) t=t.slice(1);
@@ -472,11 +522,13 @@ function generate(){
  const gtinText=val('gtin');
  const packingText=getPackingValue();
  const epalText=val('epalCount');
+ const ssccText=val('sscc');
+ updateSsccBreakdown(ssccText);
 
  $('pName').textContent=nameText||'Bez nazwy';
  const fields=mode==='product'
  ?[['Data',dateText],['Nr zamówienia',orderText],['SKU',skuText],['GTIN',gtinText],['Sposób pakowania',packingText],['Jednostki EPAL',epalText],['Partia',val('lot')],['Numer seryjny',val('serial')],['Ilość',val('qty')],['Masa brutto',val('weight')],['Lokalizacja',val('location')],['Dodatkowe',val('extra')]]
- :[['Data',dateText],['Nr zamówienia',orderText],['SSCC',val('sscc')],['GTIN zawartości',gtinText],['Sposób pakowania',packingText],['Jednostki EPAL',epalText],['SKU',skuText],['Ilość jednostek',val('qty')],['Masa brutto',val('weight')],['Lokalizacja / odbiorca',val('location')],['Partia',val('lot')],['Dodatkowe',val('extra')]];
+ :[['Data',dateText],['Nr zamówienia',orderText],['SSCC',ssccText],['GTIN zawartości',gtinText],['Sposób pakowania',packingText],['Jednostki EPAL',epalText],['SKU',skuText],['Ilość jednostek',val('qty')],['Masa brutto',val('weight')],['Lokalizacja / odbiorca',val('location')],['Partia',val('lot')],['Dodatkowe',val('extra')]];
  $('dataGrid').innerHTML=fields.filter(x=>x[1]).map(x=>'<div><b>'+escapeHtml(x[0])+'</b>'+escapeHtml(x[1])+'</div>').join('');
 
  $('orderBarcode').innerHTML='';

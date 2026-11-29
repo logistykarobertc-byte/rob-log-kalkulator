@@ -8,19 +8,19 @@
 <style>
 :root{--navy:#172b4d;--blue:#1769aa;--bg:#f3f6fa;--line:#d8e0ea;--muted:#607086}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 Arial,sans-serif;background:var(--bg);color:#182230}
-header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1180px)/2))}
+header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1280px)/2))}
 header h1{margin:0;font-size:23px;letter-spacing:.5px}header p{margin:5px 0 0;color:#d9e5f5}
-.task-banner{max-width:1180px;margin:18px auto 0;padding:0 16px}
+.task-banner{max-width:1280px;margin:18px auto 0;padding:0 16px}
 .task-card{background:#fff;border:2px solid #1769aa;border-radius:12px;padding:16px 20px;box-shadow:0 2px 8px #152b4d0b}
 .task-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .task-top h2{margin:0;font-size:17px;color:var(--navy)}
-.task-select-wrap{display:flex;align-items:center;gap:10px;min-width:260px}
+.task-select-wrap{display:flex;align-items:center;gap:10px;min-width:280px}
 .task-select-wrap label{white-space:nowrap;margin:0}
 .task-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.55}
 .task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin:10px 0;background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #e2e8f0}
 .task-grid div{font-size:13px}.task-grid b{color:var(--navy)}
 .task-rules{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:#35465c}
-main{max-width:1180px;margin:20px auto 24px;padding:0 16px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,.9fr);gap:20px}
+main{max-width:1280px;margin:20px auto 24px;padding:0 16px;display:grid;grid-template-columns:minmax(300px,.88fr) minmax(380px,1.12fr);gap:20px}
 .panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 2px 8px #152b4d0b}
 h2{font-size:18px;margin:0 0 15px;color:var(--navy)}h3{font-size:15px;margin:20px 0 10px;color:var(--navy)}
 .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button,.actions button,.small-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:600}
@@ -35,32 +35,32 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 .notice{background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:10px 12px;font-size:12px;color:#664b08;margin-top:14px;line-height:1.45}
 .sscc-breakdown{margin-top:6px;font-family:monospace;font-size:12px;color:#172b4d;background:#fffdf5;border:1px dashed #d6b656;padding:6px 8px;border-radius:6px}
 .preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.preview-head span{font-size:12px;color:var(--muted)}
-.label-sheet{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px;background:#eef2f7;border-radius:9px;min-height:390px}
-.fold-spacer{width:100%;max-width:430px;height:140px;border:1px dashed #94a3b8;border-bottom:2px dashed #475569;background:repeating-linear-gradient(-45deg,#f8fafc,#f8fafc 8px,#eef2f7 8px,#eef2f7 16px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;color:#475569;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.label{width:100%;max-width:430px;min-height:270px;background:white;border:1px solid #222;padding:16px;color:#111;box-shadow:0 2px 8px #0001}
+.label-sheet{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:18px;background:#eef2f7;border-radius:9px;min-height:390px;width:100%}
+.fold-spacer{width:100%;height:120px;border:1px dashed #94a3b8;border-bottom:2px dashed #475569;background:repeating-linear-gradient(-45deg,#f8fafc,#f8fafc 8px,#eef2f7 8px,#eef2f7 16px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;color:#475569;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.label{width:100%;min-height:270px;background:white;border:1px solid #222;padding:18px 20px;color:#111;box-shadow:0 2px 8px #0001}
 .label-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:8px}
-.brand{font-size:18px;font-weight:900;letter-spacing:1px}.label-type{font-size:10px;font-weight:bold;text-align:right;text-transform:uppercase}
-.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.2px solid #666;border-radius:5px;padding:7px 10px;margin-bottom:9px;width:100%}
-.order-top-box canvas{max-width:92%!important;max-height:66px!important;width:auto!important;height:auto!important;image-rendering:pixelated}
-.order-top-box .codecaption{font-size:10.5px;font-weight:700;max-width:100%}
-.product-name{font-size:19px;font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere}
-.data{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:11px}.data div{border-bottom:1px dotted #aaa;padding-bottom:4px;overflow-wrap:anywhere}.data b{display:block;font-size:9px;text-transform:uppercase;color:#555;margin-bottom:2px}
-.codes-section{margin:10px auto 4px;padding-top:6px;border-top:1px dashed #bbb}
-.codes-row{display:flex;align-items:center;justify-content:space-around;gap:10px;flex-wrap:wrap}
-.code-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:88px}
+.brand{font-size:20px;font-weight:900;letter-spacing:1px}.label-type{font-size:11px;font-weight:bold;text-align:right;text-transform:uppercase}
+.order-top-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.2px solid #666;border-radius:5px;padding:8px 12px;margin-bottom:10px;width:100%}
+.order-top-box canvas{max-width:96%!important;max-height:78px!important;width:auto!important;height:auto!important;image-rendering:pixelated}
+.order-top-box .codecaption{font-size:11.5px;font-weight:700;max-width:100%}
+.product-name{font-size:22px;font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere}
+.data{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:12.5px}.data div{border-bottom:1px dotted #aaa;padding-bottom:4px;overflow-wrap:anywhere}.data b{display:block;font-size:10px;text-transform:uppercase;color:#555;margin-bottom:2px}
+.codes-section{margin:12px auto 4px;padding-top:8px;border-top:1px dashed #bbb}
+.codes-row{display:flex;align-items:center;justify-content:space-around;gap:14px;flex-wrap:wrap}
+.code-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:110px;flex:1}
 .code-slot canvas,.code-slot img{max-width:100%;height:auto!important;image-rendering:pixelated}
-.code-label{font-size:8.5px;font-weight:700;text-transform:uppercase;color:#555;margin-bottom:2px}
-.codecaption{text-align:center;font:9.5px monospace;overflow-wrap:anywhere;margin-top:2px;max-width:140px}
-.sign-box{margin-top:8px;padding-top:6px;border-top:1px dashed #777;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:44px}
-.sign-left{font-size:9.5px;color:#333;line-height:1.3}.sign-left b{display:block;font-size:8.5px;text-transform:uppercase;color:#555}
-.sign-right{display:flex;flex-direction:column;align-items:flex-end;min-width:130px}
-.sign-img{max-height:36px;max-width:150px;object-fit:contain;display:none}
-.sign-line{width:130px;border-bottom:1px solid #444;height:20px}
-.sign-cap{font-size:8px;color:#555;margin-top:2px;text-transform:uppercase}
-.footer{font-size:9px;border-top:1px solid #555;margin-top:8px;padding-top:5px;display:flex;justify-content:space-between;gap:8px}
+.code-label{font-size:9.5px;font-weight:700;text-transform:uppercase;color:#555;margin-bottom:2px}
+.codecaption{text-align:center;font:10.5px monospace;overflow-wrap:anywhere;margin-top:2px;max-width:180px}
+.sign-box{margin-top:10px;padding-top:6px;border-top:1px dashed #777;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:44px}
+.sign-left{font-size:10.5px;color:#333;line-height:1.3}.sign-left b{display:block;font-size:9.5px;text-transform:uppercase;color:#555}
+.sign-right{display:flex;flex-direction:column;align-items:flex-end;min-width:140px}
+.sign-img{max-height:38px;max-width:160px;object-fit:contain;display:none}
+.sign-line{width:140px;border-bottom:1px solid #444;height:20px}
+.sign-cap{font-size:9px;color:#555;margin-top:2px;text-transform:uppercase}
+.footer{font-size:10px;border-top:1px solid #555;margin-top:8px;padding-top:5px;display:flex;justify-content:space-between;gap:8px}
 .status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
 .hidden{display:none!important}
-@media(max-width:800px){main{grid-template-columns:1fr}.fieldgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){main{grid-template-columns:1fr}.fieldgrid{grid-template-columns:1fr 1fr}}
 @media print{
  @page{size:A4 portrait;margin:6mm}
  html,body{background:white;margin:0;padding:0;width:198mm;height:285mm;overflow:hidden}
@@ -75,66 +75,69 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
   margin:0 auto;
   border:1px solid #111;
   box-shadow:none;
-  padding:4mm 5mm;
+  padding:3.8mm 5mm;
   break-inside:avoid;
   page-break-inside:avoid
  }
- .label .label-top{padding-bottom:1.2mm;margin-bottom:1.5mm}
- .label .brand{font-size:13pt}
- .label .order-top-box{padding:1.2mm 3mm;margin-bottom:1.5mm;background:white;border:1px solid #333}
- .label .order-top-box canvas{max-width:125mm!important;max-height:11mm!important;width:auto!important}
- .label .order-top-box .codecaption{font-size:8pt;font-weight:700;margin-top:1px}
- .label .product-name{font-size:13.5pt;margin:1mm 0 1.8mm}
- .label .data{font-size:8.2pt;gap:1.2mm 5mm}
- .label .data div{padding-bottom:1mm}
- .label .data b{font-size:6.5pt;margin-bottom:0}
+ .label .label-top{padding-bottom:1mm;margin-bottom:1.2mm}
+ .label .brand{font-size:14.5pt}
+ .label .label-type{font-size:9pt}
+ .label .order-top-box{padding:1.2mm 3mm;margin-bottom:1.4mm;background:white;border:1px solid #333}
+ .label .order-top-box canvas{max-width:140mm!important;max-height:14mm!important;width:auto!important}
+ .label .order-top-box .codecaption{font-size:9pt;font-weight:700;margin-top:1px}
+ .label .product-name{font-size:15.5pt;margin:1mm 0 1.8mm}
+ .label .data{font-size:9.4pt;gap:1.1mm 5mm}
+ .label .data div{padding-bottom:0.9mm}
+ .label .data b{font-size:7.4pt;margin-bottom:0}
  .label .codes-section{margin:1.5mm auto 1mm;padding-top:1mm}
- .label .codes-row{gap:3mm;flex-wrap:nowrap}
- .label .code-slot{min-width:55px;flex:1}
- .label .code-slot canvas{max-height:13mm!important;max-width:56mm!important;width:auto!important}
- .label .code-label{font-size:6.5pt;margin-bottom:1px}
- .label .codecaption{font-size:7pt;max-width:62mm;margin-top:1px}
- .label .sign-box{margin-top:1.5mm;padding-top:1mm;min-height:0}
- .label .sign-left{font-size:7.5pt}
- .label .sign-img{max-height:7.5mm;max-width:34mm}
- .label .sign-line{width:34mm;height:4mm}
- .label .sign-cap{font-size:6pt}
- .label .footer{margin-top:1.2mm;padding-top:1mm;font-size:7pt}
+ .label .codes-row{gap:3.5mm;flex-wrap:nowrap}
+ .label .code-slot{min-width:58px;flex:1}
+ .label .code-slot canvas{max-height:16mm!important;max-width:60mm!important;width:auto!important}
+ .label .code-label{font-size:7.4pt;margin-bottom:1px}
+ .label .codecaption{font-size:8pt;max-width:64mm;margin-top:1px}
+ .label .sign-box{margin-top:1.4mm;padding-top:1mm;min-height:0}
+ .label .sign-left{font-size:8.4pt}
+ .label .sign-img{max-height:8.5mm;max-width:36mm}
+ .label .sign-line{width:35mm;height:4.5mm}
+ .label .sign-cap{font-size:7pt}
+ .label .footer{margin-top:1.2mm;padding-top:1mm;font-size:8pt}
 
- /* Tryb od połowy kartki A4 — całość na jednej stronie A4, bez przechodzenia na stronę 2 */
  body.layout-half .label-sheet{
-  padding-top:124mm;
+  padding-top:121mm;
  }
  body.layout-half .label-sheet::before{
   content:"--- LINIA ZGIĘCIA (GÓRNĄ CZĘŚĆ ZAGIĄĆ I WSUNĄĆ MIĘDZY KARTONY) ---";
   position:absolute;
-  top:121mm;
+  top:118mm;
   left:0;
   right:0;
   border-top:1px dashed #666;
   text-align:center;
-  font-size:7pt;
+  font-size:7.5pt;
   color:#555;
   padding-top:0.8mm;
  }
  body.layout-half .label{
-  padding:2.5mm 4.5mm;
+  padding:2.3mm 4.5mm;
  }
- body.layout-half .label .label-top{padding-bottom:0.8mm;margin-bottom:1mm}
- body.layout-half .label .brand{font-size:11.5pt}
- body.layout-half .label .order-top-box{padding:0.8mm 2mm;margin-bottom:1mm}
- body.layout-half .label .order-top-box canvas{max-height:8.5mm!important}
- body.layout-half .label .order-top-box .codecaption{font-size:7.5pt}
- body.layout-half .label .product-name{font-size:11.5pt;margin:0.8mm 0 1.2mm}
- body.layout-half .label .data{font-size:7.4pt;gap:0.8mm 4mm}
- body.layout-half .label .data div{padding-bottom:0.6mm}
- body.layout-half .label .data b{font-size:6pt}
- body.layout-half .label .codes-section{margin:1mm auto 0.8mm;padding-top:0.8mm}
- body.layout-half .label .code-slot canvas{max-height:10.5mm!important}
- body.layout-half .label .sign-box{margin-top:1mm;padding-top:0.8mm}
- body.layout-half .label .sign-img{max-height:6mm}
- body.layout-half .label .sign-line{height:3mm;width:30mm}
- body.layout-half .label .footer{margin-top:1mm;padding-top:0.8mm;font-size:6.5pt}
+ body.layout-half .label .label-top{padding-bottom:0.7mm;margin-bottom:0.9mm}
+ body.layout-half .label .brand{font-size:12.5pt}
+ body.layout-half .label .label-type{font-size:8pt}
+ body.layout-half .label .order-top-box{padding:0.8mm 2mm;margin-bottom:0.9mm}
+ body.layout-half .label .order-top-box canvas{max-height:10.5mm!important}
+ body.layout-half .label .order-top-box .codecaption{font-size:8.2pt}
+ body.layout-half .label .product-name{font-size:13pt;margin:0.7mm 0 1.1mm}
+ body.layout-half .label .data{font-size:8.3pt;gap:0.7mm 4mm}
+ body.layout-half .label .data div{padding-bottom:0.5mm}
+ body.layout-half .label .data b{font-size:6.6pt}
+ body.layout-half .label .codes-section{margin:0.9mm auto 0.7mm;padding-top:0.7mm}
+ body.layout-half .label .code-slot canvas{max-height:13mm!important}
+ body.layout-half .label .code-label{font-size:6.6pt}
+ body.layout-half .label .codecaption{font-size:7.3pt}
+ body.layout-half .label .sign-box{margin-top:0.9mm;padding-top:0.7mm}
+ body.layout-half .label .sign-img{max-height:6.5mm}
+ body.layout-half .label .sign-line{height:3.2mm;width:32mm}
+ body.layout-half .label .footer{margin-top:0.9mm;padding-top:0.7mm;font-size:7.2pt}
 }
 </style>
 </head>
@@ -266,7 +269,7 @@ textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted)
 <div class="label-sheet">
 <div class="fold-spacer hidden" id="foldSpacer">Górna połowa A4 (do zagięcia między kartony)<br>✂ - - - - - - - - - LINIA ZGIĘCIA - - - - - - - - -</div>
 <div class="label" id="label">
-<div class="label-top"><div><div class="brand">ROB-LOG</div><div style="font-size:9px">IDENTYFIKACJA LOGISTYCZNA</div></div><div class="label-type" id="labelType">ETYKIETA PRODUKTOWA</div></div>
+<div class="label-top"><div><div class="brand">ROB-LOG</div><div style="font-size:9.5px">IDENTYFIKACJA LOGISTYCZNA</div></div><div class="label-type" id="labelType">ETYKIETA PRODUKTOWA</div></div>
 <div class="order-top-box hidden" id="orderTopBox">
 <div class="code-label">NR ZAMÓWIENIA (1D)</div>
 <div id="orderBarcode"></div>
@@ -339,7 +342,7 @@ const TASKS=[
  TASKS.forEach(t=>{
   const opt=document.createElement('option');
   opt.value=t.nr;
-  opt.textContent=`Uczeń nr ${t.nr} — ${t.name} (${t.type})`;
+  opt.textContent=`Zadanie nr ${t.nr} — ${t.name} (${t.type})`;
   sel.appendChild(opt);
  });
  sel.addEventListener('change',()=>{
@@ -347,7 +350,7 @@ const TASKS=[
   const t=TASKS.find(x=>x.nr===nr);
   if(!t){$('taskDetails').classList.add('hidden');return;}
   $('taskDetails').classList.remove('hidden');
-  $('taskIntro').innerHTML=`<b>Polecenie dla ucznia nr ${t.nr}:</b> Wygeneruj etykietę typu <b>${t.type.toUpperCase()}</b> dla poniższej partii towaru:`;
+  $('taskIntro').innerHTML=`<b>Polecenie (zadanie nr ${t.nr}):</b> Wygeneruj etykietę typu <b>${t.type.toUpperCase()}</b> dla poniższej partii towaru:`;
   $('taskGrid').innerHTML=`
    <div><b>Nazwa produktu:</b> ${escapeHtml(t.name)}</div>
    <div><b>Typ etykiety:</b> ${escapeHtml(t.type)}</div>
@@ -572,8 +575,8 @@ function generate(){
    renderCode($('orderBarcode'),{
     bcid:ordBcid,
     text:orderText,
-    scale:3.0,
-    height:15,
+    scale:3.4,
+    height:17,
     padding:3,
     backgroundcolor:'FFFFFF',
     barcolor:'000000',
@@ -587,7 +590,7 @@ function generate(){
    renderCode($('qrBarcode'),{
     bcid:'qrcode',
     text:nameText,
-    scale:3.2,
+    scale:4.0,
     padding:2,
     backgroundcolor:'FFFFFF',
     barcolor:'000000'
@@ -602,7 +605,8 @@ function generate(){
    renderCode($('skuBarcode'),{
     bcid:skuBcid,
     text:preparedSku,
-    scale:2.4,
+    scale:2.8,
+    height:12,
     padding:2,
     backgroundcolor:'FFFFFF',
     barcolor:'000000',
@@ -618,7 +622,8 @@ function generate(){
    renderCode($('gtinBarcode'),{
     bcid:gtinBcid,
     text:preparedGtin,
-    scale:2.4,
+    scale:2.8,
+    height:12,
     padding:2,
     backgroundcolor:'FFFFFF',
     barcolor:'000000',

@@ -1,222 +1,185 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROB-LOG – Generator kodów kreskowych</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bwip-js/4.5.1/bwip-js-min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROB-LOG | Generator etykiet 1D i 2D</title>
 <style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #f1f3f5;
-    margin: 0;
-    padding: 25px;
-    color: #222;
-  }
-  .container {
-    max-width: 760px;
-    margin: auto;
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 15px #0002;
-  }
-  h1 { color: #174a70; margin-top: 0; }
-  label {
-    display: block;
-    font-weight: bold;
-    margin-top: 18px;
-  }
-  select, input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    margin-top: 7px;
-    font-size: 17px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-  }
-  button {
-    margin-top: 20px;
-    padding: 13px 22px;
-    background: #174a70;
-    color: white;
-    border: 0;
-    border-radius: 6px;
-    font-size: 16px;
-    cursor: pointer;
-  }
-  button:hover { background: #0e3451; }
-  #wynik {
-    margin-top: 22px;
-    padding: 15px;
-    background: #f7f9fb;
-    border-radius: 8px;
-    text-align: center;
-  }
-  #barcode {
-    max-width: 100%;
-    height: auto;
-  }
-  .info { color: #555; font-size: 14px; }
-  .error { color: #b00020; font-weight: bold; }
-  .success { color: #16743b; font-weight: bold; }
-  @media print {
-    body { background: white; padding: 0; }
-    .container { box-shadow: none; }
-    .controls, h1, .info { display: none; }
-    #wynik { background: white; }
-  }
+:root{--navy:#172b4d;--blue:#1769aa;--bg:#f3f6fa;--line:#d8e0ea;--muted:#607086}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Arial,sans-serif;background:var(--bg);color:#182230}
+header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1180px)/2))}
+header h1{margin:0;font-size:23px;letter-spacing:.5px}header p{margin:5px 0 0;color:#d9e5f5}
+main{max-width:1180px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,.9fr);gap:20px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 2px 8px #152b4d0b}
+h2{font-size:18px;margin:0 0 15px;color:var(--navy)}h3{font-size:15px;margin:20px 0 10px;color:var(--navy)}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button,.actions button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:600}
+.tabs button.active,.actions button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:700;color:#35465c}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:white}
+textarea{min-height:84px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.actions button{padding:11px 15px}
+.notice{background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:10px 12px;font-size:12px;color:#664b08;margin-top:14px}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.preview-head span{font-size:12px;color:var(--muted)}
+.label-sheet{display:flex;justify-content:center;align-items:flex-start;padding:18px;background:#eef2f7;border-radius:9px;min-height:390px}
+.label{width:100%;max-width:430px;min-height:270px;background:white;border:1px solid #222;padding:16px;color:#111;box-shadow:0 2px 8px #0001}
+.label-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}
+.brand{font-size:18px;font-weight:900;letter-spacing:1px}.label-type{font-size:10px;font-weight:bold;text-align:right;text-transform:uppercase}
+.product-name{font-size:19px;font-weight:800;margin:8px 0 10px;overflow-wrap:anywhere}
+.data{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:11px}.data div{border-bottom:1px dotted #aaa;padding-bottom:4px;overflow-wrap:anywhere}.data b{display:block;font-size:9px;text-transform:uppercase;color:#555;margin-bottom:2px}
+.codearea{display:flex;align-items:center;justify-content:center;margin:12px auto 5px;min-height:130px}.codearea canvas,.codearea img{max-width:100%;height:auto!important;image-rendering:pixelated}
+.codecaption{text-align:center;font:10px monospace;overflow-wrap:anywhere;margin-top:4px}
+.footer{font-size:9px;border-top:1px solid #555;margin-top:9px;padding-top:6px;display:flex;justify-content:space-between;gap:8px}
+.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+.hidden{display:none!important}
+@media(max-width:800px){main{grid-template-columns:1fr}.fieldgrid{grid-template-columns:1fr 1fr}}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ body{background:white}
+ header,main>.panel:first-child,.preview-head,.screen-only{display:none!important}
+ main{display:block;margin:0;padding:0;max-width:none}
+ .panel{border:0;padding:0;box-shadow:none}
+ .label-sheet{background:white;padding:0;min-height:0;display:block}
+ .label{width:190mm;max-width:190mm;min-height:0;margin:0 auto;border:1px solid #111;box-shadow:none;padding:7mm;break-inside:avoid}
+ .label .product-name{font-size:20pt}
+ .label .data{font-size:11pt;gap:4mm 8mm}
+ .label .data b{font-size:9pt}
+ .label .codearea{min-height:42mm;margin:5mm auto 2mm}
+ .label .codearea canvas{max-height:42mm;max-width:100%}
+}
 </style>
 </head>
 <body>
-
-<div class="container">
-  <h1>ROB-LOG</h1>
-  <h2>Generator kodów kreskowych</h2>
-
-  <div class="controls">
-    <label for="typ">Rodzaj kodu</label>
-    <select id="typ" onchange="zmienTyp()">
-      <option value="ean13">EAN-13</option>
-      <option value="itf14">ITF-14 / EAN-14</option>
-      <option value="code128">Code 128</option>
-    </select>
-
-    <label for="dane">Wpisz numer lub tekst</label>
-    <input id="dane" type="text" placeholder="Wpisz dane...">
-
-    <p class="info" id="opis">
-      Wpisz 12 cyfr. Cyfra kontrolna zostanie obliczona automatycznie.
-    </p>
-
-    <button onclick="generuj()">GENERUJ KOD</button>
-    <button onclick="window.print()">DRUKUJ</button>
-  </div>
-
-  <div id="wynik">
-    <p>Podgląd kodu kreskowego</p>
-    <canvas id="barcode"></canvas>
-    <h3 id="pelnyNumer"></h3>
-    <p id="komunikat"></p>
-  </div>
+<header><h1>ROB-LOG | GENERATOR ETYKIET 1D / 2D</h1><p>Etykiety produktowe i logistyczne • druk na arkuszu A4</p></header>
+<main>
+<section class="panel">
+<h2>1. Dane etykiety</h2>
+<div class="tabs">
+<button class="active" id="productTab" type="button" onclick="setMode('product')">Produktowa</button>
+<button id="logisticsTab" type="button" onclick="setMode('logistics')">Logistyczna</button>
 </div>
-
+<div class="fieldgrid">
+<div class="field full"><label for="name">Nazwa produktu / jednostki logistycznej</label><input id="name" value="Wiertarka akumulatorowa 18 V"></div>
+<div class="field"><label for="sku">Indeks SKU</label><input id="sku" value="WIERT-BOS-001"></div>
+<div class="field"><label for="gtin">GTIN (14 cyfr lub mniej)</label><input id="gtin" value="05901234123457" inputmode="numeric"></div>
+<div class="field"><label for="lot">Numer partii</label><input id="lot" value="LOT-2026-001"></div>
+<div class="field"><label for="serial">Numer seryjny</label><input id="serial" value="SN-000125"></div>
+<div class="field"><label for="qty">Ilość</label><input id="qty" value="1 szt."></div>
+<div class="field"><label for="weight">Masa brutto</label><input id="weight" value="4,8 kg"></div>
+<div class="field"><label for="sscc">SSCC (18 cyfr)</label><input id="sscc" placeholder="Wpisz SSCC lub wygeneruj"></div>
+<div class="field"><label for="location">Lokalizacja / odbiorca</label><input id="location" value="Magazyn A"></div>
+<div class="field full"><label for="extra">Dodatkowe informacje</label><input id="extra" placeholder="Np. zamówienie, data, uwagi"></div>
+</div>
+<h3>2. Rodzaj kodu kreskowego</h3>
+<div class="fieldgrid">
+<div class="field"><label for="barcodeDim">Wymiar kodu</label><select id="barcodeDim"><option value="1d">1D – jednowymiarowy</option><option value="2d" selected>2D – dwuwymiarowy</option></select></div>
+<div class="field"><label for="codeType">Format kodu</label><select id="codeType"><option value="qrcode">QR Code</option><option value="datamatrix">DataMatrix</option></select></div>
+<div class="field full hidden" id="oneDDataWrap"><label for="oneDData">Treść kodu 1D (np. GTIN lub SKU)</label><input id="oneDData" value="5901234123457"></div>
+<div class="field"><label for="payloadMode">Zawartość kodu 2D</label><select id="payloadMode"><option value="auto">Dane etykiety (automatycznie)</option><option value="raw">Własny tekst / adres / dane</option></select></div>
+<div class="field full hidden" id="rawWrap"><label for="raw">Treść do zakodowania</label><textarea id="raw" placeholder="Wpisz tekst, adres URL lub własne dane"></textarea></div>
+</div>
+<div class="hint" id="codeHint">Kod QR / DataMatrix zawiera dane tekstowe z pól etykiety. Sam wybór kodu 2D nie oznacza jeszcze zgodności z GS1.</div>
+<div class="actions">
+<button class="primary" type="button" onclick="generate()">Generuj etykietę</button>
+<button type="button" onclick="makeSSCC()">Generuj przykładowy SSCC</button>
+<button type="button" onclick="window.print()">Drukuj arkusz A4 / PDF</button>
+<button type="button" onclick="resetForm()">Wyczyść</button>
+</div>
+<div class="notice"><b>Ważne:</b> wygenerowany SSCC wykorzystuje przykładowy prefiks firmy 5901234. W rzeczywistej działalności należy użyć prefiksu GS1 przydzielonego Twojej firmie. Sam kod QR lub DataMatrix nie staje się przez to automatycznie etykietą GS1.</div>
+<div class="status" id="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+<div class="preview-head"><h2>3. Podgląd etykiety</h2><span id="previewType">ETYKIETA PRODUKTOWA</span></div>
+<div class="label-sheet">
+<div class="label" id="label">
+<div class="label-top"><div><div class="brand">ROB-LOG</div><div style="font-size:9px">IDENTYFIKACJA LOGISTYCZNA</div></div><div class="label-type" id="labelType">ETYKIETA PRODUKTOWA</div></div>
+<div class="product-name" id="pName">Wiertarka akumulatorowa 18 V</div>
+<div class="data" id="dataGrid"></div>
+<div class="codearea" id="barcode"></div>
+<div class="codecaption" id="codeCaption"></div>
+<div class="footer"><span>ROB-LOG • Generator etykiet</span><span id="footerMode">PRODUKT</span></div>
+</div>
+</div>
+<div class="hint screen-only">Wskazówka: przed drukiem wybierz format papieru/etykiety w ustawieniach drukarki. Podgląd można zapisać jako PDF przez okno drukowania.</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bwip-js@4.5.1/dist/bwip-js-min.js"></script>
 <script>
-function cyfraKontrolna(numer) {
-  let suma = 0;
-
-  for (let i = 0; i < numer.length; i++) {
-    const cyfra = Number(numer[i]);
-    const pozycjaOdPrawej = numer.length - i;
-
-    suma += cyfra * (pozycjaOdPrawej % 2 === 0 ? 3 : 1);
-  }
-
-  return (10 - (suma % 10)) % 10;
+let mode='product';
+const $=id=>document.getElementById(id);
+function setMode(m){
+ mode=m;
+ $('productTab').classList.toggle('active',m==='product');
+ $('logisticsTab').classList.toggle('active',m==='logistics');
+ $('labelType').textContent=m==='product'?'ETYKIETA PRODUKTOWA':'ETYKIETA LOGISTYCZNA';
+ $('previewType').textContent=m==='product'?'ETYKIETA PRODUKTOWA':'ETYKIETA LOGISTYCZNA';
+ $('footerMode').textContent=m==='product'?'PRODUKT':'JEDNOSTKA LOGISTYCZNA';
+ if(m==='logistics'&&!$('sscc').value) makeSSCC();
+ generate();
 }
-
-function zmienTyp() {
-  const typ = document.getElementById("typ").value;
-  const opis = document.getElementById("opis");
-  const dane = document.getElementById("dane");
-
-  dane.value = "";
-
-  if (typ === "ean13") {
-    opis.textContent =
-      "Wpisz 12 cyfr. Program obliczy 13. cyfrę kontrolną.";
-    dane.placeholder = "12 cyfr";
-  } else if (typ === "itf14") {
-    opis.textContent =
-      "Wpisz 13 cyfr. Program obliczy 14. cyfrę kontrolną.";
-    dane.placeholder = "13 cyfr";
-  } else {
-    opis.textContent =
-      "Wpisz dowolny tekst lub ciąg cyfr. Code 128 obliczy sumę kontrolną automatycznie.";
-    dane.placeholder = "Tekst lub liczby";
-  }
-
-  document.getElementById("komunikat").textContent = "";
-  document.getElementById("pelnyNumer").textContent = "";
-  document.getElementById("barcode").getContext("2d").clearRect(
-    0, 0,
-    document.getElementById("barcode").width,
-    document.getElementById("barcode").height
-  );
+function val(id){return $(id).value.trim()}
+function makeSSCC(){
+ // Przykładowy numer SSCC: prefiks testowy. W praktyce użyj prefiksu GS1 własnej firmy.
+ const base='05901234000000001';
+ let sum=0, weight=3;
+ for(let i=base.length-1;i>=0;i--){sum+=Number(base[i])*weight;weight=weight===3?1:3}
+ $('sscc').value=base+((10-(sum%10))%10);
+ generate();
 }
-
-function generuj() {
-  const typ = document.getElementById("typ").value;
-  const dane = document.getElementById("dane").value.trim();
-  const komunikat = document.getElementById("komunikat");
-  const pelnyNumer = document.getElementById("pelnyNumer");
-  const canvas = document.getElementById("barcode");
-
-  komunikat.className = "";
-  komunikat.textContent = "";
-  pelnyNumer.textContent = "";
-
-  let numer = dane;
-
-  try {
-    if (!dane) {
-      throw new Error("Wpisz dane do wygenerowania kodu.");
-    }
-
-    if (typ === "ean13") {
-      if (!/^\d{12}$/.test(dane)) {
-        throw new Error("EAN-13 wymaga dokładnie 12 cyfr wejściowych.");
-      }
-
-      numer = dane + cyfraKontrolna(dane);
-
-    } else if (typ === "itf14") {
-      if (!/^\d{13}$/.test(dane)) {
-        throw new Error("ITF-14 wymaga dokładnie 13 cyfr wejściowych.");
-      }
-
-      numer = dane + cyfraKontrolna(dane);
-
-    } else if (typ === "code128") {
-      if (!/^[\x20-\x7E]+$/.test(dane)) {
-        throw new Error("Code 128 w tym generatorze obsługuje znaki ASCII od spacji do tyldy.");
-      }
-    }
-
-    const format = {
-      ean13: "ean13",
-      itf14: "itf14",
-      code128: "code128"
-    }[typ];
-
-    bwipjs.toCanvas(canvas, {
-      bcid: format,
-      text: numer,
-      scale: 3,
-      height: 15,
-      includetext: true,
-      textxalign: "center",
-      backgroundcolor: "FFFFFF"
-    });
-
-    pelnyNumer.textContent = numer;
-    komunikat.textContent =
-      typ === "code128"
-        ? "Kod Code 128 wygenerowany. Suma kontrolna została obliczona przez bibliotekę."
-        : "Cyfra kontrolna: " + numer[numer.length - 1];
-
-    komunikat.className = "success";
-
-  } catch (e) {
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    komunikat.textContent = e.message;
-    komunikat.className = "error";
-  }
+function payload(){
+ if($('payloadMode').value==='raw') return val('raw');
+ const fields=[['Nazwa',val('name')],['SKU',val('sku')],['GTIN',val('gtin')],['Partia',val('lot')],
+ ['Nr seryjny',val('serial')],['Ilość',val('qty')],['Masa brutto',val('weight')],['SSCC',val('sscc')],
+ ['Lokalizacja / odbiorca',val('location')],['Dodatkowe informacje',val('extra')]];
+ return fields.filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n');
 }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function generate(){
+ const dim=$('barcodeDim').value;
+ const is2d=dim==='2d';
+ $('codeType').innerHTML=is2d
+   ? '<option value="qrcode">QR Code</option><option value="datamatrix">DataMatrix</option>'
+   : '<option value="ean13">EAN-13</option><option value="code128">Code 128</option><option value="gs1-128">GS1-128</option>';
+ $('oneDDataWrap').classList.toggle('hidden',is2d);
+ $('payloadMode').disabled=!is2d;
+ $('rawWrap').classList.toggle('hidden',!is2d || $('payloadMode').value!=='raw');
+ $('codeHint').textContent=is2d
+   ? 'QR Code / DataMatrix koduje tekst z pól etykiety. Dla zgodności GS1 należy zastosować właściwą składnię i identyfikatory GS1.'
+   : 'EAN-13 służy do identyfikacji jednostki handlowej; Code 128 koduje tekst i cyfry; GS1-128 wymaga danych z identyfikatorami zastosowania GS1.';
+ $('pName').textContent=val('name')||'Bez nazwy';
+ const fields=mode==='product'
+ ?[['SKU',val('sku')],['GTIN',val('gtin')],['Partia',val('lot')],['Numer seryjny',val('serial')],['Ilość',val('qty')],['Masa brutto',val('weight')]]
+ :[['SSCC',val('sscc')],['GTIN zawartości',val('gtin')],['Ilość jednostek',val('qty')],['Masa brutto',val('weight')],['Lokalizacja / odbiorca',val('location')],['Partia',val('lot')]];
+ $('dataGrid').innerHTML=fields.filter(x=>x[1]).map(x=>'<div><b>'+escapeHtml(x[0])+'</b>'+escapeHtml(x[1])+'</div>').join('');
+ $('barcode').innerHTML='';
+ let text, bcid=$('codeType').value;
+ if(is2d) text=payload();
+ else {
+   text=val('oneDData');
+   if(bcid==='ean13' && /^\d{14}$/.test(text) && text.startsWith('0')) text=text.slice(1);
+ }
+ $('codeCaption').textContent=text.length>100?text.slice(0,97)+'…':text;
+ if(!text){$('status').textContent='Wpisz dane do zakodowania.';return}
+ try{
+   if(!window.bwipjs) throw new Error('Nie załadowano biblioteki kodów. Sprawdź połączenie z internetem i odśwież stronę.');
+   const canvas=document.createElement('canvas');
+   let opts={bcid,text,scale:is2d?4:3,padding:3,backgroundcolor:'FFFFFF',barcolor:'000000'};
+   if(bcid==='ean13') opts.includetext=true;
+   if(bcid==='code128') opts.includetext=true;
+   if(bcid==='gs1-128') opts.includetext=true;
+   bwipjs.toCanvas(canvas,opts);
+   $('barcode').appendChild(canvas);
+   $('status').textContent='Etykieta wygenerowana. Kod '+(is2d?'2D':'1D')+'; '+text.length+' znaków.';
+ }catch(e){$('status').textContent='Błąd generowania kodu: '+e.message;}
+}
+function resetForm(){
+ ['name','sku','gtin','lot','serial','qty','weight','sscc','location','extra','raw'].forEach(id=>$(id).value='');
+ $('oneDData').value='';
+ generate();
+}
+$('payloadMode').addEventListener('change',generate);
+$('barcodeDim').addEventListener('change',generate);
+$('codeType').addEventListener('change',generate);
+document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>{if(el.id!=='raw')generate()}));
+generate();
 </script>
-
-</body>
-</html>
+</body></html>

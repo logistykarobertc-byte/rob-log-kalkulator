@@ -2787,16 +2787,21 @@
                 previewCol.style.pointerEvents = 'none';
             }
 
-            // UWAGA: html2canvas pomija treść przy opacity < 0.05; używamy opacity: 1 poza ekranem (-10000px)
+            // UWAGA: html2canvas bywa pusty przy elementach poza ekranem (left: -10000px) lub przy opacity < 0.05.
+            // Renderujemy arkusz w widocznym obszarze jako nakładkę na czas przechwytywania i usuwamy w finally.
             const tempWrapper = document.createElement('div');
+            tempWrapper.id = 'pdf-capture-overlay';
             tempWrapper.style.position = 'fixed';
-            tempWrapper.style.left = '-10000px';
+            tempWrapper.style.left = '0';
             tempWrapper.style.top = '0';
             tempWrapper.style.width = '210mm';
+            tempWrapper.style.maxWidth = '100vw';
+            tempWrapper.style.maxHeight = '100vh';
+            tempWrapper.style.overflow = 'auto';
+            tempWrapper.style.zIndex = '99990';
             tempWrapper.style.background = '#ffffff';
             tempWrapper.style.opacity = '1';
-            tempWrapper.style.pointerEvents = 'none';
-            tempWrapper.style.overflow = 'visible';
+            tempWrapper.style.boxShadow = '0 0 0 9999px rgba(15, 23, 42, 0.72)';
 
             const sourceSheets = Array.from(renderTarget.querySelectorAll('.a4-sheet'));
             const clonedSheets = (sourceSheets.length ? sourceSheets : [renderTarget]).map(node => {

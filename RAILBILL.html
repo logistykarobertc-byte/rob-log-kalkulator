@@ -2781,30 +2781,32 @@
                 previewCol.style.position = 'fixed';
                 previewCol.style.left = '-10000px';
                 previewCol.style.top = '0';
-                previewCol.style.width = '215mm';
+                previewCol.style.width = '820px';
                 previewCol.style.height = 'auto';
                 previewCol.style.opacity = '1';
                 previewCol.style.pointerEvents = 'none';
             }
 
-            // UWAGA: html2canvas bywa pusty przy elementach poza ekranem (left: -10000px) lub przy opacity < 0.05.
-            // Renderujemy arkusz w widocznym obszarze jako nakładkę na czas przechwytywania i usuwamy w finally.
+            // Kontener na wierzchu ekranu (z tłem) o stałej szerokości A4 w px (794px @ 96dpi),
+            // dzięki czemu html2canvas widzi w pełni wyrenderowane elementy bez ucinania i pustych stron.
             const tempWrapper = document.createElement('div');
             tempWrapper.id = 'pdf-capture-overlay';
             tempWrapper.style.position = 'fixed';
             tempWrapper.style.left = '0';
             tempWrapper.style.top = '0';
-            tempWrapper.style.width = '210mm';
-            tempWrapper.style.maxWidth = '100vw';
-            tempWrapper.style.maxHeight = '100vh';
-            tempWrapper.style.overflow = 'auto';
+            tempWrapper.style.width = '794px';
+            tempWrapper.style.height = 'auto';
+            tempWrapper.style.overflow = 'visible';
             tempWrapper.style.zIndex = '99990';
             tempWrapper.style.background = '#ffffff';
             tempWrapper.style.opacity = '1';
-            tempWrapper.style.boxShadow = '0 0 0 9999px rgba(15, 23, 42, 0.72)';
+            tempWrapper.style.pointerEvents = 'none';
 
             const sourceSheets = Array.from(renderTarget.querySelectorAll('.a4-sheet'));
-            const clonedSheets = (sourceSheets.length ? sourceSheets : [renderTarget]).map(node => {
+            const origCanvases = Array.from(renderTarget.querySelectorAll('canvas'));
+            const sigCanvas = document.getElementById('student-signature-canvas');
+
+            const clonedSheets = (sourceSheets.length ? sourceSheets : [renderTarget]).map((node, sheetIdx) => {
                 const clone = node.cloneNode(true);
                 clone.classList.remove('hidden');
                 clone.style.display = 'block';
@@ -2812,24 +2814,42 @@
                 clone.style.opacity = '1';
                 clone.style.boxShadow = 'none';
                 clone.style.margin = '0';
+                clone.style.width = '794px';
+                clone.style.minHeight = '1122px';
+                clone.style.boxSizing = 'border-box';
+
+                // Zamień klonowane <canvas> na obrazy <img> z danych źródłowych canvasa,
+                // ponieważ cloneNode(true) nie kopiuje zawartości bitmapy canvas.
+                const clonedCanvases = Array.from(clone.querySelectorAll('canvas'));
+                const sheetOrigCanvases = Array.from(node.querySelectorAll('canvas'));
+                clonedCanvases.forEach((c, cIdx) => {
+                    const srcC = sheetOrigCanvases[cIdx] || sigCanvas;
+                    if (srcC && srcC.width > 0 && srcC.height > 0) {
+                        try {
+                            const dataUrl = srcC.toDataURL('image/png');
+                            const img = document.createElement('img');
+                            img.src = dataUrl;
+                            img.style.width = (c.style.width || (c.width + 'px'));
+                            img.style.height = (c.style.height || (c.height + 'px'));
+                            img.style.maxWidth = '100%';
+                            img.style.display = 'block';
+                            c.replaceWith(img);
+                        } catch (_) {}
+                    }
+                });
+
                 return clone;
             });
 
-            clonedSheets.forEach(c => tempWrapper.appendChild(c));
-            document.body.appendChild(tempWrapper);
+            clonedSheets.forEach((c, idx) => {
+                if (idx < clonedSheets.length - 1) {
+                    c.style.pageBreakAfter = 'always';
+                    c.style.breakAfter = 'page';
+                }
+                tempWrapper.appendChild(c);
+            });
 
-            // Odtwórz podpis odręczny na sklonowanym canvasie (jeśli istnieje)
-            const origCanvas = document.getElementById('student-signature-canvas');
-            const clonedCanvases = Array.from(tempWrapper.querySelectorAll('canvas'));
-            if (origCanvas && clonedCanvases.length) {
-                clonedCanvases.forEach(c => {
-                    const cctx = c.getContext('2d');
-                    if (cctx) {
-                        cctx.clearRect(0, 0, c.width, c.height);
-                        cctx.drawImage(origCanvas, 0, 0, c.width, c.height);
-                    }
-                });
-            }
+            document.body.appendChild(tempWrapper);
 
             const imgs = Array.from(tempWrapper.querySelectorAll('img'));
             await Promise.all(imgs.map(img => {
@@ -2837,102 +2857,58 @@
                 return new Promise(res => {
                     img.addEventListener('load', res, { once: true });
                     img.addEventListener('error', res, { once: true });
-                    setTimeout(res, 700);
+                    setTimeout(res, 800);
                 });
             }));
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-            const captureSource = clonedSheets.length ? clonedSheets : [tempWrapper];
-
-            function isCanvasMostlyBlank(canvasEl) {
-                try {
-                    const ctx = canvasEl.getContext('2d');
-                    const w = canvasEl.width;
-                    const h = canvasEl.height;
-                    if (!ctx || w === 0 || h === 0) return true;
-                    const stepX = Math.max(1, Math.floor(w / 60));
-                    const stepY = Math.max(1, Math.floor(h / 80));
-                    let nonWhite = 0;
-                    for (let y = 0; y < h; y += stepY) {
-                        const row = ctx.getImageData(0, y, w, 1).data;
-                        for (let x = 0; x < w; x += stepX) {
-                            const idx = x * 4;
-                            const r = row[idx], g = row[idx + 1], b = row[idx + 2], a = row[idx + 3];
-                            if (a > 10 && (r < 248 || g < 248 || b < 248)) {
-                                nonWhite++;
-                                if (nonWhite >= 12) return false;
-                            }
-                        }
-                    }
-                    return true;
-                } catch (_) {
-                    return false;
-                }
+            if (document.fonts && document.fonts.ready) {
+                try { await document.fonts.ready; } catch (_) {}
             }
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
             try {
                 if (btn) btn.disabled = true;
                 showToast('Generowanie pliku PDF i wysyłka na ' + LOCKED_TEACHER_EMAIL + '...', 'info');
 
-                const html2canvasLib = window.html2canvas;
-                const jsPdfCtor = window.jspdf?.jsPDF || window.jsPDF;
+                const opt = {
+                    margin: 0,
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: isHeavyDoc ? 0.85 : 0.92 },
+                    html2canvas: {
+                        scale: isHeavyDoc ? 1.25 : 1.5,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff',
+                        windowWidth: 820,
+                        scrollX: 0,
+                        scrollY: 0,
+                        logging: false
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: false }
+                };
 
-                let pdfDataUri = '';
-                let hasAnyNonBlankPage = false;
+                const worker = html2pdf().set(opt).from(tempWrapper).toPdf();
+                const pdfObj = await worker.get('pdf');
 
-                if (typeof html2canvasLib === 'function' && typeof jsPdfCtor === 'function') {
-                    const pdf = new jsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-                    const pageW = 210;
-                    const pageH = 297;
-                    const scaleVal = isHeavyDoc ? 1.35 : 1.6;
-                    const imgQual = isHeavyDoc ? 0.86 : 0.92;
-
-                    for (let i = 0; i < captureSource.length; i++) {
-                        const el = captureSource[i];
-                        const canvas = await html2canvasLib(el, {
-                            scale: scaleVal,
-                            useCORS: true,
-                            allowTaint: true,
-                            backgroundColor: '#ffffff',
-                            windowWidth: 900,
-                            logging: false
-                        });
-                        if (!canvas || canvas.width === 0 || canvas.height === 0) {
-                            throw new Error('Wygenerowany obraz strony PDF jest pusty.');
-                        }
-                        if (!isCanvasMostlyBlank(canvas)) {
-                            hasAnyNonBlankPage = true;
-                        }
-                        const imgData = canvas.toDataURL('image/jpeg', imgQual);
-                        if (i > 0) pdf.addPage();
-                        const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
-                        const renderW = canvas.width * ratio;
-                        const renderH = canvas.height * ratio;
-                        pdf.addImage(imgData, 'JPEG', 0, 0, renderW, renderH, undefined, 'FAST');
-                    }
-
-                    if (!hasAnyNonBlankPage) {
-                        throw new Error('Wygenerowane strony PDF są puste (białe).');
-                    }
-                    pdfDataUri = pdf.output('datauristring');
-                } else {
-                    pdfDataUri = await html2pdf()
-                        .set({
-                            margin: 0,
-                            filename: fileName,
-                            image: { type: 'jpeg', quality: isHeavyDoc ? 0.88 : 0.94 },
-                            html2canvas: { scale: isHeavyDoc ? 1.4 : 1.7, useCORS: true, backgroundColor: '#ffffff', windowWidth: 900 },
-                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                        })
-                        .from(tempWrapper)
-                        .outputPdf('datauristring');
+                // Upewnij się, że jsPDF ma wyrenderowane strony
+                const numPages = typeof pdfObj.getNumberOfPages === 'function' ? pdfObj.getNumberOfPages() : 1;
+                if (!numPages || numPages < 1) {
+                    throw new Error('Dokument PDF nie zawiera żadnych stron.');
                 }
 
-                const commaIdx = pdfDataUri.indexOf(',');
-                const pdfBase64 = commaIdx >= 0 ? pdfDataUri.slice(commaIdx + 1) : '';
-                if (!pdfBase64 || pdfBase64.length < 400) {
-                    throw new Error('Nie udało się zakodować niepustego pliku PDF.');
+                // Pobierz ArrayBuffer bezpośrednio z jsPDF i zakoduj czysto do Base64
+                const arrayBuffer = pdfObj.output('arraybuffer');
+                const bytes = new Uint8Array(arrayBuffer);
+                if (!bytes || bytes.length < 300) {
+                    throw new Error('Wygenerowany plik PDF jest pusty lub zbyt krótki.');
                 }
+
+                let binaryStr = '';
+                const chunkSize = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunkSize) {
+                    binaryStr += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+                }
+                const pdfBase64 = btoa(binaryStr);
 
                 const response = await fetch(APPS_SCRIPT_WEBHOOK_URL, {
                     method: 'POST',

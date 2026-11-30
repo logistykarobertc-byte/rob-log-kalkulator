@@ -2773,27 +2773,82 @@
 
             const tempWrapper = document.createElement('div');
             tempWrapper.style.position = 'fixed';
-            tempWrapper.style.left = '-10000px';
+            tempWrapper.style.left = '0';
             tempWrapper.style.top = '0';
             tempWrapper.style.width = '210mm';
             tempWrapper.style.background = '#ffffff';
+            tempWrapper.style.zIndex = '-1';
+            tempWrapper.style.opacity = '0.01';
+            tempWrapper.style.pointerEvents = 'none';
             tempWrapper.innerHTML = renderTarget.innerHTML;
             document.body.appendChild(tempWrapper);
+
+            // Upewnij się, że wszystkie arkusze są widoczne w klonie do PDF
+            tempWrapper.querySelectorAll('.a4-sheet').forEach(sheet => {
+                sheet.classList.remove('hidden');
+                sheet.style.display = 'block';
+                sheet.style.visibility = 'visible';
+            });
+
+            // Poczekaj na wyrenderowanie obrazów (np. podpisu odręcznego) i layoutu
+            const imgs = Array.from(tempWrapper.querySelectorAll('img'));
+            await Promise.all(imgs.map(img => {
+                if (img.complete) return Promise.resolve();
+                return new Promise(res => {
+                    img.addEventListener('load', res, { once: true });
+                    img.addEventListener('error', res, { once: true });
+                });
+            }));
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+            const sheets = Array.from(tempWrapper.querySelectorAll('.a4-sheet'));
+            const captureSource = sheets.length ? sheets : [tempWrapper];
 
             try {
                 if (btn) btn.disabled = true;
                 showToast('Generowanie pliku PDF i wysyłka na ' + LOCKED_TEACHER_EMAIL + '...', 'info');
 
-                const pdfDataUri = await html2pdf()
-                    .set({
-                        margin: 0,
-                        filename: fileName,
-                        image: { type: 'jpeg', quality: isHeavyDoc ? 0.88 : 0.94 },
-                        html2canvas: { scale: isHeavyDoc ? 1.4 : 1.75, useCORS: true, backgroundColor: '#ffffff' },
-                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                    })
-                    .from(tempWrapper)
-                    .outputPdf('datauristring');
+                const html2canvasLib = window.html2canvas;
+                const jsPdfCtor = window.jspdf?.jsPDF || window.jsPDF;
+
+                let pdfDataUri = '';
+
+                if (typeof html2canvasLib === 'function' && typeof jsPdfCtor === 'function') {
+                    const pdf = new jsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+                    const pageW = 210;
+                    const pageH = 297;
+                    const scaleVal = isHeavyDoc ? 1.35 : 1.65;
+                    const imgQual = isHeavyDoc ? 0.86 : 0.92;
+
+                    for (let i = 0; i < captureSource.length; i++) {
+                        const el = captureSource[i];
+                        const canvas = await html2canvasLib(el, {
+                            scale: scaleVal,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff',
+                            logging: false
+                        });
+                        const imgData = canvas.toDataURL('image/jpeg', imgQual);
+                        if (i > 0) pdf.addPage();
+                        const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+                        const renderW = canvas.width * ratio;
+                        const renderH = canvas.height * ratio;
+                        pdf.addImage(imgData, 'JPEG', 0, 0, renderW, renderH, undefined, 'FAST');
+                    }
+                    pdfDataUri = pdf.output('datauristring');
+                } else {
+                    pdfDataUri = await html2pdf()
+                        .set({
+                            margin: 0,
+                            filename: fileName,
+                            image: { type: 'jpeg', quality: isHeavyDoc ? 0.88 : 0.94 },
+                            html2canvas: { scale: isHeavyDoc ? 1.4 : 1.75, useCORS: true, backgroundColor: '#ffffff' },
+                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                        })
+                        .from(tempWrapper)
+                        .outputPdf('datauristring');
+                }
 
                 const commaIdx = pdfDataUri.indexOf(',');
                 const pdfBase64 = commaIdx >= 0 ? pdfDataUri.slice(commaIdx + 1) : '';

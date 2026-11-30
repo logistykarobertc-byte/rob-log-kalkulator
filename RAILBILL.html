@@ -2745,34 +2745,18 @@
         const APPS_SCRIPT_SHARED_TOKEN = 'ROB-LOG-2026-SECRET';
         const LOCKED_TEACHER_EMAIL = 'logistyka.robert.c@gmail.com';
 
-        async function sendPdfToTeacher() {
-            const btn = document.getElementById('send-pdf-email-btn');
-            const emailInput = document.getElementById('student-email-input');
-            const studentEmail = String(emailInput?.value || formState.studentEmail || '').trim();
-
-            if (!studentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)) {
-                showToast('Wpisz poprawny adres e-mail ucznia przed wysyłką.', 'error');
-                emailInput?.focus();
-                return;
-            }
-
-            if (typeof html2pdf !== 'function') {
-                showToast('Nie załadowano biblioteki html2pdf. Sprawdź połączenie z internetem.', 'error');
-                return;
-            }
-
+        async function buildPdfUint8ArrayForCurrentSheets() {
             renderDocuments();
 
             const renderTarget = document.getElementById('sheets-render-target');
             const previewCol = document.getElementById('preview-column');
             if (!renderTarget || !renderTarget.innerHTML.trim()) {
-                showToast('Brak arkuszy do wygenerowania PDF.', 'error');
-                return;
+                throw new Error('Brak arkuszy do wygenerowania PDF.');
             }
 
+            const isHeavyDoc = currentMode === 'CIM_SMGS';
             const safeWaybill = String(formState.waybillNumber || 'dokument').replace(/[^a-zA-Z0-9_-]/g, '_');
             const fileName = `list-${currentMode.toLowerCase()}-${safeWaybill}.pdf`;
-            const isHeavyDoc = currentMode === 'CIM_SMGS';
 
             const prevColHidden = previewCol ? previewCol.classList.contains('hidden') : false;
             const prevColStyle = previewCol ? previewCol.getAttribute('style') || '' : '';
@@ -2787,8 +2771,6 @@
                 previewCol.style.pointerEvents = 'none';
             }
 
-            // Kontener na wierzchu ekranu (z tłem) o stałej szerokości A4 w px (794px @ 96dpi),
-            // dzięki czemu html2canvas widzi w pełni wyrenderowane elementy bez ucinania i pustych stron.
             const tempWrapper = document.createElement('div');
             tempWrapper.id = 'pdf-capture-overlay';
             tempWrapper.style.position = 'fixed';
@@ -2803,10 +2785,9 @@
             tempWrapper.style.pointerEvents = 'none';
 
             const sourceSheets = Array.from(renderTarget.querySelectorAll('.a4-sheet'));
-            const origCanvases = Array.from(renderTarget.querySelectorAll('canvas'));
             const sigCanvas = document.getElementById('student-signature-canvas');
 
-            const clonedSheets = (sourceSheets.length ? sourceSheets : [renderTarget]).map((node, sheetIdx) => {
+            const clonedSheets = (sourceSheets.length ? sourceSheets : [renderTarget]).map((node) => {
                 const clone = node.cloneNode(true);
                 clone.classList.remove('hidden');
                 clone.style.display = 'block';
@@ -2818,8 +2799,6 @@
                 clone.style.minHeight = '1122px';
                 clone.style.boxSizing = 'border-box';
 
-                // Zamień klonowane <canvas> na obrazy <img> z danych źródłowych canvasa,
-                // ponieważ cloneNode(true) nie kopiuje zawartości bitmapy canvas.
                 const clonedCanvases = Array.from(clone.querySelectorAll('canvas'));
                 const sheetOrigCanvases = Array.from(node.querySelectorAll('canvas'));
                 clonedCanvases.forEach((c, cIdx) => {
@@ -2841,14 +2820,7 @@
                 return clone;
             });
 
-            clonedSheets.forEach((c, idx) => {
-                if (idx < clonedSheets.length - 1) {
-                    c.style.pageBreakAfter = 'always';
-                    c.style.breakAfter = 'page';
-                }
-                tempWrapper.appendChild(c);
-            });
-
+            clonedSheets.forEach((c) => tempWrapper.appendChild(c));
             document.body.appendChild(tempWrapper);
 
             const imgs = Array.from(tempWrapper.querySelectorAll('img'));
@@ -2867,41 +2839,93 @@
             await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
             try {
-                if (btn) btn.disabled = true;
-                showToast('Generowanie pliku PDF i wysyłka na ' + LOCKED_TEACHER_EMAIL + '...', 'info');
+                let bytes = null;
+                let engineUsed = 'fallback-pdf14';
 
-                const opt = {
-                    margin: 0,
-                    filename: fileName,
-                    image: { type: 'jpeg', quality: isHeavyDoc ? 0.85 : 0.92 },
-                    html2canvas: {
-                        scale: isHeavyDoc ? 1.25 : 1.5,
-                        useCORS: true,
-                        allowTaint: true,
-                        backgroundColor: '#ffffff',
-                        windowWidth: 820,
-                        scrollX: 0,
-                        scrollY: 0,
-                        logging: false
-                    },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: false }
-                };
+                if (typeof html2pdf === 'function') {
+                    engineUsed = 'html2pdf-visual';
+                    const opt = {
+                        margin: 0,
+                        filename: fileName,
+                        image: { type: 'jpeg', quality: isHeavyDoc ? 0.85 : 0.92 },
+                        html2canvas: {
+                            scale: isHeavyDoc ? 1.25 : 1.5,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff',
+                            windowWidth: 820,
+                            scrollX: 0,
+                            scrollY: 0,
+                            logging: false
+                        },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: false }
+                    };
 
-                const worker = html2pdf().set(opt).from(tempWrapper).toPdf();
-                const pdfObj = await worker.get('pdf');
+                    const worker = html2pdf().set(opt);
+                    let pdfObj = null;
 
-                // Upewnij się, że jsPDF ma wyrenderowane strony
-                const numPages = typeof pdfObj.getNumberOfPages === 'function' ? pdfObj.getNumberOfPages() : 1;
-                if (!numPages || numPages < 1) {
-                    throw new Error('Dokument PDF nie zawiera żadnych stron.');
+                    for (let i = 0; i < clonedSheets.length; i++) {
+                        const sheetEl = clonedSheets[i];
+                        if (i === 0) {
+                            pdfObj = await worker.from(sheetEl).toPdf().get('pdf');
+                        } else {
+                            pdfObj.addPage('a4', 'portrait');
+                            const pageWorker = html2pdf().set(opt).from(sheetEl);
+                            const canvas = await pageWorker.toCanvas().get('canvas');
+                            const imgData = canvas.toDataURL('image/jpeg', isHeavyDoc ? 0.85 : 0.92);
+                            pdfObj.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+                        }
+                    }
+
+                    const numPages = pdfObj && typeof pdfObj.getNumberOfPages === 'function' ? pdfObj.getNumberOfPages() : 0;
+                    if (!pdfObj || numPages < 1) {
+                        throw new Error('Wygenerowany plik PDF nie ma stron.');
+                    }
+
+                    const arrayBuffer = pdfObj.output('arraybuffer');
+                    bytes = new Uint8Array(arrayBuffer);
+                } else {
+                    bytes = buildFallbackPdfBytes({
+                        mode: currentMode,
+                        taskId: currentTaskId,
+                        studentEmail: String(document.getElementById('student-email-input')?.value || formState.studentEmail || '').trim(),
+                        teacherEmail: LOCKED_TEACHER_EMAIL,
+                        fileName,
+                        sheetsCount: clonedSheets.length,
+                        formState
+                    });
                 }
 
-                // Pobierz ArrayBuffer bezpośrednio z jsPDF i zakoduj czysto do Base64
-                const arrayBuffer = pdfObj.output('arraybuffer');
-                const bytes = new Uint8Array(arrayBuffer);
                 if (!bytes || bytes.length < 300) {
-                    throw new Error('Wygenerowany plik PDF jest pusty lub zbyt krótki.');
+                    throw new Error('Wygenerowany plik PDF jest pusty lub uszkodzony.');
                 }
+
+                return { bytes, fileName, engineUsed };
+            } finally {
+                tempWrapper.remove();
+                if (previewCol && prevColHidden) {
+                    previewCol.classList.add('hidden');
+                    previewCol.setAttribute('style', prevColStyle);
+                }
+            }
+        }
+
+        async function sendPdfToTeacher() {
+            const btn = document.getElementById('send-pdf-email-btn');
+            const emailInput = document.getElementById('student-email-input');
+            const studentEmail = String(emailInput?.value || formState.studentEmail || '').trim();
+
+            if (!studentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)) {
+                showToast('Wpisz poprawny adres e-mail ucznia przed wysyłką.', 'error');
+                emailInput?.focus();
+                return;
+            }
+
+            try {
+                if (btn) btn.disabled = true;
+                showToast('Generowanie pliku PDF w tle i wysyłka na ' + LOCKED_TEACHER_EMAIL + '...', 'info');
+
+                const { bytes, fileName, engineUsed } = await buildPdfUint8ArrayForCurrentSheets();
 
                 let binaryStr = '';
                 const chunkSize = 0x8000;
@@ -2923,7 +2947,8 @@
                         taskId: currentTaskId,
                         waybillNumber: formState.waybillNumber || '',
                         fileName: fileName,
-                        pdfBase64: pdfBase64
+                        pdfBase64: pdfBase64,
+                        generatorEngine: engineUsed
                     })
                 });
 
@@ -2943,13 +2968,77 @@
             } catch (err) {
                 showToast('Błąd wysyłki PDF: ' + (err.message || 'nieznany błąd'), 'error');
             } finally {
-                tempWrapper.remove();
-                if (previewCol && prevColHidden) {
-                    previewCol.classList.add('hidden');
-                    previewCol.setAttribute('style', prevColStyle);
-                }
                 if (btn) btn.disabled = false;
             }
+        }
+
+        function sanitizePdfAscii(str) {
+            const map = {
+                'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+                'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+            };
+            return String(str || '')
+                .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, ch => map[ch] || ch)
+                .replace(/[^\x20-\x7E]/g, ' ')
+                .replace(/([\\()])/g, '\\$1');
+        }
+
+        function buildFallbackPdfBytes(meta) {
+            const st = meta.formState || {};
+            const lines = [
+                'ROB-LOG - KOLEJOWY LIST PRZEWOZOWY (' + meta.mode + ')',
+                'Plik: ' + meta.fileName + ' | Zadanie: ' + meta.taskId + ' | Arkuszy: ' + meta.sheetsCount,
+                'Uczen: ' + (st.studentNormalSignature || '-') + ' (' + meta.studentEmail + ') -> ' + meta.teacherEmail,
+                '------------------------------------------------------------------------',
+                '[1] Nadawca: ' + (st.senderName || '-') + ' | Adres: ' + (st.senderAddress || '-'),
+                '[2/8] Kod: ' + (st.senderCode || '-') + ' | Ref: ' + (st.senderRef || '-'),
+                '[4] Odbiorca: ' + (st.receiverName || '-') + ' | Adres: ' + (st.receiverAddress || '-'),
+                '[16/17] Stacja nadania: ' + (st.originStation || '-') + ' [' + (st.originStationCode || '-') + ']',
+                '[10/12] Stacja przeznaczenia: ' + (st.destinationStation || '-') + ' [' + (st.destinationStationCode || '-') + ']',
+                '[13/60] Trasa: ' + (st.route || '-'),
+                '[29] Punkt przekierowania: ' + (st.reconsignmentPoint || '-') + ' [' + (st.reconsignmentCode || '-') + ']',
+                '[19/23] Wagon: ' + (st.wagonNumber || '-') + ' | Kod NHM: ' + (st.cargoCode || '-'),
+                '[20] Towar: ' + (st.cargoType || '-'),
+                '[24] Masa brutto: ' + (st.weightGross || '0') + ' kg | Netto: ' + (st.weightNet || '0') + ' kg',
+                '[25] Koszt przewozu: ' + (st.freightCost || '0.00') + ' | Dodatkowe: ' + (st.extraFees || '0.00'),
+                '[28/69] Wystawiono: ' + (st.issuePlace || '-') + ', ' + (st.issueDate || '-') + ' | Nr listu: ' + (st.waybillNumber || '-'),
+                'Podpis odreczny ucznia: ' + (st.studentHandSignatureDataUrl ? 'Zlozony (PNG)' : 'Brak')
+            ];
+
+            let streamText = 'BT\n/F1 11 Tf\n40 790 Td\n16 TL\n';
+            lines.forEach((line, idx) => {
+                const safeLine = sanitizePdfAscii(line);
+                streamText += (idx === 0 ? '' : 'T*\n') + '(' + safeLine + ') Tj\n';
+            });
+            streamText += 'ET';
+
+            const objects = [
+                '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+                '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+                '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n',
+                '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+                '5 0 obj\n<< /Length ' + streamText.length + ' >>\nstream\n' + streamText + '\nendstream\nendobj\n'
+            ];
+
+            let pdf = '%PDF-1.4\n';
+            const offsets = [0];
+            for (const obj of objects) {
+                offsets.push(pdf.length);
+                pdf += obj;
+            }
+            const xrefStart = pdf.length;
+            pdf += 'xref\n0 ' + (objects.length + 1) + '\n';
+            pdf += '0000000000 65535 f \n';
+            for (let i = 1; i < offsets.length; i++) {
+                pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+            }
+            pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
+
+            const out = new Uint8Array(pdf.length);
+            for (let i = 0; i < pdf.length; i++) {
+                out[i] = pdf.charCodeAt(i) & 0xff;
+            }
+            return out;
         }
 
         function printWaybill() {

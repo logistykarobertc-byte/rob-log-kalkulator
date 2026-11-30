@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RL — Generator Kolejowych Listów Przewozowych ROB-LOG</title>
+    <!-- Ikona RL widoczna w karcie przeglądarki -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='2' y='2' width='28' height='28' rx='5.5' fill='none' stroke='%23f59e0b' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23fbbf24' font-family='Arial,sans-serif' font-weight='800' font-size='14'%3ERL%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Niestandardowe paski przewijania */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Arkusz A4 w podglądzie */
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.16), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+            margin: 0 auto 24px auto;
+            padding: 8mm;
+            box-sizing: border-box;
+            position: relative;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Siatka rubryk dokumentu */
+        .wb-table {
+            border: 2px solid #0f172a;
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+        }
+        .wb-cell {
+            border: 1px solid #334155;
+            padding: 6px 8px;
+            vertical-align: top;
+            position: relative;
+            overflow-wrap: break-word;
+        }
+        .r-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #0f172a;
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 1.5px 6px;
+            border-radius: 3px;
+            margin-right: 5px;
+            line-height: 1.25;
+        }
+        .r-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: #1e293b;
+            line-height: 1.25;
+        }
+        .r-val {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #0f172a;
+            margin-top: 3px;
+            min-height: 18px;
+            line-height: 1.4;
+        }
+        .r-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Przycisk chmurki podpowiedzi "i" */
+        .info-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-style: italic;
+            font-weight: 800;
+            font-size: 12px;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        /* Kod kreskowy Code 128 z wyraźnym marginesem ciszy */
+        .barcode-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 5px 12px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .barcode-svg {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            shape-rendering: crispEdges;
+        }
+
+        /* Podpis odręczny ucznia na arkuszu */
+        .student-signature-img {
+            max-height: 44px;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+            margin: 2px auto 0 auto;
+        }
+
+        @media screen and (max-width: 1420px) {
+            .a4-wrapper { overflow-x: auto; padding-bottom: 1rem; }
+        }
+
+        /* Style druku i eksportu PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 12pt !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, header, #form-column, #mobile-tabs, #toast-container, #schema-inspector-modal, #pin-lock-modal, #preview-toolbar {
+                display: none !important;
+            }
+            #main-workspace, #preview-column, .a4-wrapper, #sheets-render-target {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            .a4-sheet {
+                display: block !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                padding: 8mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+            }
+            .a4-sheet:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            .barcode-box {
+                border: none !important;
+                padding: 3px 10px !important;
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans text-[15px] antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- POWIADOMIENIA TOAST -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MODAL BLOKADY ŹRÓDŁA STRONY (PIN 0000) -->
+    <div id="pin-lock-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 bg-amber-500 text-slate-950 text-xs font-extrabold rounded font-mono">RL • PIN</span>
+                    <h3 class="font-bold text-sm">Źródło strony zablokowane</h3>
+                </div>
+                <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition" aria-label="Zamknij">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="submitPinUnlock(event)" class="p-5 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Podgląd źródła strony i narzędzia inspekcji są chronione przed podejrzeniem wzorów przez uczniów. Wprowadź 4-cyfrowy kod PIN nauczyciela:
+                </p>
+                <div>
+                    <label for="pin-input-field" class="block text-xs font-bold text-slate-700 mb-1">Kod PIN</label>
+                    <input type="password" id="pin-input-field" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full px-3.5 py-2.5 text-center font-mono text-lg tracking-[0.4em] font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                    <p id="pin-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1.5">Nieprawidłowy kod PIN.</p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closePinModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Anuluj</button>
+                    <button type="submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-xl shadow transition">Odblokuj źródło</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INSPEKTORA SCHEMATU -->
+    <div id="schema-inspector-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 bg-amber-500 text-slate-950 text-xs font-extrabold rounded-md font-mono">RL • SCHEMAT</span>
+                    <h3 class="font-bold text-base">Konfiguracja modułu: <span id="modal-schema-code">CIM_SMGS</span></h3>
+                </div>
+                <button type="button" onclick="toggleSchemaModal(false)" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-3 text-sm">
+                <p class="text-slate-600">
+                    Podgląd konfiguracji arkuszy (PL, CIM, CIM/SMGS), 17 zadań uczniowskich oraz słownika punktów przekierowania z Załącznika 3 GLV-CIM/SMGS.
+                </p>
+                <pre id="modal-schema-json" class="bg-slate-950 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+            </div>
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="toggleSchemaModal(false)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-xl transition">Zamknij podgląd</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GÓRNY PASEK NAWIGACYJNY ROB-LOG -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg no-print">
+        <div class="max-w-[1880px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+
+            <!-- Marka ROB-LOG z odznaką RL -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-base flex items-center justify-center shadow ring-2 ring-amber-300/40 select-none">
+                    RL
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">
+                            Generator Kolejowych Listów Przewozowych ROB-LOG
+                        </h1>
+                        <span class="px-2 py-0.5 text-[10px] font-mono font-extrabold uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                            RL • 17 UCZNIÓW
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Przewozy krajowe PL, międzynarodowe CIM oraz wspólne CIM/SMGS (6 arkuszy + rewersy)
+                    </p>
+                </div>
+            </div>
+
+            <!-- ZAKŁADKI TRYBÓW DOKUMENTU -->
+            <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 order-3 lg:order-2 w-full lg:w-auto justify-center" role="tablist">
+                <button type="button" onclick="switchDocumentMode('PL')" id="tab-mode-PL" class="mode-tab flex-1 lg:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    <span class="w-2 h-2 rounded-full bg-current"></span>
+                    <span>Krajowy (PL)</span>
+                </button>
+                <button type="button" onclick="switchDocumentMode('CIM')" id="tab-mode-CIM" class="mode-tab flex-1 lg:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    <span>Międzynarodowy CIM</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-sky-300">5 ark.</span>
+                </button>
+                <button type="button" onclick="switchDocumentMode('CIM_SMGS')" id="tab-mode-CIM_SMGS" class="mode-tab flex-1 lg:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>Międzynarodowy CIM/SMGS</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-emerald-300">6 ark. + rew.</span>
+                </button>
+            </div>
+
+            <!-- PRZYCISKI AKCJI -->
+            <div class="flex items-center gap-2 order-2 lg:order-3 flex-wrap">
+                <button type="button" onclick="loadExampleForCurrentMode()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Wczytaj wzór</span>
+                </button>
+
+                <button type="button" onclick="clearFormForStudent()" class="px-3 py-2 bg-slate-800 hover:bg-rose-950/70 hover:text-rose-200 hover:border-rose-700 text-slate-200 text-xs sm:text-sm font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Wyczyść arkusz</span>
+                </button>
+
+                <div class="flex items-center bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+                    <button type="button" onclick="exportJSON()" title="Eksportuj do pliku JSON" class="px-2.5 py-2 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1 border-r border-slate-700">
+                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span class="hidden md:inline">Zapisz JSON</span>
+                    </button>
+                    <label title="Importuj plik JSON" class="px-2.5 py-2 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span class="hidden md:inline">Wczytaj JSON</span>
+                        <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                </div>
+
+                <button type="button" onclick="printWaybill()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold rounded-xl shadow transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Drukuj / PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- PRZEŁĄCZNIK WIDOKU MOBILNEGO -->
+    <div id="mobile-tabs" class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 sticky top-[116px] z-20 no-print">
+        <button type="button" onclick="switchMobileView('form')" id="mob-btn-form" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm">
+            1. Polecenia (1–17) i Formularz
+        </button>
+        <button type="button" onclick="switchMobileView('preview')" id="mob-btn-preview" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">
+            2. Podgląd Arkuszy A4
+        </button>
+    </div>
+
+    <!-- GŁÓWNY OBSZAR ROBOCZY -->
+    <main id="main-workspace" class="max-w-[1880px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-70px)]">
+
+        <!-- LEWA KOLUMNA: 17 POLECEŃ DLA UCZNIÓW, CHMURKI "i" I FORMULARZ -->
+        <section id="form-column" class="lg:col-span-5 xl:col-span-5 p-4 sm:p-6 space-y-5 lg:h-[calc(100vh-70px)] lg:overflow-y-auto border-r border-slate-200 bg-slate-50/80">
+
+            <!-- MODUŁ 17 POLECEŃ DLA UCZNIÓW -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3 border border-slate-800">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-mono font-extrabold text-xs">RL</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                            Polecenia ćwiczeniowe (17 uczniów)
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleBubble('bubble-task')" title="Kliknij literkę i, aby rozwinąć podpowiedź" class="info-btn bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-400/50">i</button>
+                        <button type="button" onclick="requestSchemaInspector()" class="text-xs font-mono text-slate-400 hover:text-white underline">
+                            Schemat: <span id="active-schema-label">PL</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chmurka podpowiedzi do wyboru zadania -->
+                <div id="bubble-task" class="hidden rounded-xl bg-amber-500/15 border border-amber-400/40 p-3 text-xs text-amber-100 leading-relaxed">
+                    <strong class="text-amber-300 block mb-0.5">Chmurka podpowiedzi (i) — Jak pracować z 17 zadaniami:</strong>
+                    Każdy z 17 uczniów ma przypisane unikalne polecenie (od <strong>Uczeń 1</strong> do <strong>Uczeń 17</strong>). Wybór zadania automatycznie przełącza właściwy tryb listu (<strong>PL</strong>, <strong>CIM</strong> lub <strong>CIM/SMGS</strong>), a formularz pozostaje czysty do samodzielnego wypełnienia. Przycisk <em>„Pokaż wzór do tego zadania”</em> ładuje odrębny przykład referencyjny dla danego typu listu (inny niż dane w treści zadania).
+                </div>
+
+                <!-- Wybór konkretnego ucznia / zadania (1..17) -->
+                <div>
+                    <label for="student-task-select" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Wybierz numer ucznia / polecenie (1–17) lub filtruj według trybu:
+                    </label>
+                    <div class="flex gap-1.5 mb-2 flex-wrap">
+                        <button type="button" onclick="filterTasksByMode('ALL')" id="filter-tasks-ALL" class="task-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950">Wszystkie (17)</button>
+                        <button type="button" onclick="filterTasksByMode('PL')" id="filter-tasks-PL" class="task-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Krajowe PL</button>
+                        <button type="button" onclick="filterTasksByMode('CIM')" id="filter-tasks-CIM" class="task-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Międzynarodowe CIM</button>
+                        <button type="button" onclick="filterTasksByMode('CIM_SMGS')" id="filter-tasks-CIM_SMGS" class="task-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">CIM/SMGS</button>
+                    </div>
+                    <select id="student-task-select" onchange="selectStudentTask(this.value)" class="w-full px-3 py-2.5 text-xs sm:text-sm font-medium bg-slate-800 text-white border border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                    </select>
+                </div>
+
+                <!-- Karta aktywnego polecenia dla ucznia -->
+                <div id="exercise-task-card" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="exercise-task-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            UCZEŃ 1 • PL
+                        </span>
+                        <span id="exercise-task-level" class="text-[11px] font-mono text-slate-400"></span>
+                    </div>
+                    <h3 id="exercise-task-title" class="text-sm font-bold text-white"></h3>
+                    <p id="exercise-task-description" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed"></p>
+                    <div id="exercise-task-points" class="text-xs text-slate-300 bg-slate-900/90 border border-slate-800/90 rounded-lg p-2.5 space-y-1"></div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" onclick="clearFormForStudent()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold rounded-lg transition">
+                            Wypełniam samodzielnie (czyść)
+                        </button>
+                        <button type="button" onclick="loadExampleForCurrentMode()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-lg transition">
+                            Pokaż wzór do tego zadania
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASEK POSTĘPU WYPEŁNIENIA -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Kompletność rubryk</span>
+                        <span id="validation-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-800">0%</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-500">ROB-LOG • RL</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-3">
+                    <div id="validation-progress" class="bg-rose-500 h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+                <div id="validation-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs"></div>
+            </div>
+
+            <!-- SEKCJA 1: NADAWCA I ODBIORCA -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center">1</span>
+                        <h2 class="font-bold text-sm">Nadawca i Odbiorca</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleBubble('bubble-parties')" title="Rozwiń podpowiedź (i)" class="info-btn bg-slate-800 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-slate-700">i</button>
+                        <span class="text-[11px] font-mono text-slate-400">Rubryki 1–6</span>
+                    </div>
+                </div>
+
+                <div class="p-4 space-y-4">
+                    <div id="bubble-parties" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 leading-relaxed">
+                        <strong>Podpowiedź (i):</strong> Wpisz pełną nazwę zakładu/fabryki/centrum logistycznego, dokładny adres pocztowy z kodem, kraj, numer telefonu z kierunkowym oraz e-mail. W rubrykach [2] i [5] wpisz kod klienta/NIP lub kod podany w poleceniu, a w [8] numer referencyjny lub umowy.
+                    </div>
+
+                    <!-- Nadawca -->
+                    <div class="space-y-3 pb-4 border-b border-slate-100">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 block">Nadawca (Rubryka 1)</span>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nazwa nadawcy *</label>
+                                <input type="text" data-field="senderName" placeholder="Pełna nazwa zakładu lub firmy" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kod klienta / NIP [2]</label>
+                                <input type="text" data-field="senderCode" placeholder="Kod / NIP" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Adres pocztowy (ulica, kod, miasto) *</label>
+                                <input type="text" data-field="senderAddress" placeholder="Ulica, kod pocztowy, miejscowość" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kraj</label>
+                                <input type="text" data-field="senderCountry" placeholder="Kraj" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon kontaktowy *</label>
+                                <input type="tel" data-field="senderPhone" placeholder="+48 / +49 / +380..." class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+                                <input type="email" data-field="senderEmail" placeholder="adres@domena" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nr ref. / umowy [8]</label>
+                                <input type="text" data-field="senderRef" placeholder="Nr referencyjny / umowy" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Odbiorca -->
+                    <div class="space-y-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 block">Odbiorca (Rubryka 4)</span>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nazwa odbiorcy *</label>
+                                <input type="text" data-field="receiverName" placeholder="Pełna nazwa odbiorcy" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kod klienta / NIP [5]</label>
+                                <input type="text" data-field="receiverCode" placeholder="Kod / NIP" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Adres pocztowy (ulica, kod, miasto) *</label>
+                                <input type="text" data-field="receiverAddress" placeholder="Ulica, kod pocztowy, miejscowość" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kraj</label>
+                                <input type="text" data-field="receiverCountry" placeholder="Kraj" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon kontaktowy *</label>
+                                <input type="tel" data-field="receiverPhone" placeholder="+48 / +49 / +380..." class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+                                <input type="email" data-field="receiverEmail" placeholder="odbior@domena" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKCJA 2: STACJE, TRASA I PUNKT PRZEKIEROWANIA -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center">2</span>
+                        <h2 class="font-bold text-sm">Stacje, trasa i punkt przekierowania</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleBubble('bubble-stations')" title="Rozwiń podpowiedź (i)" class="info-btn bg-slate-800 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-slate-700">i</button>
+                        <span class="text-[11px] font-mono text-slate-400">Rubryki 10–18, 29</span>
+                    </div>
+                </div>
+
+                <div class="p-4 space-y-3">
+                    <div id="bubble-stations" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 leading-relaxed">
+                        <strong>Podpowiedź (i):</strong> Podaj pełną nazwę stacji nadania [16] i przeznaczenia [10] wraz z koleją/krajem oraz ich kody [17] i [12]. W trasie [13/60] wpisz główne stacje węzłowe lub przejścia graniczne (np. po liniach magistralnych). W trybie <strong>CIM/SMGS</strong> wybierz w rubryce [29] odpowiedni punkt przekierowania z Załącznika 3 i kierunek przewozu (<code>CIM -&gt; SMGS</code> lub <code>SMGS -&gt; CIM</code>).
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Stacja nadania / Przyjęcia [16] *</label>
+                            <input type="text" data-field="originStation" placeholder="Nazwa stacji i kolej/kraj" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kod stacji nadania [17]</label>
+                            <input type="text" data-field="originStationCode" placeholder="np. 51 04120 1" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Stacja przeznaczenia / Dostawy [10] *</label>
+                            <input type="text" data-field="destinationStation" placeholder="Nazwa stacji i kolej/kraj" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kod stacji przeznaczenia [12]</label>
+                            <input type="text" data-field="destinationStationCode" placeholder="np. 51 04060 0" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- PUNKT PRZEKIEROWANIA (ZAŁĄCZNIK 3 GLV-CIM/SMGS) -->
+                    <div id="reconsignment-selector-box" class="hidden p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 bg-emerald-700 text-white rounded font-mono text-[10px]">RUBR. 29</span>
+                                <span class="text-xs font-bold text-emerald-950">Punkt przekierowania (Załącznik 3)</span>
+                            </div>
+                            <select data-field="trafficDirection" class="waybill-input text-xs font-mono font-bold bg-white border border-emerald-300 rounded-lg px-2 py-1 text-emerald-900">
+                                <option value="CIM -> SMGS">Kierunek: CIM → SMGS</option>
+                                <option value="SMGS -> CIM">Kierunek: SMGS → CIM</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-emerald-900 mb-1">Słownik stacji przekierowania (Załącznik 3):</label>
+                                <select id="reconsignment-preset-select" onchange="applyReconsignmentPreset(this.value)" class="w-full px-3 py-2 text-xs font-medium bg-white border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    <option value="">-- Wybierz punkt przekierowania z listy --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-emerald-900 mb-1">Kod punktu [29]</label>
+                                <input type="text" data-field="reconsignmentCode" placeholder="np. 04060 0" class="waybill-input w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-emerald-300 rounded-xl outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-emerald-900 mb-1">Nazwa punktu przekierowania</label>
+                            <input type="text" data-field="reconsignmentPoint" placeholder="np. Poland — Małaszewicze" class="waybill-input w-full px-3 py-2 text-xs bg-white border border-emerald-300 rounded-xl outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Trasa przewozu / Stacje węzłowe [13 / 60]</label>
+                        <input type="text" data-field="route" placeholder="Trasa przewozu, stacje pośrednie lub graniczne" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Przewoźnik umowny [66a]</label>
+                            <input type="text" data-field="contractualCarrier" placeholder="np. PKP CARGO S.A." class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Inni przewoźnicy / Rozliczenia [18/65]</label>
+                            <input type="text" data-field="otherCarriers" placeholder="Przewoźnicy kolejni / płatnik" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKCJA 3: WAGON, OPIS TOWARU I MASA -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center">3</span>
+                        <h2 class="font-bold text-sm">Wagon, opis towaru i masa</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleBubble('bubble-cargo')" title="Rozwiń podpowiedź (i)" class="info-btn bg-slate-800 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-slate-700">i</button>
+                        <span class="text-[11px] font-mono text-slate-400">Rubryki 19–27</span>
+                    </div>
+                </div>
+
+                <div class="p-4 space-y-3">
+                    <div id="bubble-cargo" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 leading-relaxed">
+                        <strong>Podpowiedź (i):</strong> Wpisz numer wagonu lub jednostki intermodalnej [19], wybierz rodzaj przesyłki [25] oraz podaj 6-cyfrowy kod NHM/GNG [23]. W opisie towaru [20] ujmij rodzaj ładunku, sposób opakowania, liczbę sztuk oraz numery plomb. Masa brutto [24] obejmuje towar wraz z opakowaniem/paletami i jest zwykle większa lub równa masie netto.
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Numer wagonu / UTI [19] *</label>
+                            <input type="text" data-field="wagonNumber" placeholder="np. 31 51 5320 148-9" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Rodzaj przesyłki [25]</label>
+                            <select data-field="consignmentType" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                                <option value="wagon">Wagonowa (повагонная)</option>
+                                <option value="container">Kontenerowa (контейнерная)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kod NHM / GNG [23] *</label>
+                            <input type="text" data-field="cargoCode" placeholder="6 cyfr, np. 730890" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rodzaj towaru, opakowanie i plomby [20] *</label>
+                        <textarea rows="2" data-field="cargoType" placeholder="Opis towaru, rodzaj opakowań oraz numery plomb..." class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Liczba sztuk [20]</label>
+                            <input type="number" data-field="packageCount" placeholder="np. 18" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Masa netto [kg]</label>
+                            <input type="number" data-field="weightNet" placeholder="np. 22500" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Masa brutto [kg] [24] *</label>
+                            <input type="number" data-field="weightGross" placeholder="np. 23100" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Wartość [27]</label>
+                            <input type="text" data-field="declaredValue" placeholder="np. 38 000 EUR" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <input type="checkbox" data-field="isExceptional" class="waybill-input w-4 h-4 rounded text-amber-600">
+                            <span class="text-xs font-semibold text-slate-700">Przesyłka nadzwyczajna [21]</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                            <input type="checkbox" id="rid-checkbox" data-field="isRid" class="waybill-input w-4 h-4 rounded text-amber-600">
+                            <span class="text-xs font-bold text-amber-950">Towar niebezpieczny RID / Zał. 2 [22]</span>
+                        </label>
+                    </div>
+                    <div id="rid-details-box" class="hidden">
+                        <input type="text" data-field="ridDetails" placeholder="Podaj nr UN, nazwę przewozową i klasę RID..." class="waybill-input w-full px-3 py-2 text-xs font-mono bg-amber-50 border border-amber-300 rounded-xl outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKCJA 4: OPŁATY, INSTRUKCJE, KOD KRESKOWY I PODPIS UCZNIA -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center">4</span>
+                        <h2 class="font-bold text-sm">Opłaty, kod kreskowy i podpis ucznia</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleBubble('bubble-sign')" title="Rozwiń podpowiedź (i)" class="info-btn bg-slate-800 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-slate-700">i</button>
+                        <span class="text-[11px] font-mono text-slate-400">Rubryki 7, 9, 28, 69</span>
+                    </div>
+                </div>
+
+                <div class="p-4 space-y-4">
+                    <div id="bubble-sign" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 leading-relaxed">
+                        <strong>Podpowiedź (i):</strong> Wpisz instrukcje przewozowe [7], załączone dokumenty [9], koszty przewozu oraz opłaty dodatkowe (suma liczy się automatycznie). Wpisz numer listu [69] — na jego podstawie wygeneruje się kod kreskowy Code 128. Na koniec wpisz swój <strong>podpis normalny</strong> (imię, nazwisko, klasa) oraz złóż <strong>podpis odręczny</strong> na polu rysowania.
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Instrukcje specjalne / Oświadczenia nadawcy [7]</label>
+                        <input type="text" data-field="handlingRequirements" placeholder="Instrukcje specjalne, termin dostawy lub uwagi..." class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Załączone dokumenty [9]</label>
+                            <input type="text" data-field="attachedDocs" placeholder="np. Specyfikacja, faktura, atest" class="waybill-input w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kod płatności / Taryfa [14/59]</label>
+                            <input type="text" data-field="paymentCode" placeholder="np. 10 (Opłacone przez nadawcę)" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Koszty przewozu</label>
+                            <input type="number" step="0.01" data-field="freightCost" placeholder="0.00" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Opłaty dodatkowe</label>
+                            <input type="number" step="0.01" data-field="extraFees" placeholder="0.00" class="waybill-input w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div class="bg-slate-900 text-white px-3 py-2.5 rounded-xl flex items-center justify-between">
+                            <span class="text-[11px] uppercase text-slate-400 font-semibold">Suma:</span>
+                            <span id="form-total-cost" class="font-mono font-bold text-amber-400 text-xs">0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Miejsce i data wystawienia [28] *</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" data-field="issuePlace" placeholder="Miejscowość" class="waybill-input w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                                <input type="date" data-field="issueDate" class="waybill-input w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Numer listu / przesyłki [69] *</label>
+                            <input type="text" data-field="waybillNumber" placeholder="np. RL-PL-2026-01" class="waybill-input w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                        </div>
+                    </div>
+
+                    <!-- KOD KRESKOWY CODE 128 -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800">Kod kreskowy Code 128 (SVG)</span>
+                            <button type="button" onclick="syncBarcodeFromWaybill()" class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline">
+                                Kopiuj z nr listu
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Źródło kodu</label>
+                                <select id="barcode-source-select" onchange="applyBarcodeSource(this.value)" class="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl outline-none">
+                                    <option value="custom">Wpisany ręcznie</option>
+                                    <option value="waybill">Nr listu [69]</option>
+                                    <option value="wagon">Nr wagonu [19]</option>
+                                    <option value="reconsignment">Kod punktu [29]</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Treść kodu kreskowego</label>
+                                <input type="text" data-field="barcodeValue" placeholder="Numer do zakodowania..." class="waybill-input w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-xl outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PODPIS UCZNIA (NORMALNY + ODRĘCZNY CANVAS) -->
+                    <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900">
+                                Podpis ucznia wystawiającego list
+                            </span>
+                            <span class="text-[10px] font-mono text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded">
+                                Normalny + Odręczny
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Podpis normalny (imię, nazwisko, klasa)</label>
+                                <input type="text" data-field="studentNormalSignature" placeholder="np. Anna Nowak, kl. 3TL" class="waybill-input w-full px-3 py-2 text-xs font-medium bg-white border border-amber-300 rounded-xl outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Rola / Funkcja ucznia</label>
+                                <input type="text" data-field="studentRole" placeholder="np. spedytor / nadawca" class="waybill-input w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-semibold text-slate-700">Podpis odręczny (myszką lub palcem)</label>
+                                <button type="button" onclick="clearSignatureCanvas()" class="text-xs font-semibold text-rose-700 hover:text-rose-900 underline">
+                                    Wyczyść podpis odręczny
+                                </button>
+                            </div>
+                            <div class="bg-white border-2 border-dashed border-amber-400 rounded-xl overflow-hidden">
+                                <canvas id="student-signature-canvas" width="440" height="92" class="w-full h-24 block cursor-crosshair touch-none"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PRAWA KOLUMNA: PODGLĄD ARKUSZY A4 NA ŻYWO -->
+        <section id="preview-column" class="hidden lg:block lg:col-span-7 xl:col-span-7 bg-slate-200/80 p-4 sm:p-6 lg:h-[calc(100vh-70px)] lg:overflow-y-auto">
+
+            <!-- PASEK STEROWANIA PODGLĄDEM -->
+            <div id="preview-toolbar" class="max-w-[210mm] mx-auto mb-4 bg-white p-2.5 rounded-2xl border border-slate-300 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-400 font-mono font-extrabold text-[10px]">RL</span>
+                    <span id="preview-doc-standard-label" class="text-xs font-bold text-slate-800">KRAJOWY LIST PRZEWOZOWY (PL)</span>
+                    <span id="preview-sheet-counter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">1 arkusz A4</span>
+                </div>
+
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" onclick="setPreviewFilter('all')" id="btn-view-all" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition">
+                        Wszystkie arkusze
+                    </button>
+                    <button type="button" onclick="setPreviewFilter('first')" id="btn-view-first" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        Tylko Arkusz 1
+                    </button>
+                </div>
+            </div>
+
+            <!-- ARKUSZE A4 -->
+            <div class="a4-wrapper">
+                <div id="sheets-render-target"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * 0. BLOKADA PODGLĄDU ŹRÓDŁA STRONY (PIN: 0000)
+         * ============================================================================
+         */
+        const SOURCE_UNLOCK_PIN = '0000';
+        let isSourceUnlocked = false;
+        let pendingPostUnlockAction = null;
+
+        function openPinModal(postAction = null) {
+            pendingPostUnlockAction = postAction;
+            const modal = document.getElementById('pin-lock-modal');
+            const input = document.getElementById('pin-input-field');
+            const err = document.getElementById('pin-error-msg');
+            if (!modal || !input) return;
+            input.value = '';
+            if (err) err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 40);
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('pin-lock-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingPostUnlockAction = null;
+        }
+
+        function submitPinUnlock(event) {
+            event.preventDefault();
+            const input = document.getElementById('pin-input-field');
+            const err = document.getElementById('pin-error-msg');
+            if (!input) return;
+
+            if (input.value.trim() === SOURCE_UNLOCK_PIN) {
+                isSourceUnlocked = true;
+                const nextAction = pendingPostUnlockAction;
+                closePinModal();
+                showToast('Źródło strony odblokowane (PIN poprawny).', 'success');
+                if (typeof nextAction === 'function') {
+                    nextAction();
+                }
+            } else {
+                if (err) err.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function requestSchemaInspector() {
+            if (!isSourceUnlocked) {
+                openPinModal(() => toggleSchemaModal(true));
+                return;
+            }
+            toggleSchemaModal(true);
+        }
+
+        document.addEventListener('contextmenu', (e) => {
+            if (isSourceUnlocked) return;
+            e.preventDefault();
+            openPinModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (isSourceUnlocked) return;
+            const key = String(e.key || '').toLowerCase();
+            const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+            const isViewSource = isCtrlOrCmd && key === 'u';
+            const isSaveSource = isCtrlOrCmd && key === 's';
+            const isDevToolsShortcut =
+                e.key === 'F12' ||
+                (isCtrlOrCmd && e.shiftKey && (key === 'i' || key === 'j' || key === 'c' || key === 'k'));
+
+            if (isViewSource || isSaveSource || isDevToolsShortcut) {
+                e.preventDefault();
+                e.stopPropagation();
+                openPinModal();
+            }
+        }, true);
+
+        /**
+         * ============================================================================
+         * 1. SŁOWNIK PUNKTÓW PRZEKIEROWANIA (ZAŁĄCZNIK 3 GLV-CIM/SMGS)
+         * ============================================================================
+         */
+        const RECONSIGNMENT_POINTS = [
+            { state: 'Bulgaria', name: 'Varna Paromnaja (Varna Ferry Port)', code: '29101 3' },
+            { state: 'Hungary', name: 'Eperjeske-Atráko', code: '14191 1' },
+            { state: 'Hungary', name: 'Záhony', code: '14175 4' },
+            { state: 'Georgia', name: 'Akhalkalaki', code: '563305' },
+            { state: 'Iran', name: 'Sarakhs', code: '' },
+            { state: 'Lithuania', name: 'Draugystė (perkėla)', code: '10830 8' },
+            { state: 'Lithuania', name: 'Šeštokai', code: '12380 2' },
+            { state: 'Poland', name: 'Braniewo', code: '01125 4' },
+            { state: 'Poland', name: 'Kuźnica Białostocka', code: '02500 7' },
+            { state: 'Poland', name: 'Skandawa (handling station – Korsze)', code: '01006 6' },
+            { state: 'Poland', name: 'Siemianówka', code: '02560 1' },
+            { state: 'Poland', name: 'Małaszewicze', code: '04060 0' },
+            { state: 'Poland', name: 'Małaszewicze', code: '04061 8' },
+            { state: 'Poland', name: 'B Dorohusk', code: '05110 2' },
+            { state: 'Poland', name: 'Werchrata', code: '08486 3' },
+            { state: 'Poland', name: 'Medyka', code: '08450 9' },
+            { state: 'Poland', name: 'Medyka B', code: '08451 7' },
+            { state: 'Poland', name: 'Hrubieszów LHS', code: '06612 6' },
+            { state: 'Russia', name: 'Luzhskaya', code: '076809' },
+            { state: 'Russia', name: 'Baltiysk* (railway-ferry service)', code: '104500' },
+            { state: 'Russia', name: 'Baltiysk** (railway-maritime service)', code: '103902' },
+            { state: 'Russia', name: 'Dzerzhinskaya-Novaya', code: '101201' },
+            { state: 'Russia', name: 'Chernyakhovsk', code: '100904' },
+            { state: 'Russia', name: 'Kaliningrad-Sortirovochnyi', code: '100105' },
+            { state: 'Romania', name: 'Cristești Jijia', code: '61080 8' },
+            { state: 'Romania', name: 'Dornesti', code: '51750 8' },
+            { state: 'Romania', name: 'Galați Largă', code: '71164 8' },
+            { state: 'Romania', name: 'Halmeu', code: '45531 1' },
+            { state: 'Slovakia', name: 'Čierna nad Tissou reglement', code: '00950 6' },
+            { state: 'Slovakia', name: 'Maťovce reglement ŠRT', code: '00952 2' },
+            { state: 'Slovakia', name: 'Dobrá TKD', code: '13871 9' },
+            { state: 'Ukraine', name: 'Batjevo', code: '38250 7' },
+            { state: 'Ukraine', name: 'Djakovo', code: '38481 8' },
+            { state: 'Ukraine', name: 'Mostiska II', code: '37350 6' },
+            { state: 'Ukraine', name: 'Chop', code: '380105' },
+            { state: 'Ukraine', name: 'Vadul-Siret', code: '36860 5' },
+            { state: 'Ukraine', name: 'Paromnaja', code: '40250 8' },
+            { state: 'Ukraine', name: 'Uzhgorod', code: '381000' }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. GENERATOR KODÓW KRESKOWYCH CODE 128 (CODE 128B + AUTOMATYCZNY CODE 128C)
+         * ============================================================================
+         */
+        const CODE128_PATTERNS = [
+            '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+            '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+            '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+            '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+            '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+            '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+            '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+            '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+            '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+            '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+            '114131','311141','411131','211412','211214','211232','2331112'
+        ];
+
+        function buildCode128Bars(rawText) {
+            const clean = String(rawText || '').replace(/[^ - ]/g, '').trim();
+            if (!clean) return null;
+
+            const isPureEvenDigits = /^\d{4,}$/.test(clean) && (clean.length % 2 === 0);
+            const codes = [];
+            let checksum = 0;
+
+            if (isPureEvenDigits) {
+                codes.push(105);
+                checksum = 105;
+                let idx = 1;
+                for (let i = 0; i < clean.length; i += 2) {
+                    const pairVal = parseInt(clean.slice(i, i + 2), 10);
+                    codes.push(pairVal);
+                    checksum += pairVal * idx;
+                    idx++;
+                }
+            } else {
+                codes.push(104);
+                checksum = 104;
+                let idx = 1;
+                for (let i = 0; i < clean.length; i++) {
+                    const chCode = clean.charCodeAt(i) - 32;
+                    if (chCode < 0 || chCode > 94) continue;
+                    codes.push(chCode);
+                    checksum += chCode * idx;
+                    idx++;
+                }
+            }
+
+            if (codes.length === 1) return null;
+
+            codes.push(checksum % 103);
+            codes.push(106);
+
+            const moduleWidth = 1.8;
+            const quietZoneModules = 14;
+            const rects = [];
+            let cursor = quietZoneModules;
+
+            for (const code of codes) {
+                const pattern = CODE128_PATTERNS[code];
+                if (!pattern) continue;
+                for (let j = 0; j < pattern.length; j++) {
+                    const widthModules = parseInt(pattern[j], 10);
+                    const isBar = (j % 2 === 0);
+                    if (isBar && widthModules > 0) {
+                        rects.push({
+                            x: +(cursor * moduleWidth).toFixed(2),
+                            w: +(widthModules * moduleWidth).toFixed(2)
+                        });
+                    }
+                    cursor += widthModules;
+                }
+            }
+
+            cursor += quietZoneModules;
+            const totalWidth = +(cursor * moduleWidth).toFixed(2);
+            const modeLabel = isPureEvenDigits ? 'CODE 128C' : 'CODE 128B';
+
+            return { clean, rects, totalWidth, modeLabel };
+        }
+
+        function renderBarcodeHTML(value, options = {}) {
+            const height = options.height || 40;
+            const built = buildCode128Bars(value);
+
+            if (!built) {
+                return `
+                <div class="barcode-box opacity-80">
+                    <span class="text-[9.5px] font-mono text-slate-500">CODE 128: BRAK KODU</span>
+                </div>`;
+            }
+
+            const svgBars = built.rects
+                .map(r => `<rect x="${r.x}" y="0" width="${r.w}" height="${height}" fill="#0f172a"/>`)
+                .join('');
+
+            return `
+            <div class="barcode-box">
+                <svg class="barcode-svg" width="${built.totalWidth}" height="${height}" viewBox="0 0 ${built.totalWidth} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kod kreskowy ${built.modeLabel}: ${esc(built.clean)}">
+                    <rect x="0" y="0" width="${built.totalWidth}" height="${height}" fill="#ffffff"/>
+                    ${svgBars}
+                </svg>
+                <span class="text-[10px] font-mono font-bold tracking-widest text-slate-900 mt-1">${esc(built.clean)} <span class="text-[8.5px] text-slate-500">(${built.modeLabel})</span></span>
+            </div>`;
+        }
+
+        /**
+         * ============================================================================
+         * 3. SCHEMATY DOKUMENTÓW (PL / CIM / CIM_SMGS)
+         * ============================================================================
+         */
+        const DOCUMENT_SCHEMAS = {
+            PL: {
+                code: 'PL',
+                name: 'Krajowy List Przewozowy (PL)',
+                currency: 'PLN',
+                sheets: [
+                    { no: 1, titlePL: 'KRAJOWY KOLEJOWY LIST PRZEWOZOWY', titleEN: 'DOMESTIC RAIL CONSIGNMENT NOTE', retention: 'Oryginał' }
+                ]
+            },
+
+            CIM: {
+                code: 'CIM',
+                name: 'Międzynarodowy List Przewozowy CIM (GLV-CIM)',
+                currency: 'EUR',
+                sheets: [
+                    { no: 1, titleEN: 'Original of the consignment note', titlePL: 'Oryginał listu przewozowego', retention: 'Dla odbiorcy (Consignee)' },
+                    { no: 2, titleEN: 'Invoice', titlePL: 'Ceduła przewozowa', retention: 'Dla przewoźnika przeznaczenia' },
+                    { no: 3, titleEN: 'Arrival note / Customs', titlePL: 'Zawiadomienie o przybyciu / Urząd Celny', retention: 'Dla przewoźnika / Organów celnych' },
+                    { no: 4, titleEN: 'Duplicate of the consignment note', titlePL: 'Wtórnik listu przewozowego', retention: 'Dla nadawcy (Consignor)' },
+                    { no: 5, titleEN: 'Duplicate invoice', titlePL: 'Wtórnik ceduły przewozowej', retention: 'Dla przewoźnika nadawczego' }
+                ]
+            },
+
+            CIM_SMGS: {
+                code: 'CIM_SMGS',
+                name: 'Międzynarodowy List Przewozowy CIM/SMGS (Załącznik 5)',
+                currency: 'EUR',
+                sheets: [
+                    { no: 1, titleRU: 'Оригинал накладной', titleEN: 'Original of the consignment note', titlePL: 'Oryginał listu przewozowego', retention: 'Odbiorca / Consignee', backType: 'tariff' },
+                    { no: 2, titleRU: 'Дорожная ведомость', titleEN: 'Invoice', titlePL: 'Ceduła przewozowa', retention: 'Przewoźnik wydający / Carrier', backType: 'tariff' },
+                    { no: 3, titleRU: 'Лист уведомления о прибытии груза / Таможня', titleEN: 'Arrival Note / Customs', titlePL: 'Zawiadomienie o przybyciu / Cło', retention: 'Przewoźnik / Urząd Celny', backType: 'endorsements' },
+                    { no: 4, titleRU: 'Дубликат накладной', titleEN: 'Duplicate of the consignment note', titlePL: 'Wtórnik listu przewozowego', retention: 'Nadawca / Consignor', backType: 'tariff' },
+                    { no: 5, titleRU: 'Лист уведомления об отправке груза', titleEN: 'Duplicate invoice', titlePL: 'Wtórnik ceduły przewozowej', retention: 'Przewoźnik nadawczy', backType: 'tariff' },
+                    { no: 6, titleRU: 'Лист выдачи груза', titleEN: 'Delivery note', titlePL: 'Wykaz wydania towaru', retention: 'Odbiorca / Consignee', backType: 'endorsements' }
+                ]
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 4. NIEZALEŻNE WZORY WYPEŁNIENIA (INNE NIŻ W ZADANIACH 1–17)
+         * ============================================================================
+         */
+        const INDEPENDENT_EXAMPLES = {
+            PL: {
+                senderName: 'Kujawskie Zakłady Soda-Chem S.A.',
+                senderCode: '556-000-11-39',
+                senderAddress: 'ul. Fabryczna 4, 88-101 Inowrocław',
+                senderCountry: 'Polska',
+                senderPhone: '+48 52 354 19 00',
+                senderEmail: 'dyspozycja@sodachem-ino.pl',
+                senderRef: 'WZOR-PL-901',
+                receiverName: 'Bałtycka Huta Szkła Opakowaniowego Sp. z o.o.',
+                receiverCode: '583-240-77-15',
+                receiverAddress: 'ul. Elbląska 112, 80-718 Gdańsk',
+                receiverCountry: 'Polska',
+                receiverPhone: '+48 58 320 48 11',
+                receiverEmail: 'surowce@bhso-gdansk.pl',
+                originStation: 'Inowrocław Chemia / PKP',
+                originStationCode: '51 04210 0',
+                destinationStation: 'Gdańsk Olszynka / PKP',
+                destinationStationCode: '51 02010 4',
+                route: 'Inowrocław Chemia – Bydgoszcz – Tczew – Gdańsk Olszynka',
+                contractualCarrier: 'PKP CARGO S.A.',
+                otherCarriers: 'Płatnik: Nadawca (kod 556000)',
+                wagonNumber: '31 51 9340 288-7',
+                consignmentType: 'wagon',
+                cargoCode: '283620',
+                cargoType: 'Soda kalcynowana lekka w 40 workach typu Big-Bag (po 1 000 kg), zabezpieczona folią. Plomby: WZ-INO-71, WZ-INO-72.',
+                packageCount: '40',
+                weightNet: '40000',
+                weightGross: '40320',
+                declaredValue: '76 000 PLN',
+                isExceptional: false,
+                isRid: false,
+                ridDetails: '',
+                handlingRequirements: 'WZÓR POGLĄDOWY: Chronić przed zawilgoceniem; rozładunek na bocznicy zakładowej.',
+                attachedDocs: 'Świadectwo jakości partii nr WZ/901, Specyfikacja załadunku',
+                paymentCode: '10 (Opłacone przez nadawcę)',
+                freightCost: '3150.00',
+                extraFees: '210.00',
+                issuePlace: 'Inowrocław',
+                waybillNumber: 'WZOR-PL-2026-99',
+                barcodeValue: 'WZORPL202699'
+            },
+
+            CIM: {
+                senderName: 'Bavaria Precision Engineering GmbH',
+                senderCode: 'DE-812490337',
+                senderAddress: 'Benzstraße 18, 93053 Regensburg',
+                senderCountry: 'Niemcy',
+                senderPhone: '+49 941 604 88 10',
+                senderEmail: 'shipping@bavaria-precision.de',
+                senderRef: 'WZOR-CIM-802',
+                receiverName: 'Moravia Rail Assembly a.s.',
+                receiverCode: 'CZ-26894110',
+                receiverAddress: 'Nádražní 742, 750 02 Přerov',
+                receiverCountry: 'Czechy',
+                receiverPhone: '+420 581 702 330',
+                receiverEmail: 'logistik@moraviarail.cz',
+                originStation: 'Regensburg Ost / DB Cargo',
+                originStationCode: '80 06420 5',
+                destinationStation: 'Přerov / ČD Cargo',
+                destinationStationCode: '54 03310 8',
+                route: 'Regensburg Ost – Furth im Wald – Plzeň – Praha – Česká Třebová – Přerov',
+                contractualCarrier: 'DB Cargo AG',
+                otherCarriers: 'ČD Cargo, a.s.',
+                wagonNumber: '31 80 4770 319-4',
+                consignmentType: 'wagon',
+                cargoCode: '848340',
+                cargoType: 'Przekładnie przemysłowe i wały napędowe w 14 skrzyniach eksportowych na płozach. Plomby: WZ-REG-09, WZ-REG-10.',
+                packageCount: '14',
+                weightNet: '19600',
+                weightGross: '20850',
+                declaredValue: '148 000 EUR',
+                isExceptional: false,
+                isRid: false,
+                ridDetails: '',
+                handlingRequirements: 'WZÓR POGLĄDOWY: Nie piętrować skrzyń; załadunek i mocowanie wg wytycznych UIC.',
+                attachedDocs: 'Commercial Invoice WZ/802, Packing List, EUR.1',
+                paymentCode: '10 / CIM Prepayment',
+                freightCost: '2640.00',
+                extraFees: '145.00',
+                issuePlace: 'Regensburg',
+                waybillNumber: 'WZOR-CIM-2026-88',
+                barcodeValue: 'WZORCIM202688'
+            },
+
+            CIM_SMGS: {
+                senderName: 'Rhein-Ruhr Walzwerke & Kabel AG',
+                senderCode: 'DE-409182755',
+                senderAddress: 'Hüttenallee 64, 47229 Duisburg',
+                senderCountry: 'Niemcy',
+                senderPhone: '+49 2065 918 400',
+                senderEmail: 'rail-export@rr-walzwerke.de',
+                senderRef: 'WZOR-SMGS-703',
+                receiverName: 'Black Sea Ferry & Rail Logistics OOD',
+                receiverCode: 'BG-103884920',
+                receiverAddress: 'ul. Devnenska 12, 9009 Varna',
+                receiverCountry: 'Bułgaria',
+                receiverPhone: '+359 52 630 815',
+                receiverEmail: 'ferry-ops@bsfrl.bg',
+                originStation: 'Duisburg Ruhrort Hafen / DB Cargo',
+                originStationCode: '80 03110 4',
+                destinationStation: 'Varna Paromnaja / BDŽ Cargo',
+                destinationStationCode: '52 29101 3',
+                trafficDirection: 'CIM -> SMGS',
+                reconsignmentPoint: 'Bulgaria — Varna Paromnaja (Varna Ferry Port)',
+                reconsignmentCode: '29101 3',
+                route: 'Duisburg – Passau – Hegyeshalom – Curtici – Ruse – Varna Paromnaja',
+                contractualCarrier: 'DB Cargo AG',
+                otherCarriers: 'Rail Cargo Hungaria / CFR Marfă / BDŽ Cargo',
+                wagonNumber: '31 80 4850 511-2',
+                consignmentType: 'wagon',
+                cargoCode: '721933',
+                cargoType: 'Taśmy ze stali nierdzewnej walcowanej na zimno w 12 zwojach na paletach stalowych. Plomby: WZ-DUI-51, WZ-DUI-52.',
+                packageCount: '12',
+                weightNet: '25200',
+                weightGross: '26040',
+                declaredValue: '98 500 EUR',
+                isExceptional: false,
+                isRid: false,
+                ridDetails: '',
+                handlingRequirements: 'WZÓR POGLĄDOWY: Punkt przekierowania Zał. 3: Varna Paromnaja [29101 3]; przeprawa promowa.',
+                attachedDocs: 'Invoice WZ/703, Certificate of Origin, Ferry Manifest',
+                paymentCode: '10 (Opłacone przez nadawcę)',
+                freightCost: '4120.00',
+                extraFees: '295.00',
+                issuePlace: 'Duisburg',
+                waybillNumber: 'WZOR-SMGS-2026-77',
+                barcodeValue: 'WZORSMGS202677'
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 5. 17 ODRĘBNYCH ZADAŃ ĆWICZENIOWYCH DLA 17 UCZNIÓW (BEZ DANYCH WZORCA)
+         * ============================================================================
+         */
+        const STUDENT_TASKS_17 = [
+            // UCZEŃ 1 (PL)
+            {
+                id: 'u-01',
+                studentNo: 1,
+                mode: 'PL',
+                badge: 'UCZEŃ 1 • PL',
+                level: 'Przewóz krajowy (linia nr 131 / 201)',
+                title: 'Zadanie 1: Walcówka stalowa z Huty Łabędy w Gliwicach do Portu Gdynia',
+                description: 'Wystaw krajowy kolejowy list przewozowy dla przesyłki nadawanej przez Huta Łabędy S.A. (ul. Zawadzkiego 45, 44-109 Gliwice, NIP 631-010-44-19, tel. +48 32 234 11 00, e-mail: spedycja@hutalabedy.pl, ref. ZLEC-01/2026) do Morskiego Terminalu Masowego Sp. z o.o. (ul. Indyjska 13, 81-336 Gdynia, NIP 586-112-90-04, tel. +48 58 627 44 10, e-mail: odbior@mtm-gdynia.pl).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Gliwic Łabęd (51 06140 6) do Gdyni Portu (51 02050 0) przez Tarnowskie Góry, Bydgoszcz i Kościerzynę; przewoźnik PKP CARGO S.A.',
+                    '<strong>Wagon i towar:</strong> węglarka 31 51 5950 108-2, kod NHM 721391, 22 kręgi walcówki stalowej (netto 38 400 kg, brutto 39 200 kg, wartość 164 000 PLN, plomby PL-GLW-01, PL-GLW-02).',
+                    '<strong>Opłaty, załączniki i nr listu:</strong> przewoźne 4 650,00 PLN + opłaty dodatkowe 310,00 PLN (kod płatności 10), atest hutniczy nr 01/2026, wystawiono w Gliwicach, list nr RL-PL-01/2026.'
+                ]
+            },
+
+            // UCZEŃ 2 (PL)
+            {
+                id: 'u-02',
+                studentNo: 2,
+                mode: 'PL',
+                badge: 'UCZEŃ 2 • PL',
+                level: 'Przewóz krajowy (linia nr 273 / 351)',
+                title: 'Zadanie 2: Nawozy sztuczne workowane z Zakładów Azotowych w Puławach do Poznania',
+                description: 'Sporządź krajowy list przewozowy dla przesyłki nadawanej przez Grupa Azoty Zakłady Azotowe Puławy S.A. (Al. Tysiąclecia Państwa Polskiego 13, 24-110 Puławy, NIP 716-000-18-22, tel. +48 81 565 20 00, ref. ZLEC-02/2026) do Agro-Logistyka Wielkopolska Sp. z o.o. (ul. Bałtycka 62, 61-017 Poznań, NIP 782-251-33-09, tel. +48 61 874 19 20).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Puław Azotów (51 07210 5) do Poznania Starołęki (51 03040 4) przez Dęblin, Radom i Łódź; przewoźnik PKP CARGO S.A.',
+                    '<strong>Wagon i towar:</strong> wagon kryty 31 51 2780 314-1, kod NHM 310210, 480 worków mocznika na 24 paletach (netto 24 000 kg, brutto 24 600 kg, wartość 58 000 PLN, plomby PUL-201, PUL-202).',
+                    '<strong>Opłaty, załączniki i nr listu:</strong> przewoźne 3 290,00 PLN + opłaty dodatkowe 185,00 PLN, świadectwo badania nawozu nr 2026/02, wystawiono w Puławach, list nr RL-PL-02/2026.'
+                ]
+            },
+
+            // UCZEŃ 3 (PL)
+            {
+                id: 'u-03',
+                studentNo: 3,
+                mode: 'PL',
+                badge: 'UCZEŃ 3 • PL',
+                level: 'Przewóz krajowy (linia nr 1 / 138)',
+                title: 'Zadanie 3: Cement portlandzki luzem z Cementowni Górażdże do Wrocławia',
+                description: 'Wypełnij krajowy list przewozowy dla przesyłki nadawanej przez Górażdże Cement S.A. (Chorula, ul. Cementowa 1, 47-316 Górażdże, NIP 199-000-02-11, tel. +48 77 777 80 00, ref. ZLEC-03/2026) do Dolnośląskiego Centrum Budowlanego Sp. z o.o. (ul. Bierutowska 57, 51-317 Wrocław, NIP 895-190-44-12, tel. +48 71 345 12 90).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Górażdży (51 06210 7) do Wrocławia Nadodrza (51 05040 7) przez Opole i Brzeg; przewoźnik PKP CARGO S.A.',
+                    '<strong>Wagon i towar:</strong> wagon cementowóz 31 51 9320 055-3, kod NHM 252329, cement portlandzki luzem, 1 szt. (netto 56 000 kg, brutto 56 000 kg, wartość 24 500 PLN, plomby GOR-901, GOR-902).',
+                    '<strong>Opłaty, załączniki i nr listu:</strong> przewoźne 2 410,00 PLN + opłaty dodatkowe 150,00 PLN, deklaracja właściwości użytkowych nr 03/2026, wystawiono w Górażdżach, list nr RL-PL-03/2026.'
+                ]
+            },
+
+            // UCZEŃ 4 (PL)
+            {
+                id: 'u-04',
+                studentNo: 4,
+                mode: 'PL',
+                badge: 'UCZEŃ 4 • PL',
+                level: 'Przewóz krajowy (linia nr 18 / 202)',
+                title: 'Zadanie 4: Płyty drewnopochodne OSB z Fabryki w Szczecinku do Bydgoszczy',
+                description: 'Wypełnij krajowy list przewozowy dla przesyłki nadawanej przez Kronospan Szczecinek Sp. z o.o. (ul. Waryńskiego 1, 78-400 Szczecinek, NIP 672-000-41-88, tel. +48 94 372 60 00, ref. ZLEC-04/2026) do Kujawskiego Centrum Stolarki Sp. z o.o. (ul. Fordońska 246, 85-766 Bydgoszcz, NIP 967-110-52-01, tel. +48 52 341 88 00).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> ze Szczecinka (51 01220 2) do Bydgoszczy Wschodu Towarowej (51 04125 0) przez Piłę Główną i Nakło nad Notecią.',
+                    '<strong>Wagon i towar:</strong> wagon 31 51 4730 190-5, kod NHM 441011, 30 pakietów płyt OSB/3 (netto 28 500 kg, brutto 29 400 kg, wartość 74 000 PLN, plomby SZC-111, SZC-112).',
+                    '<strong>Opłaty, załączniki i nr listu:</strong> przewoźne 2 180,00 PLN + opłaty dodatkowe 140,00 PLN, specyfikacja pakietów nr 04/2026, wystawiono w Szczecinku, list nr RL-PL-04/2026.'
+                ]
+            },
+
+            // UCZEŃ 5 (PL)
+            {
+                id: 'u-05',
+                studentNo: 5,
+                mode: 'PL',
+                badge: 'UCZEŃ 5 • PL',
+                level: 'Przewóz krajowy (linia nr 132 / 271)',
+                title: 'Zadanie 5: Woda mineralna butelkowana z Muszyny do Wrocławia',
+                description: 'Wypełnij krajowy list przewozowy dla przesyłki nadawanej przez Muszynianka Sp. z o.o. (ul. Piłsudskiego 78, 33-370 Muszyna, NIP 734-000-91-55, tel. +48 18 471 40 20, ref. ZLEC-05/2026) do Dolnośląskiej Hurtowni Napojów Sp. z o.o. (ul. Graniczna 4, 54-610 Wrocław, NIP 894-211-09-33, tel. +48 71 357 90 11).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Muszyny (51 08110 8) do Wrocławia Głównego Towarowego (51 05010 0) przez Tarnów i Katowice.',
+                    '<strong>Wagon i towar:</strong> wagon kryty 31 51 2410 089-4, kod NHM 220110, 26 palet zgrzewek wody mineralnej (netto 21 840 kg, brutto 22 620 kg, wartość 42 000 PLN, plomba MUS-401).',
+                    '<strong>Opłaty, załączniki i nr listu:</strong> przewoźne 3 520,00 PLN + opłaty dodatkowe 195,00 PLN, specyfikacja partii nr 05/2026, wystawiono w Muszynie, list nr RL-PL-05/2026.'
+                ]
+            },
+
+            // UCZEŃ 6 (CIM)
+            {
+                id: 'u-06',
+                studentNo: 6,
+                mode: 'CIM',
+                badge: 'UCZEŃ 6 • CIM',
+                level: 'Przewóz międzynarodowy CIM (linia E 20 / FR 1)',
+                title: 'Zadanie 6: Podzespoły motoryzacyjne z Tychów do Wolfsburga (CIM)',
+                description: 'Wypełnij list przewozowy CIM (5 arkuszy) dla przesyłki ze Śląskich Zakładów Wyposażenia Motoryzacyjnego Sp. z o.o. (ul. Towarowa 19, 43-100 Tychy, Polska, NIP 646-118-20-45, tel. +48 32 327 55 10, ref. CIM-06/2026) do Wolfsburg Rail Terminal GmbH (Dieselstraße 45, 38446 Wolfsburg, Niemcy, kod DE-310984211, tel. +49 5361 704 220).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Tychów (51 06410 3) do Wolfsburga (80 11040 9) przez Katowice, Wrocław i Frankfurt (Oder); przewoźnicy PKP CARGO S.A. / DB Cargo AG.',
+                    '<strong>Wagon i towar:</strong> wagon 31 51 4860 212-0, kod NHM 870899, pojemniki KLT na 8 paletach (netto 14 200 kg, brutto 15 100 kg, wartość 112 000 EUR, plomba TCH-601).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 2 190,00 EUR + opłaty dodatkowe 160,00 EUR, faktura handlowa nr 06/2026, wystawiono w Tychach, list nr RL-CIM-06/2026.'
+                ]
+            },
+
+            // UCZEŃ 7 (CIM)
+            {
+                id: 'u-07',
+                studentNo: 7,
+                mode: 'CIM',
+                badge: 'UCZEŃ 7 • CIM',
+                level: 'Przewóz międzynarodowy CIM (korytarz bałtycko-środkowoeuropejski)',
+                title: 'Zadanie 7: Tarcica liściasta z Białegostoku do Rotterdamu (CIM)',
+                description: 'Wypełnij list przewozowy CIM dla przesyłki nadawanej przez Podlaskie Tartaki Sp. z o.o. (ul. Produkcyjna 102, 15-680 Białystok, Polska, NIP 542-119-08-70, tel. +48 85 675 30 12, ref. CIM-07/2026) do Maasvlakte Rail Hub B.V. (Coloradoweg 14, 3029 AP Rotterdam, Niderlandy, kod NL-854219034B01, tel. +31 10 491 77 00).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Białegostoku (51 02400 1) do Rotterdam Waalhaven (84 00120 4) przez Warszawę, Poznań i Bad Bentheim.',
+                    '<strong>Wagon i towar:</strong> platforma 31 51 3950 117-2, kod NHM 440799, 18 pakietów dębiny (netto 23 400 kg, brutto 24 100 kg, wartość 67 500 EUR, plomby BIA-701, BIA-702).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 3 490,00 EUR + opłaty dodatkowe 210,00 EUR, faktura eksportowa nr 07/2026, wystawiono w Białymstoku, list nr RL-CIM-07/2026.'
+                ]
+            },
+
+            // UCZEŃ 8 (CIM)
+            {
+                id: 'u-08',
+                studentNo: 8,
+                mode: 'CIM',
+                badge: 'UCZEŃ 8 • CIM',
+                level: 'Przewóz międzynarodowy CIM (korytarz południowy)',
+                title: 'Zadanie 8: Szkło płaskie float z Krakowa do Mediolanu (CIM)',
+                description: 'Wypełnij list przewozowy CIM dla przesyłki nadawanej przez Małopolską Hutę Szkła S.A. (ul. Igołomska 32, 31-983 Kraków, Polska, NIP 678-002-19-41, tel. +48 12 683 11 40, ref. CIM-08/2026) do Lombardia Intermodal S.r.l. (Via Milano 88, 20090 Segrate MI, Włochy, kod IT-09812340158, tel. +39 02 2692 4410).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Krakowa Nowej Huty (51 08210 6) do Milano Smistamento (83 01200 1) przez Zebrzydowice, Bohumín i Tarvisio.',
+                    '<strong>Wagon i towar:</strong> wagon ze stojakami 31 51 4780 044-9, kod NHM 700510, 10 stojaków ze szkłem float (netto 21 000 kg, brutto 22 400 kg, wartość 79 000 EUR, plomba KRK-810).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 2 890,00 EUR + opłaty dodatkowe 175,00 EUR, faktura nr 08/2026, wystawiono w Krakowie, list nr RL-CIM-08/2026.'
+                ]
+            },
+
+            // UCZEŃ 9 (CIM)
+            {
+                id: 'u-09',
+                studentNo: 9,
+                mode: 'CIM',
+                badge: 'UCZEŃ 9 • CIM',
+                level: 'Przewóz międzynarodowy CIM (Europa Środkowa)',
+                title: 'Zadanie 9: Urządzenia chłodnicze z Koszyc do Linzu (CIM)',
+                description: 'Wypełnij list przewozowy CIM dla przesyłki z Východoslovenské Strojárne a.s. (Trieda SNP 61, 040 11 Košice, Słowacja, kod SK-2020441980, tel. +421 55 642 18 00, ref. CIM-09/2026) do AlpenKühl Logistik GmbH (Industriestraße 19, 4020 Linz, Austria, kod AT-ATU51882904, tel. +43 732 778 900).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> z Košíc (56 01200 3) do Linz Stadthafen (81 04020 1) przez Žilinę, Bratysławę i Marchegg; przewoźnicy ZSSK CARGO / Rail Cargo Austria.',
+                    '<strong>Wagon i towar:</strong> wagon 31 56 4810 077-5, kod NHM 841869, 12 agregatów chłodniczych na płozach (netto 16 800 kg, brutto 17 500 kg, wartość 134 000 EUR, plomba KSC-905).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 1 790,00 EUR + opłaty dodatkowe 120,00 EUR, faktura nr 09/2026, wystawiono w Koszycach, list nr RL-CIM-09/2026.'
+                ]
+            },
+
+            // UCZEŃ 10 (CIM)
+            {
+                id: 'u-10',
+                studentNo: 10,
+                mode: 'CIM',
+                badge: 'UCZEŃ 10 • CIM',
+                level: 'Przewóz międzynarodowy CIM (korytarz północ–południe)',
+                title: 'Zadanie 10: Celuloza drzewna w belach ze Świecia do Budapesztu (CIM)',
+                description: 'Wypełnij list przewozowy CIM dla przesyłki nadawanej przez Pomorskie Zakłady Celulozowo-Papiernicze Sp. z o.o. (ul. Bydgoska 1, 86-100 Świecie, Polska, NIP 559-000-14-72, tel. +48 52 332 10 00, ref. CIM-10/2026) do Dunapack & Rail Logisztika Kft. (Kikötő utca 7, 1211 Budapest, Węgry, kod HU-23491820, tel. +36 1 427 51 00).',
+                requirements: [
+                    '<strong>Stacje i trasa:</strong> ze Świecia nad Wisłą (51 04180 5) do Budapest Csepel Kikötő (55 01090 2) przez Bydgoszcz, Katowice, Zebrzydowice i Štúrovo.',
+                    '<strong>Wagon i towar:</strong> wagon kryty 31 51 2840 160-8, kod NHM 470321, 96 bel celulozy siarczanowej (netto 24 000 kg, brutto 24 480 kg, wartość 51 200 EUR, plomba SWC-104).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 2 540,00 EUR + opłaty dodatkowe 155,00 EUR, certyfikat FSC, wystawiono w Świeciu, list nr RL-CIM-10/2026.'
+                ]
+            },
+
+            // UCZEŃ 11 (CIM_SMGS)
+            {
+                id: 'u-11',
+                studentNo: 11,
+                mode: 'CIM_SMGS',
+                badge: 'UCZEŃ 11 • CIM/SMGS',
+                level: 'Styk CIM/SMGS — Małaszewicze [04060 0] (Zał. 3)',
+                title: 'Zadanie 11: Maszyny rolnicze z Poznania do punktu przekierowania Małaszewicze [04060 0]',
+                description: 'Wypełnij 6-arkuszowy list przewozowy CIM/SMGS (z rewersami taryfowymi i adnotacji) dla przesyłki z Wielkopolskiej Fabryki Maszyn Rolniczych Sp. z o.o. (ul. Starołęcka 18, 61-361 Poznań, Polska, NIP 782-109-44-18, tel. +48 61 879 30 15, ref. SMGS-11/2026) do Terminal Przeładunkowy Brześć-Małaszewicze Sp. z o.o. (ul. Brzeska 24, 21-550 Małaszewicze, Polska, NIP 537-198-22-04, tel. +48 83 375 28 40).',
+                requirements: [
+                    '<strong>Punkt przekierowania [29]:</strong> kierunek <code>CIM -&gt; SMGS</code>, punkt <em>Poland — Małaszewicze</em>, kod <strong>04060 0</strong>; trasa Poznań Franowo (51 03010 7) – Warszawa – Siedlce – Małaszewicze (51 04060 0).',
+                    '<strong>Wagon i towar:</strong> wagon 31 51 4710 209-1, kod NHM 843359, 6 pras rolujących w skrzyniach (netto 16 200 kg, brutto 17 400 kg, wartość 92 000 EUR, plomba POZ-311).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 3 380,00 EUR + opłaty dodatkowe 210,00 EUR, specyfikacja skrzyń nr 11/2026, wystawiono w Poznaniu, list nr RL-SMGS-11/2026.'
+                ]
+            },
+
+            // UCZEŃ 12 (CIM_SMGS)
+            {
+                id: 'u-12',
+                studentNo: 12,
+                mode: 'CIM_SMGS',
+                badge: 'UCZEŃ 12 • CIM/SMGS',
+                level: 'Styk CIM/SMGS — Medyka [08450 9] (Zał. 3)',
+                title: 'Zadanie 12: Płytki ceramiczne z Opoczna do punktu przekierowania Medyka [08450 9]',
+                description: 'Wypełnij list przewozowy CIM/SMGS dla przesyłki nadawanej przez Ceramika Opoczno S.A. (ul. Przemysłowa 5, 26-300 Opoczno, Polska, NIP 768-000-19-22, tel. +48 44 755 80 00, ref. SMGS-12/2026) do Podkarpackiego Terminalu Granicznego Sp. z o.o. (ul. Celna 8, 37-732 Medyka, Polska, NIP 817-220-19-05, tel. +48 16 671 42 10).',
+                requirements: [
+                    '<strong>Punkt przekierowania [29]:</strong> kierunek <code>CIM -&gt; SMGS</code>, punkt <em>Poland — Medyka</em>, kod <strong>08450 9</strong>; trasa Opoczno (51 07120 6) – Skarżysko-Kamienna – Przemyśl – Medyka (51 08450 9).',
+                    '<strong>Wagon i towar:</strong> wagon kryty 31 51 2750 133-6, kod NHM 690721, 24 palety płytek gresowych (netto 22 800 kg, brutto 23 520 kg, wartość 46 500 EUR, plomby OPO-412, OPO-413).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 2 940,00 EUR + opłaty dodatkowe 165,00 EUR, specyfikacja palet nr 12/2026, wystawiono w Opocznie, list nr RL-SMGS-12/2026.'
+                ]
+            },
+
+            // UCZEŃ 13 (CIM_SMGS)
+            {
+                id: 'u-13',
+                studentNo: 13,
+                mode: 'CIM_SMGS',
+                badge: 'UCZEŃ 13 • CIM/SMGS',
+                level: 'Styk CIM/SMGS — Hrubieszów LHS [06612 6] (Zał. 3)',
+                title: 'Zadanie 13: Koncentrat rudy żelaza ze stacji Hrubieszów LHS do Sławkowa (SMGS -> CIM)',
+                description: 'Wypełnij list przewozowy CIM/SMGS dla przesyłki nadawanej przez East-West Bulk Terminal Sp. z o.o. (ul. Kolejowa 38, 22-500 Hrubieszów, Polska, NIP 919-184-20-11, tel. +48 84 696 31 00, ref. SMGS-13/2026) do LHS Terminal Sławków Sp. z o.o. (ul. Zagrze 2, 41-260 Sławków, Polska, NIP 625-189-04-77, tel. +48 32 293 18 40) na szerokotorowej linii LHS.',
+                requirements: [
+                    '<strong>Punkt przekierowania [29]:</strong> kierunek <code>SMGS -&gt; CIM</code>, punkt <em>Poland — Hrubieszów LHS</em>, kod <strong>06612 6</strong>; stacje Hrubieszów LHS (51 06612 6) – Sławków LHS (51 06510 2).',
+                    '<strong>Wagon i towar:</strong> wagon szerokotorowy 62 51 5400 112-4, kod NHM 260111, koncentrat rudy żelaza luzem, 1 szt. (netto 64 000 kg, brutto 64 000 kg, wartość 49 000 EUR, plomba LHS-501).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 3 850,00 EUR + opłaty dodatkowe 220,00 EUR, świadectwo wagowe i certyfikat rudy nr 13/2026, wystawiono w Hrubieszowie, list nr RL-SMGS-13/2026.'
+                ]
+            },
+
+            // UCZEŃ 14 (CIM_SMGS)
+            {
+                id: 'u-14',
+                studentNo: 14,
+                mode: 'CIM_SMGS',
+                badge: 'UCZEŃ 14 • CIM/SMGS',
+                level: 'Styk CIM/SMGS — Kuźnica Białostocka [02500 7] (Zał. 3)',
+                title: 'Zadanie 14: Przewóz CIM -> SMGS przez punkt przekierowania Kuźnica Białostocka [02500 7]',
+                description: 'Wypełnij list przewozowy CIM/SMGS dla przesyłki nadawanej przez Podlaskie Zakłady Przemysłu Spożywczego Sp. z o.o. (ul. Elewatorowa 12, 16-100 Sokółka, Polska, NIP 545-102-88-19, tel. +48 85 711 24 80, ref. SMGS-14/2026) do Sokółka-Kuźnica Rail Logistics Sp. z o.o. (ul. Kolejowa 3, 16-123 Kuźnica, Polska, NIP 545-210-14-88, tel. +48 85 722 80 15).',
+                requirements: [
+                    '<strong>Punkt przekierowania [29]:</strong> kierunek <code>CIM -&gt; SMGS</code>, punkt <em>Poland — Kuźnica Białostocka</em>, kod <strong>02500 7</strong>; stacje Sokółka (51 02450 6) – Kuźnica Białostocka (51 02500 7).',
+                    '<strong>Wagon i towar:</strong> wagon 31 51 2820 071-3, kod NHM 110100, 320 worków mąki pszennej na 16 paletach (netto 16 000 kg, brutto 16 640 kg, wartość 27 800 EUR, plomby KUZ-601, KUZ-602).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 2 290,00 EUR + opłaty dodatkowe 135,00 EUR, świadectwo jakości zdrowotnej nr 14/2026, wystawiono w Sokółce, list nr RL-SMGS-14/2026.'
+                ]
+            },
+
+            // UCZEŃ 15 (CIM_SMGS)
+            {
+                id: 'u-15',
+                studentNo: 15,
+                mode: 'CIM_SMGS',
+                badge: 'UCZEŃ 15 • CIM/SMGS',
+                level: 'Styk CIM/SMGS — Šeštokai [12380 2] (Zał. 3)',
+                title: 'Zadanie 15: Komponenty meblowe z Białegostoku do punktu przekierowania Šeštokai [12380 2]',
+                description: 'Wypełnij list przewozowy CIM/SMGS dla przesyłki z Fabryki Mebli Biurowych w Białymstoku Sp. z o.o. (ul. Generała Andersa 40, 15-124 Białystok, Polska, NIP 542-220-18-91, tel. +48 85 654 11 90, ref. SMGS-15/2026) do Šeštokai Intermodal Terminal UAB (Stoties g. 14, LT-67401 Šeštokai, Litwa, kod LT-302918445, tel. +370 315 58 210).',
+                requirements: [
+                    '<strong>Punkt przekierowania [29]:</strong> kierunek <code>CIM -&gt; SMGS</code>, punkt <em>Lithuania — Šeštokai</em>, kod <strong>12380 2</strong>; trasa Białystok (51 02400 1) – Suwałki – Trakiszki – Šeštokai (24 12380 2).',
+                    '<strong>Wagon i towar:</strong> wagon 31 51 2790 205-7, kod NHM 940360, 28 paczek elementów meblowych (netto 15 400 kg, brutto 16 240 kg, wartość 63 000 EUR, plomba SES-701).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 2 460,00 EUR + opłaty dodatkowe 150,00 EUR, faktura handlowa nr 15/2026, wystawiono w Białymstoku, list nr RL-SMGS-15/2026.'
+                ]
+            },
+
+            // UCZEŃ 16 (CIM_SMGS)
+            {
+                id: 'u-16',
+                studentNo: 16,
+                mode: 'CIM_SMGS',
+                badge: 'UCZEŃ 16 • CIM/SMGS',
+                level: 'Styk CIM/SMGS — Čierna nad Tissou [00950 6] (Zał. 3)',
+                title: 'Zadanie 16: Części kolejowe z Katowic do punktu przekierowania Čierna nad Tissou [00950 6]',
+                description: 'Wypełnij list przewozowy CIM/SMGS dla przesyłki nadawanej przez Śląskie Zakłady Sprzętu Kolejowego S.A. (ul. Roździeńskiego 188, 40-203 Katowice, Polska, NIP 634-000-19-88, tel. +48 32 258 40 10, ref. SMGS-16/2026) do East-Slovak Transhipment a.s. (Železničná 44, 076 43 Čierna nad Tissou, Słowacja, kod SK-2021908412, tel. +421 56 639 11 40).',
+                requirements: [
+                    '<strong>Punkt przekierowania [29]:</strong> kierunek <code>CIM -&gt; SMGS</code>, punkt <em>Slovakia — Čierna nad Tissou reglement</em>, kod <strong>00950 6</strong>; trasa Katowice (51 06010 1) – Žilina – Košice – Čierna nad Tissou (56 00950 6).',
+                    '<strong>Wagon i towar:</strong> wagon 31 51 5380 092-1, kod NHM 860799, 16 skrzyń części hamulcowych (netto 18 200 kg, brutto 19 040 kg, wartość 108 000 EUR, plomba KAT-801).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 2 780,00 EUR + opłaty dodatkowe 170,00 EUR, faktura handlowa nr 16/2026, wystawiono w Katowicach, list nr RL-SMGS-16/2026.'
+                ]
+            },
+
+            // UCZEŃ 17 (CIM_SMGS)
+            {
+                id: 'u-17',
+                studentNo: 17,
+                mode: 'CIM_SMGS',
+                badge: 'UCZEŃ 17 • CIM/SMGS',
+                level: 'Styk CIM/SMGS — Záhony [14175 4] (Zał. 3)',
+                title: 'Zadanie 17: Przewody miedziane z Legnicy do punktu przekierowania Záhony [14175 4]',
+                description: 'Wypełnij list przewozowy CIM/SMGS dla przesyłki z Miedziowych Zakładów Przetwórczych Sp. z o.o. (ul. Hutnicza 21, 59-220 Legnica, Polska, NIP 691-140-55-09, tel. +48 76 862 41 20, ref. SMGS-17/2026) do Záhony Border Logistics Kft. (Átrakó út 15, 4625 Záhony, Węgry, kod HU-24198733, tel. +36 45 520 110).',
+                requirements: [
+                    '<strong>Punkt przekierowania [29]:</strong> kierunek <code>CIM -&gt; SMGS</code>, punkt <em>Hungary — Záhony</em>, kod <strong>14175 4</strong>; trasa Legnica (51 05210 6) – Wrocław – Chałupki – Žilina – Košice – Záhony (55 14175 4).',
+                    '<strong>Wagon i towar:</strong> wagon 31 51 4820 244-2, kod NHM 740811, 15 bębnów drutu miedzianego (netto 22 500 kg, brutto 23 700 kg, wartość 175 000 EUR, plomby LEG-901, LEG-902).',
+                    '<strong>Opłaty, dokumenty i nr listu:</strong> przewoźne 3 210,00 EUR + opłaty dodatkowe 180,00 EUR, faktura handlowa nr 17/2026, wystawiono w Legnicy, list nr RL-SMGS-17/2026.'
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 6. STAN APLIKACJI I OBSŁUGA PODPISU ODRĘCZNEGO (CANVAS)
+         * ============================================================================
+         */
+        let currentMode = 'PL';
+        let currentTaskFilter = 'ALL';
+        let currentTaskId = 'u-01';
+        let previewFilter = 'all';
+
+        const emptyState = {
+            senderName: '',
+            senderCode: '',
+            senderAddress: '',
+            senderCountry: '',
+            senderPhone: '',
+            senderEmail: '',
+            senderRef: '',
+            receiverName: '',
+            receiverCode: '',
+            receiverAddress: '',
+            receiverCountry: '',
+            receiverPhone: '',
+            receiverEmail: '',
+            originStation: '',
+            originStationCode: '',
+            destinationStation: '',
+            destinationStationCode: '',
+            trafficDirection: 'CIM -> SMGS',
+            reconsignmentPoint: '',
+            reconsignmentCode: '',
+            route: '',
+            contractualCarrier: '',
+            otherCarriers: '',
+            wagonNumber: '',
+            consignmentType: 'wagon',
+            cargoCode: '',
+            cargoType: '',
+            packageCount: '',
+            weightNet: '',
+            weightGross: '',
+            declaredValue: '',
+            isExceptional: false,
+            isRid: false,
+            ridDetails: '',
+            handlingRequirements: '',
+            attachedDocs: '',
+            paymentCode: '',
+            freightCost: '',
+            extraFees: '',
+            issuePlace: '',
+            issueDate: new Date().toISOString().split('T')[0],
+            waybillNumber: '',
+            barcodeValue: '',
+            studentNormalSignature: '',
+            studentRole: '',
+            studentHandSignatureDataUrl: ''
+        };
+
+        let formState = { ...emptyState };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateReconsignmentDropdown();
+            bindFormInputs();
+            initSignatureCanvas();
+            syncStateToInputs();
+            populateTaskDropdown();
+            selectStudentTask('u-01', true);
+        });
+
+        function toggleBubble(bubbleId) {
+            const el = document.getElementById(bubbleId);
+            if (!el) return;
+            el.classList.toggle('hidden');
+        }
+
+        function initSignatureCanvas() {
+            const canvas = document.getElementById('student-signature-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+
+            let drawing = false;
+
+            const getPos = (evt) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+                const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            };
+
+            const startDraw = (evt) => {
+                evt.preventDefault();
+                drawing = true;
+                const pos = getPos(evt);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            };
+
+            const moveDraw = (evt) => {
+                if (!drawing) return;
+                evt.preventDefault();
+                const pos = getPos(evt);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            };
+
+            const endDraw = (evt) => {
+                if (!drawing) return;
+                if (evt) evt.preventDefault();
+                drawing = false;
+                formState.studentHandSignatureDataUrl = canvas.toDataURL('image/png');
+                renderDocuments();
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            canvas.addEventListener('touchend', endDraw, { passive: false });
+        }
+
+        function clearSignatureCanvas() {
+            const canvas = document.getElementById('student-signature-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            formState.studentHandSignatureDataUrl = '';
+            renderDocuments();
+            showToast('Wyczyszczono podpis odręczny.', 'info');
+        }
+
+        function redrawCanvasFromState() {
+            const canvas = document.getElementById('student-signature-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!formState.studentHandSignatureDataUrl) return;
+            const img = new Image();
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            };
+            img.src = formState.studentHandSignatureDataUrl;
+        }
+
+        function populateReconsignmentDropdown() {
+            const select = document.getElementById('reconsignment-preset-select');
+            if (!select) return;
+
+            const grouped = {};
+            RECONSIGNMENT_POINTS.forEach((pt, idx) => {
+                if (!grouped[pt.state]) grouped[pt.state] = [];
+                grouped[pt.state].push({ ...pt, idx });
+            });
+
+            Object.keys(grouped).forEach(state => {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = state;
+                grouped[state].forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.idx;
+                    opt.textContent = `${item.name} ${item.code ? `[${item.code}]` : ''}`;
+                    optgroup.appendChild(opt);
+                });
+                select.appendChild(optgroup);
+            });
+        }
+
+        function applyReconsignmentPreset(idx) {
+            if (idx === '') return;
+            const item = RECONSIGNMENT_POINTS[Number(idx)];
+            if (!item) return;
+
+            formState.reconsignmentPoint = `${item.state} — ${item.name}`;
+            formState.reconsignmentCode = item.code || '';
+            syncStateToInputs();
+            renderDocuments();
+            showToast(`Wstawiono punkt przekierowania: ${item.name} (${item.code || 'brak kodu'})`, 'success');
+        }
+
+        function bindFormInputs() {
+            document.querySelectorAll('.waybill-input').forEach(input => {
+                const field = input.dataset.field;
+                const evt = (input.type === 'checkbox' || input.tagName === 'SELECT') ? 'change' : 'input';
+                input.addEventListener(evt, (e) => {
+                    if (input.type === 'checkbox') {
+                        formState[field] = e.target.checked;
+                        if (field === 'isRid') {
+                            document.getElementById('rid-details-box').classList.toggle('hidden', !e.target.checked);
+                        }
+                    } else {
+                        formState[field] = e.target.value;
+                    }
+                    renderDocuments();
+                });
+            });
+        }
+
+        function syncStateToInputs() {
+            document.querySelectorAll('.waybill-input').forEach(input => {
+                const field = input.dataset.field;
+                if (field in formState) {
+                    if (input.type === 'checkbox') {
+                        input.checked = Boolean(formState[field]);
+                    } else {
+                        input.value = formState[field] || '';
+                    }
+                }
+            });
+            document.getElementById('rid-details-box').classList.toggle('hidden', !formState.isRid);
+            redrawCanvasFromState();
+        }
+
+        function filterTasksByMode(modeFilter) {
+            currentTaskFilter = modeFilter;
+            document.querySelectorAll('.task-filter-btn').forEach(btn => {
+                btn.className = 'task-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+            });
+            const activeBtn = document.getElementById(`filter-tasks-${modeFilter}`);
+            if (activeBtn) {
+                activeBtn.className = 'task-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950';
+            }
+            populateTaskDropdown();
+        }
+
+        function populateTaskDropdown() {
+            const select = document.getElementById('student-task-select');
+            if (!select) return;
+
+            const filtered = currentTaskFilter === 'ALL'
+                ? STUDENT_TASKS_17
+                : STUDENT_TASKS_17.filter(t => t.mode === currentTaskFilter);
+
+            select.innerHTML = filtered.map(t =>
+                `<option value="${t.id}">Uczeń ${t.studentNo} [${t.mode}]: ${t.title}</option>`
+            ).join('');
+
+            if (!filtered.some(t => t.id === currentTaskId) && filtered[0]) {
+                currentTaskId = filtered[0].id;
+            }
+            select.value = currentTaskId;
+        }
+
+        function selectStudentTask(taskId, silent = false) {
+            const task = STUDENT_TASKS_17.find(t => t.id === taskId) || STUDENT_TASKS_17[0];
+            if (!task) return;
+            currentTaskId = task.id;
+            const select = document.getElementById('student-task-select');
+            if (select) select.value = task.id;
+
+            renderExerciseCard(task);
+            switchDocumentMode(task.mode, true);
+            if (!silent) {
+                showToast(`Wybrano polecenie: Uczeń ${task.studentNo} (${task.mode})`, 'info');
+            }
+        }
+
+        function renderExerciseCard(task) {
+            document.getElementById('exercise-task-badge').textContent = task.badge;
+            document.getElementById('exercise-task-level').textContent = task.level;
+            document.getElementById('exercise-task-title').textContent = task.title;
+            document.getElementById('exercise-task-description').innerHTML = task.description;
+            document.getElementById('exercise-task-points').innerHTML = task.requirements
+                .map(req => `<div class="flex items-start gap-1.5"><span class="text-amber-400 font-bold">•</span><span>${req}</span></div>`)
+                .join('');
+        }
+
+        function switchDocumentMode(mode, skipTaskSync = false) {
+            if (!DOCUMENT_SCHEMAS[mode]) return;
+            currentMode = mode;
+            const schema = DOCUMENT_SCHEMAS[mode];
+
+            document.querySelectorAll('.mode-tab').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-slate-950', 'font-semibold', 'shadow');
+                btn.classList.add('text-slate-300', 'font-medium');
+            });
+            const activeBtn = document.getElementById(`tab-mode-${mode}`);
+            activeBtn.classList.remove('text-slate-300', 'font-medium');
+            activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'font-semibold', 'shadow');
+
+            document.getElementById('active-schema-label').textContent = schema.code;
+            document.getElementById('preview-doc-standard-label').textContent = schema.name.toUpperCase();
+            document.getElementById('reconsignment-selector-box').classList.toggle('hidden', mode !== 'CIM_SMGS');
+
+            if (!skipTaskSync) {
+                const currentTask = STUDENT_TASKS_17.find(t => t.id === currentTaskId);
+                if (!currentTask || currentTask.mode !== mode) {
+                    const firstForMode = STUDENT_TASKS_17.find(t => t.mode === mode);
+                    if (firstForMode) {
+                        currentTaskId = firstForMode.id;
+                        populateTaskDropdown();
+                        renderExerciseCard(firstForMode);
+                    }
+                }
+            }
+
+            renderDocuments();
+        }
+
+        function loadExampleForCurrentMode() {
+            const exampleData = INDEPENDENT_EXAMPLES[currentMode] || INDEPENDENT_EXAMPLES.PL;
+
+            formState = {
+                ...emptyState,
+                ...exampleData,
+                issueDate: formState.issueDate || new Date().toISOString().split('T')[0],
+                studentNormalSignature: formState.studentNormalSignature || '',
+                studentRole: formState.studentRole || '',
+                studentHandSignatureDataUrl: formState.studentHandSignatureDataUrl || ''
+            };
+
+            syncStateToInputs();
+            renderDocuments();
+            showToast(`Wczytano niezależny wzór wypełnienia dla trybu ${currentMode} (inne dane niż w zadaniach 1–17).`, 'success');
+        }
+
+        function clearFormForStudent() {
+            formState = {
+                ...emptyState,
+                trafficDirection: formState.trafficDirection || 'CIM -> SMGS',
+                issueDate: new Date().toISOString().split('T')[0]
+            };
+            syncStateToInputs();
+            renderDocuments();
+            showToast('Arkusz wyczyszczony — możesz wypełniać go samodzielnie.', 'info');
+        }
+
+        /**
+         * ============================================================================
+         * 7. RENDEROWANIE ARKUSZY A4 (PL / CIM / CIM_SMGS) Z PODPISEM UCZNIA
+         * ============================================================================
+         */
+        function renderStudentSignatureBlockHTML() {
+            const normalSig = formState.studentNormalSignature ? esc(formState.studentNormalSignature) : '';
+            const roleTxt = formState.studentRole ? ` (${esc(formState.studentRole)})` : '';
+            const handImg = formState.studentHandSignatureDataUrl
+                ? `<img src="${formState.studentHandSignatureDataUrl}" alt="Podpis odręczny ucznia" class="student-signature-img">`
+                : `<div class="h-9 border-b border-dotted border-slate-400"></div>`;
+
+            return `
+            <div class="mt-2 pt-1.5 border-t border-slate-300">
+                <div class="text-[8.5px] font-mono uppercase text-slate-600 font-bold">
+                    Podpis ucznia${roleTxt}: <span class="text-slate-950 font-sans font-bold text-[10.5px]">${normalSig || '_________________________'}</span>
+                </div>
+                ${handImg}
+                <div class="text-[8px] font-mono text-slate-500 text-center mt-0.5">Podpis odręczny / data wystawienia: ${esc(formState.issueDate)}</div>
+            </div>`;
+        }
+
+        function setPreviewFilter(filter) {
+            previewFilter = filter;
+            const btnAll = document.getElementById('btn-view-all');
+            const btnFirst = document.getElementById('btn-view-first');
+
+            if (filter === 'all') {
+                btnAll.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition';
+                btnFirst.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnFirst.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition';
+                btnAll.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            }
+            applyPreviewFilterVisibility();
+        }
+
+        function applyPreviewFilterVisibility() {
+            const sheets = document.querySelectorAll('#sheets-render-target .a4-sheet');
+            sheets.forEach((sheet, idx) => {
+                if (previewFilter === 'first' && idx > 0) {
+                    sheet.classList.add('hidden');
+                } else {
+                    sheet.classList.remove('hidden');
+                }
+            });
+        }
+
+        function renderDocuments() {
+            const schema = DOCUMENT_SCHEMAS[currentMode];
+            const target = document.getElementById('sheets-render-target');
+
+            const freight = parseFloat(formState.freightCost) || 0;
+            const extra = parseFloat(formState.extraFees) || 0;
+            const total = freight + extra;
+            document.getElementById('form-total-cost').textContent = `${formatCurrency(total)} ${schema.currency}`;
+
+            let html = '';
+            if (currentMode === 'PL') {
+                html = renderDomesticPLSheet(schema, freight, extra, total);
+                document.getElementById('preview-sheet-counter').textContent = '1 arkusz A4';
+            } else if (currentMode === 'CIM') {
+                html = schema.sheets.map(sheet => renderCIMSheet(sheet, schema, freight, extra, total)).join('');
+                document.getElementById('preview-sheet-counter').textContent = '5 arkuszy A4 (CIM)';
+            } else if (currentMode === 'CIM_SMGS') {
+                html = schema.sheets.map(sheet => {
+                    const front = renderCimSmgsFrontSheet(sheet, schema, freight, extra, total);
+                    const back = sheet.backType === 'tariff'
+                        ? renderCimSmgsBackTariffSheet(sheet, schema, freight, extra, total)
+                        : renderCimSmgsBackEndorsementsSheet(sheet);
+                    return front + back;
+                }).join('');
+                document.getElementById('preview-sheet-counter').textContent = '6 arkuszy (12 stron A4: przód + rewers)';
+            }
+
+            target.innerHTML = html;
+            applyPreviewFilterVisibility();
+            updateValidationStatus();
+        }
+
+        function renderDomesticPLSheet(schema, freight, extra, total) {
+            return `
+            <article class="a4-sheet">
+                <div class="border-2 border-slate-900 border-b-0 p-3 flex items-stretch justify-between gap-3 bg-slate-50">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-400 font-mono font-extrabold text-[10px]">RL</span>
+                            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-600">ROB-LOG • PRZEWÓZ KOLEJOWY KRAJOWY (PL)</span>
+                        </div>
+                        <h2 class="text-base font-extrabold text-slate-900 mt-1">KRAJOWY KOLEJOWY LIST PRZEWOZOWY</h2>
+                    </div>
+                    <div class="border-l border-slate-300 pl-3 flex flex-col justify-between items-end text-right">
+                        <div>
+                            <span class="text-[9px] font-bold uppercase text-slate-500 block">Nr listu / przesyłki</span>
+                            <span class="r-mono text-xs text-slate-900">${esc(formState.waybillNumber)}</span>
+                        </div>
+                        <div class="my-1">${renderBarcodeHTML(formState.barcodeValue || formState.waybillNumber, { height: 34 })}</div>
+                        <span class="text-[9px] font-mono border border-slate-400 px-1.5 py-0.5 rounded bg-white font-bold">ARKUSZ 1 / 1</span>
+                    </div>
+                </div>
+
+                <table class="wb-table">
+                    <tr>
+                        <td class="wb-cell w-[54%]" rowspan="2">
+                            <span class="r-num">1</span><span class="r-lbl">Nadawca (Nazwa, adres, kontakt)</span>
+                            <div class="r-val font-bold">${esc(formState.senderName)}</div>
+                            <div class="text-[10.5px] text-slate-700">${esc(formState.senderAddress)} ${formState.senderCountry ? `(${esc(formState.senderCountry)})` : ''}</div>
+                            <div class="text-[9.5px] font-mono text-slate-600 mt-1">Kod/NIP [2]: ${esc(formState.senderCode)} | Tel: ${esc(formState.senderPhone)} | E-mail: ${esc(formState.senderEmail)}</div>
+                        </td>
+                        <td class="wb-cell w-[46%]">
+                            <span class="r-num">16</span><span class="r-lbl">Stacja nadania [Kod 17: ${esc(formState.originStationCode)}]</span>
+                            <div class="r-val font-bold">${esc(formState.originStation)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">10</span><span class="r-lbl">Stacja przeznaczenia [Kod 12: ${esc(formState.destinationStationCode)}]</span>
+                            <div class="r-val font-bold">${esc(formState.destinationStation)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" rowspan="2">
+                            <span class="r-num">4</span><span class="r-lbl">Odbiorca (Nazwa, adres, kontakt)</span>
+                            <div class="r-val font-bold">${esc(formState.receiverName)}</div>
+                            <div class="text-[10.5px] text-slate-700">${esc(formState.receiverAddress)} ${formState.receiverCountry ? `(${esc(formState.receiverCountry)})` : ''}</div>
+                            <div class="text-[9.5px] font-mono text-slate-600 mt-1">Kod/NIP [5]: ${esc(formState.receiverCode)} | Tel: ${esc(formState.receiverPhone)} | E-mail: ${esc(formState.receiverEmail)}</div>
+                        </td>
+                        <td class="wb-cell">
+                            <span class="r-num">13</span><span class="r-lbl">Trasa przewozu / Stacje węzłowe</span>
+                            <div class="r-val">${esc(formState.route)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">66</span><span class="r-lbl">Przewoźnik / Płatnik / Inni przewoźnicy</span>
+                            <div class="r-val font-semibold">${esc(formState.contractualCarrier)}</div>
+                            <div class="text-[9.5px] text-slate-600">${esc(formState.otherCarriers)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell bg-slate-50">
+                            <span class="r-num">19</span><span class="r-lbl">Numer wagonu / UTI</span>
+                            <div class="r-val r-mono">${esc(formState.wagonNumber)}</div>
+                        </td>
+                        <td class="wb-cell bg-slate-50">
+                            <span class="r-num">23</span><span class="r-lbl">Kod towaru NHM / GNG</span>
+                            <div class="r-val r-mono">${esc(formState.cargoCode)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" colspan="2">
+                            <div class="grid grid-cols-12 gap-2">
+                                <div class="col-span-7 border-r border-slate-200 pr-2">
+                                    <span class="r-num">20</span><span class="r-lbl">Rodzaj towaru, opakowanie, plomby</span>
+                                    <div class="r-val min-h-[44px]">${esc(formState.cargoType)}</div>
+                                </div>
+                                <div class="col-span-2 border-r border-slate-200 pr-2 text-center">
+                                    <span class="r-lbl block">Liczba sztuk</span>
+                                    <div class="r-val r-mono mt-2">${esc(formState.packageCount)}</div>
+                                </div>
+                                <div class="col-span-3 text-right">
+                                    <span class="r-num">24</span><span class="r-lbl">Masa brutto / netto</span>
+                                    <div class="r-val r-mono font-bold mt-1">Brutto: ${fmtNum(formState.weightGross)} kg</div>
+                                    <div class="r-mono text-[10px] text-slate-600">Netto: ${fmtNum(formState.weightNet)} kg</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" colspan="2">
+                            <div class="grid grid-cols-12 gap-2">
+                                <div class="col-span-8 border-r border-slate-200 pr-2">
+                                    <span class="r-num">7</span><span class="r-lbl">Instrukcje specjalne, oświadczenia i załączniki [9]</span>
+                                    <div class="r-val">${esc(formState.handlingRequirements)}</div>
+                                    <div class="text-[9.5px] text-slate-600 mt-1">Załączniki: <strong>${esc(formState.attachedDocs)}</strong></div>
+                                </div>
+                                <div class="col-span-4">
+                                    <span class="r-num">22</span><span class="r-lbl">Towary niebezpieczne RID</span>
+                                    <div class="mt-1 p-1.5 rounded border ${formState.isRid ? 'border-amber-500 bg-amber-50 font-bold text-amber-950' : 'border-slate-200 bg-slate-50 text-slate-500'} text-[9.5px] font-mono">
+                                        ${formState.isRid ? `RID: ${esc(formState.ridDetails, 'Podaj nr UN')}` : 'NIE DOTYCZY'}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" colspan="2">
+                            <span class="r-num">25</span><span class="r-lbl">Opłaty przewozowe (${schema.currency}) — Kod płatności [14]: ${esc(formState.paymentCode)}</span>
+                            <div class="grid grid-cols-3 border border-slate-300 mt-1 text-[10.5px]">
+                                <div class="p-1.5 border-r border-slate-300">Koszty przewozu: <strong class="r-mono">${formatCurrency(freight)} ${schema.currency}</strong></div>
+                                <div class="p-1.5 border-r border-slate-300">Opłaty dodatkowe: <strong class="r-mono">${formatCurrency(extra)} ${schema.currency}</strong></div>
+                                <div class="p-1.5 bg-slate-100">RAZEM: <strong class="r-mono">${formatCurrency(total)} ${schema.currency}</strong></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">28</span><span class="r-lbl">Miejsce, data i podpis nadawcy / ucznia</span>
+                            <div class="r-val">Miejsce: <strong>${esc(formState.issuePlace)}</strong> | Data: <strong class="r-mono">${esc(formState.issueDate)}</strong></div>
+                            ${renderStudentSignatureBlockHTML()}
+                        </td>
+                        <td class="wb-cell">
+                            <div class="flex flex-col justify-between h-full">
+                                <span class="r-lbl">Stempel stacji nadania i weryfikacja</span>
+                                <div class="my-auto mx-auto w-32 h-14 border border-dashed border-slate-400 rounded flex items-center justify-center text-[9px] font-mono text-slate-500 text-center">
+                                    DATOWNIK STACJI /<br>POTWIERDZENIE
+                                </div>
+                                <div class="text-[9px] font-mono text-slate-600">
+                                    Wartość [27]: <strong>${esc(formState.declaredValue)}</strong>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </article>`;
+        }
+
+        function renderCIMSheet(sheet, schema, freight, extra, total) {
+            return `
+            <article class="a4-sheet">
+                <div class="border-2 border-slate-900 border-b-0 p-2.5 flex items-center justify-between gap-2 bg-slate-50">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-400 font-mono font-extrabold text-[9.5px]">RL</span>
+                            <span class="text-[9.5px] font-bold uppercase text-slate-500">ROB-LOG • GLV-CIM CONSIGNMENT NOTE</span>
+                        </div>
+                        <h2 class="text-sm font-extrabold text-slate-900 mt-0.5">${sheet.titleEN.toUpperCase()} — ${sheet.titlePL}</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        ${renderBarcodeHTML(formState.barcodeValue || formState.waybillNumber, { height: 32 })}
+                        <div class="text-right">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-slate-900 text-white font-mono font-bold text-base">${sheet.no}</span>
+                            <span class="block text-[8.5px] font-mono text-slate-500 mt-0.5">${sheet.retention}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="wb-table">
+                    <tr>
+                        <td class="wb-cell w-[52%]" rowspan="2">
+                            <span class="r-num">1</span><span class="r-lbl">Consignor (Name, address, country) / Nadawca</span>
+                            <div class="r-val font-bold">${esc(formState.senderName)}</div>
+                            <div class="text-[10px] text-slate-700">${esc(formState.senderAddress)} ${formState.senderCountry ? `— ${esc(formState.senderCountry)}` : ''}</div>
+                            <div class="text-[9px] font-mono text-slate-600 mt-1">Code [2]: ${esc(formState.senderCode)} | Tel: ${esc(formState.senderPhone)} | Ref [8]: ${esc(formState.senderRef)}</div>
+                        </td>
+                        <td class="wb-cell w-[48%]">
+                            <span class="r-num">16</span><span class="r-lbl">Acceptance point [Code 17: ${esc(formState.originStationCode)}]</span>
+                            <div class="r-val font-bold">${esc(formState.originStation)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">10</span><span class="r-lbl">Delivery point [Code 12: ${esc(formState.destinationStationCode)}]</span>
+                            <div class="r-val font-bold">${esc(formState.destinationStation)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" rowspan="2">
+                            <span class="r-num">4</span><span class="r-lbl">Consignee (Name, address, country) / Odbiorca</span>
+                            <div class="r-val font-bold">${esc(formState.receiverName)}</div>
+                            <div class="text-[10px] text-slate-700">${esc(formState.receiverAddress)} ${formState.receiverCountry ? `— ${esc(formState.receiverCountry)}` : ''}</div>
+                            <div class="text-[9px] font-mono text-slate-600 mt-1">Code [5]: ${esc(formState.receiverCode)} | Tel: ${esc(formState.receiverPhone)}</div>
+                        </td>
+                        <td class="wb-cell">
+                            <span class="r-num">13</span><span class="r-lbl">Commercial specifications / Route [60]</span>
+                            <div class="r-val">${esc(formState.route)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">14</span><span class="r-lbl">Tariff / Agreement & Prepayment [59]</span>
+                            <div class="r-val r-mono">${esc(formState.paymentCode)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">7</span><span class="r-lbl">Consignor's declarations / Instrukcje</span>
+                            <div class="r-val">${esc(formState.handlingRequirements)}</div>
+                        </td>
+                        <td class="wb-cell">
+                            <span class="r-num">9</span><span class="r-lbl">Documents attached / Załączniki</span>
+                            <div class="r-val">${esc(formState.attachedDocs)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell bg-slate-50">
+                            <span class="r-num">19</span><span class="r-lbl">Wagon No. / UTI</span>
+                            <div class="r-val r-mono">${esc(formState.wagonNumber)}</div>
+                        </td>
+                        <td class="wb-cell bg-slate-50">
+                            <div class="grid grid-cols-3 gap-1">
+                                <div>
+                                    <span class="r-num">21</span><span class="r-lbl">Except.</span>
+                                    <div class="r-mono text-xs mt-0.5">${formState.isExceptional ? '[ X ] YES' : '[   ] NO'}</div>
+                                </div>
+                                <div>
+                                    <span class="r-num">22</span><span class="r-lbl">RID</span>
+                                    <div class="r-mono text-xs mt-0.5">${formState.isRid ? '[ X ] YES' : '[   ] NO'}</div>
+                                </div>
+                                <div>
+                                    <span class="r-num">23</span><span class="r-lbl">NHM</span>
+                                    <div class="r-mono text-xs mt-0.5">${esc(formState.cargoCode)}</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" colspan="2">
+                            <div class="grid grid-cols-12 gap-2">
+                                <div class="col-span-9 border-r border-slate-200 pr-2">
+                                    <span class="r-num">20</span><span class="r-lbl">Description of the goods, packaging, seals</span>
+                                    <div class="r-val min-h-[40px]">${esc(formState.cargoType)} ${formState.isRid ? `| RID: ${esc(formState.ridDetails)}` : ''}</div>
+                                </div>
+                                <div class="col-span-3 text-right">
+                                    <span class="r-num">24</span><span class="r-lbl">Gross Mass (kg)</span>
+                                    <div class="r-val r-mono font-bold mt-1">${fmtNum(formState.weightGross)} kg</div>
+                                    <div class="text-[9px] text-slate-600">Netto: ${fmtNum(formState.weightNet)} kg | Szt.: ${esc(formState.packageCount)}</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell bg-slate-50/70" colspan="2">
+                            <span class="r-num">49–58</span><span class="r-lbl">CIM Charging Sections — Currency: ${schema.currency}</span>
+                            <div class="grid grid-cols-4 border border-slate-300 bg-white mt-1 text-[10px]">
+                                <div class="p-1.5 border-r border-slate-300">Section [49]: <strong>${esc(formState.originStationCode)} → ${esc(formState.destinationStationCode)}</strong></div>
+                                <div class="p-1.5 border-r border-slate-300">Carriage [58]: <strong class="r-mono">${formatCurrency(freight)} ${schema.currency}</strong></div>
+                                <div class="p-1.5 border-r border-slate-300">Ancillary [56]: <strong class="r-mono">${formatCurrency(extra)} ${schema.currency}</strong></div>
+                                <div class="p-1.5 bg-slate-100">Total CIM: <strong class="r-mono">${formatCurrency(total)} ${schema.currency}</strong></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">66a</span><span class="r-lbl">Contractual carrier / Przewoźnik</span>
+                            <div class="r-val font-semibold">${esc(formState.contractualCarrier)}</div>
+                            <div class="text-[9.5px] mt-1">
+                                <span class="r-num">28</span> Place & date: <strong>${esc(formState.issuePlace)}, ${esc(formState.issueDate)}</strong>
+                            </div>
+                            ${renderStudentSignatureBlockHTML()}
+                        </td>
+                        <td class="wb-cell">
+                            <div class="flex flex-col justify-between h-full">
+                                <div>
+                                    <span class="r-num">69</span><span class="r-lbl">Consignment number / Nr listu</span>
+                                    <div class="r-val r-mono font-bold">${esc(formState.waybillNumber)}</div>
+                                </div>
+                                <div class="text-[9.5px] text-slate-600">
+                                    Other carriers [65]: <strong>${esc(formState.otherCarriers)}</strong>
+                                </div>
+                                <div class="border border-dashed border-slate-300 rounded p-1.5 text-center text-[8.5px] font-mono text-slate-500">
+                                    [71] POTWIERDZENIE ODBIORU / DATA I PODPIS ODBIORCY (Arkusz ${sheet.no} / 5)
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </article>`;
+        }
+
+        function renderCimSmgsFrontSheet(sheet, schema, freight, extra, total) {
+            return `
+            <article class="a4-sheet">
+                <div class="border-2 border-slate-900 border-b-0 grid grid-cols-12 bg-slate-50">
+                    <div class="col-span-4 p-2 border-r border-slate-400 flex flex-col justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 bg-slate-900 text-amber-400 font-mono font-extrabold text-[10px]">RL</span>
+                            <span class="px-1.5 py-0.5 bg-slate-900 text-white font-mono font-bold text-[10px]">ЦИМ/СМГС</span>
+                            <span class="px-1.5 py-0.5 bg-emerald-700 text-white font-mono font-bold text-[10px]">CIM/SMGS</span>
+                        </div>
+                        <div class="text-[8px] leading-tight text-slate-600 mt-1">
+                            ROB-LOG • GLV-CIM/SMGS Appendix 5. Przepisy CIM / SMGS w zależności od odcinka przewozu.
+                        </div>
+                    </div>
+                    <div class="col-span-5 p-2 border-r border-slate-400 flex flex-col justify-center">
+                        <span class="r-num">37</span>
+                        <div class="text-xs font-extrabold text-slate-900 leading-tight mt-0.5">Накладная ЦИМ/СМГС / CIM/SMGS Consignment Note</div>
+                        <div class="text-[11px] font-bold text-emerald-900 mt-0.5">${sheet.titleRU}</div>
+                        <div class="text-[10px] font-semibold text-slate-700">${sheet.titleEN}</div>
+                    </div>
+                    <div class="col-span-3 p-1.5 flex flex-col items-center justify-between text-center bg-white">
+                        ${renderBarcodeHTML(formState.barcodeValue || formState.waybillNumber, { height: 28 })}
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <span class="w-6 h-6 rounded bg-slate-900 text-white font-mono font-extrabold text-xs flex items-center justify-center">${sheet.no}</span>
+                            <span class="text-[8px] font-mono text-slate-600 leading-tight text-left">${sheet.retention}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="wb-table">
+                    <tr>
+                        <td class="wb-cell w-[48%]" rowspan="2">
+                            <div class="flex justify-between">
+                                <div><span class="r-num">1</span><span class="r-lbl">Отправитель / Consignor</span></div>
+                                <div class="text-[8.5px] font-mono">Код/Code [2]: <strong>${esc(formState.senderCode)}</strong></div>
+                            </div>
+                            <div class="r-val font-bold">${esc(formState.senderName)}</div>
+                            <div class="text-[9.5px] text-slate-700">${esc(formState.senderAddress)} ${formState.senderCountry ? `(${esc(formState.senderCountry)})` : ''}</div>
+                            <div class="text-[8.5px] font-mono text-slate-600 mt-1">Тел/Tel: ${esc(formState.senderPhone)} | E-mail: ${esc(formState.senderEmail)}</div>
+                        </td>
+                        <td class="wb-cell w-[52%]">
+                            <span class="r-num">7</span><span class="r-lbl">Заявления отправителя / Consignor's declarations</span>
+                            <div class="r-val">${esc(formState.handlingRequirements)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <span class="r-num">8</span><span class="r-lbl">Ссылка отправителя / Ref.</span>
+                                    <div class="r-val r-mono">${esc(formState.senderRef)}</div>
+                                </div>
+                                <div class="border-l border-slate-200 pl-2">
+                                    <span class="r-num">9</span><span class="r-lbl">Приложенные документы / Docs</span>
+                                    <div class="r-val text-[9.5px]">${esc(formState.attachedDocs)}</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="wb-cell" rowspan="2">
+                            <div class="flex justify-between">
+                                <div><span class="r-num">4</span><span class="r-lbl">Получатель / Consignee</span></div>
+                                <div class="text-[8.5px] font-mono">Код/Code [5]: <strong>${esc(formState.receiverCode)}</strong></div>
+                            </div>
+                            <div class="r-val font-bold">${esc(formState.receiverName)}</div>
+                            <div class="text-[9.5px] text-slate-700">${esc(formState.receiverAddress)} ${formState.receiverCountry ? `(${esc(formState.receiverCountry)})` : ''}</div>
+                            <div class="text-[8.5px] font-mono text-slate-600 mt-1">Тел/Tel: ${esc(formState.receiverPhone)} | E-mail: ${esc(formState.receiverEmail)}</div>
+                        </td>
+                        <td class="wb-cell">
+                            <div class="flex justify-between">
+                                <div><span class="r-num">16</span><span class="r-lbl">Станция отправления / Forwarding station</span></div>
+                                <div class="text-[8.5px] font-mono">[17]: <strong>${esc(formState.originStationCode)}</strong></div>
+                            </div>
+                            <div class="r-val font-bold">${esc(formState.originStation)}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell">
+                            <div class="flex justify-between">
+                                <div><span class="r-num">10</span><span class="r-lbl">Станция назначения / Delivery point</span></div>
+                                <div class="text-[8.5px] font-mono">[12]: <strong>${esc(formState.destinationStationCode)}</strong></div>
+                            </div>
+                            <div class="r-val font-bold">${esc(formState.destinationStation)}</div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">13</span><span class="r-lbl">Коммерческие условия / Commercial specification & Route</span>
+                            <div class="r-val">${esc(formState.route)}</div>
+                            <div class="text-[9px] font-mono text-slate-600 mt-0.5">[14] Оплата/Tariff: <strong>${esc(formState.paymentCode)}</strong></div>
+                        </td>
+                        <td class="wb-cell">
+                            <span class="r-num">18</span><span class="r-lbl">Транзитное фактурирование / Sectional invoicing</span>
+                            <div class="r-val text-[9.5px]">${esc(formState.otherCarriers)}</div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="wb-cell bg-slate-50">
+                            <span class="r-num">19</span><span class="r-lbl">№ вагона / Wagon no. (UTI)</span>
+                            <div class="r-val r-mono font-bold">${esc(formState.wagonNumber)}</div>
+                            <div class="text-[8.5px] font-mono mt-0.5">
+                                <span class="r-num">25</span> Тип / Type:
+                                <strong>${formState.consignmentType === 'wagon' ? '[X] Повагонная / Wagon' : '[X] Контейнерная / Container'}</strong>
+                            </div>
+                        </td>
+                        <td class="wb-cell bg-slate-50">
+                            <div class="grid grid-cols-3 gap-1">
+                                <div class="border-r border-slate-200 pr-1">
+                                    <span class="r-num">21</span><span class="r-lbl">Необычн./Except.</span>
+                                    <div class="r-mono text-[10px] mt-0.5">${formState.isExceptional ? '[ X ] ДА/YES' : '[   ] НЕТ/NO'}</div>
+                                </div>
+                                <div class="border-r border-slate-200 pr-1">
+                                    <span class="r-num">22</span><span class="r-lbl">РИД / RID</span>
+                                    <div class="r-mono text-[10px] mt-0.5">${formState.isRid ? '[ X ] ДА/YES' : '[   ] НЕТ/NO'}</div>
+                                </div>
+                                <div>
+                                    <span class="r-num">23</span><span class="r-lbl">Код НХМ/ГНГ</span>
+                                    <div class="r-mono text-xs font-bold mt-0.5">${esc(formState.cargoCode)}</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="wb-cell" colspan="2">
+                            <div class="grid grid-cols-12 gap-2">
+                                <div class="col-span-8 border-r border-slate-200 pr-2">
+                                    <span class="r-num">20</span><span class="r-lbl">Наименование груза, упаковка, пломбы / Description of the goods</span>
+                                    <div class="r-val min-h-[34px]">${esc(formState.cargoType)} ${formState.isRid ? `| RID/Прил.2: ${esc(formState.ridDetails)}` : ''}</div>
+                                    <div class="text-[9px] font-mono text-slate-600 mt-1">Число мест / No. of packages: <strong>${esc(formState.packageCount)}</strong></div>
+                                </div>
+                                <div class="col-span-4 flex flex-col justify-between text-right">
+                                    <div>
+                                        <span class="r-num">24</span><span class="r-lbl">Масса / Mass (kg)</span>
+                                        <div class="r-val r-mono font-bold">Брутто / Gross: ${fmtNum(formState.weightGross)} kg</div>
+                                        <div class="r-mono text-[9.5px] text-slate-600">Нетто / Net: ${fmtNum(formState.weightNet)} kg</div>
+                                    </div>
+                                    <div class="border-t border-slate-200 pt-1">
+                                        <span class="r-num">27</span><span class="r-lbl">Ценность / Value:</span>
+                                        <span class="r-mono text-[10px]">${esc(formState.declaredValue)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="wb-cell bg-slate-50/60" colspan="2">
+                            <div class="flex items-center justify-between">
+                                <div><span class="r-num">49–61</span><span class="r-lbl">Участки расчёта ЦИМ (Линия A / B) / CIM Charging Sections</span></div>
+                                <span class="text-[8.5px] font-mono text-slate-500">Валюта / Currency: ${schema.currency}</span>
+                            </div>
+                            <div class="grid grid-cols-4 border border-slate-300 bg-white mt-1 text-[9.5px]">
+                                <div class="p-1 border-r border-slate-300">[49] Участок: <strong>${esc(formState.originStationCode)} → ${esc(formState.reconsignmentCode || formState.destinationStationCode)}</strong></div>
+                                <div class="p-1 border-r border-slate-300">[58] Сборы: <strong class="r-mono">${formatCurrency(freight)}</strong></div>
+                                <div class="p-1 border-r border-slate-300">[56] Доп.: <strong class="r-mono">${formatCurrency(extra)}</strong></div>
+                                <div class="p-1 bg-slate-100">Итого: <strong class="r-mono">${formatCurrency(total)} ${schema.currency}</strong></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr class="bg-emerald-50/40">
+                        <td class="wb-cell">
+                            <div class="flex justify-between">
+                                <div><span class="r-num bg-emerald-700">29</span><span class="r-lbl">Место переотправки / Reconsignment point</span></div>
+                                <span class="text-[8.5px] font-mono font-bold text-emerald-900">${esc(formState.trafficDirection)}</span>
+                            </div>
+                            <div class="r-val font-bold text-emerald-950">${esc(formState.reconsignmentPoint)}</div>
+                            <div class="text-[9px] font-mono text-emerald-900">Код / Code: <strong>${esc(formState.reconsignmentCode)}</strong></div>
+                        </td>
+                        <td class="wb-cell">
+                            <span class="r-num">30</span><span class="r-lbl">Место и время переотправки / Point and time of reconsignment</span>
+                            <div class="r-val text-[9px] text-slate-500 italic">(Заполняется перевозчиком в пункте переотправки / Reconsignment stamp)</div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="wb-cell">
+                            <span class="r-num">66a</span><span class="r-lbl">Договорной перевозчик / Contractual carrier</span>
+                            <div class="r-val font-bold">${esc(formState.contractualCarrier)}</div>
+                            <div class="text-[9.5px] mt-1">
+                                <span class="r-num">28</span> Место и дата: <strong>${esc(formState.issuePlace)}, ${esc(formState.issueDate)}</strong>
+                            </div>
+                            ${renderStudentSignatureBlockHTML()}
+                        </td>
+                        <td class="wb-cell">
+                            <div class="flex justify-between items-start mb-1.5">
+                                <div>
+                                    <span class="r-num">69</span><span class="r-lbl">Идентификация отправки / Consignment no.</span>
+                                    <div class="r-val r-mono font-bold">${esc(formState.waybillNumber)}</div>
+                                </div>
+                                <span class="text-[9px] font-mono border border-slate-300 px-1.5 py-0.5 rounded font-bold">Лист ${sheet.no}/6</span>
+                            </div>
+                            <div class="border border-dashed border-slate-300 rounded p-2 text-center text-[8.5px] font-mono text-slate-500">
+                                [70] КАЛЕНДАРНЫЙ ШТЕМПЕЛЬ СТАНЦИИ ОТПРАВЛЕНИЯ / FORWARDING STAMP
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+                <div class="mt-1 flex justify-between text-[8px] font-mono text-slate-400">
+                    <span>ROB-LOG • GLV-CIM/SMGS Appendix 5 | Лист ${sheet.no} (Przód)</span>
+                    <span>Strona ${sheet.no}A</span>
+                </div>
+            </article>`;
+        }
+
+        function renderCimSmgsBackTariffSheet(sheet, schema, freight, extra, total) {
+            return `
+            <article class="a4-sheet">
+                <div class="border-2 border-slate-900 border-b-0 p-2 bg-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="px-1.5 py-0.5 bg-slate-800 text-white font-mono text-[9.5px] font-bold">ОБОРОТНАЯ СТОРОНА / BACK OF SHEET ${sheet.no}</span>
+                        <h3 class="text-xs font-extrabold text-slate-900 mt-0.5">РАСЧЁТ ПРОВОЗНЫХ ПЛАТЕЖЕЙ СМГС / SMGS CHARGING SECTIONS (Графы 73–112, 119)</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${renderBarcodeHTML(formState.barcodeValue || formState.waybillNumber, { height: 24 })}
+                        <div class="text-right font-mono text-[9px]">
+                            <div>Лист / Sheet: <strong>${sheet.no}</strong></div>
+                            <div>Nr: <strong>${esc(formState.waybillNumber)}</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="wb-table text-[8.5px]">
+                    <tr class="bg-slate-50 font-bold text-center">
+                        <td class="wb-cell w-[28%]"><span class="r-num">74–78</span> Провозная плата от — до / Carriage from — to</td>
+                        <td class="wb-cell w-[8%]"><span class="r-num">80</span> Км / Тариф</td>
+                        <td class="wb-cell w-[10%]"><span class="r-num">81</span> Класс / Ставка</td>
+                        <td class="wb-cell w-[12%]"><span class="r-num">83</span> Расчётн. масса (кг)</td>
+                        <td class="wb-cell w-[21%]"><span class="r-num">88</span> Расчёты с отправителем / Consignor</td>
+                        <td class="wb-cell w-[21%]"><span class="r-num">89</span> Расчёты с получателем / Consignee</td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell h-14"><strong>[74]</strong> Od: ${esc(formState.reconsignmentPoint || formState.originStation)}<br>Do: ${esc(formState.destinationStation)}</td>
+                        <td class="wb-cell text-center font-mono">—</td>
+                        <td class="wb-cell text-center font-mono">${esc(formState.cargoCode)}</td>
+                        <td class="wb-cell text-right font-mono font-bold">${fmtNum(formState.weightGross)}</td>
+                        <td class="wb-cell text-right font-mono">${formatCurrency(freight)} ${schema.currency}<br><span class="text-[7.5px] text-slate-500">Dod. [84]: ${formatCurrency(extra)}</span></td>
+                        <td class="wb-cell text-right font-mono">0,00 ${schema.currency}</td>
+                    </tr>
+                    <tr><td class="wb-cell h-11"><strong>[75]</strong> От/From: ______________________<br>До/To: ______________________</td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td></tr>
+                    <tr><td class="wb-cell h-11"><strong>[76]</strong> От/From: ______________________<br>До/To: ______________________</td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td></tr>
+                    <tr><td class="wb-cell h-11"><strong>[77]</strong> От/From: ______________________<br>До/To: ______________________</td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td></tr>
+                    <tr><td class="wb-cell h-11"><strong>[78]</strong> От/From: ______________________<br>До/To: ______________________</td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td><td class="wb-cell"></td></tr>
+                    <tr class="bg-slate-100 font-bold">
+                        <td class="wb-cell" colspan="4"><span class="r-num">106–109</span> ВСЕГО ПЛАТЕЖЕЙ / GRAND TOTAL (Kurs [110]: __________)</td>
+                        <td class="wb-cell text-right font-mono text-xs">${formatCurrency(total)} ${schema.currency}</td>
+                        <td class="wb-cell text-right font-mono text-xs">0,00 ${schema.currency}</td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" colspan="3">
+                            <span class="r-num">107'</span> Всего взыскать с отправителя (słownie / in words):
+                            <div class="h-10 mt-1 border-b border-dotted border-slate-400"></div>
+                            <div class="border-b border-slate-800 h-6 mt-2"></div>
+                            <div class="text-[8px] font-mono text-slate-600 mt-0.5">Podpis / Signature (nadawca / kasjer)</div>
+                        </td>
+                        <td class="wb-cell" colspan="3">
+                            <span class="r-num">109'</span> Всего взыскать с получателя (słownie / in words):
+                            <div class="h-10 mt-1 border-b border-dotted border-slate-400"></div>
+                            <div class="border-b border-slate-800 h-6 mt-2"></div>
+                            <div class="text-[8px] font-mono text-slate-600 mt-0.5">Podpis / Signature (odbiorca / kasjer)</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell" colspan="4">
+                            <span class="r-num">111</span> Отметки о расчётах платежей / Remarks & <span class="r-num">112</span> Дополнительно взыскать:
+                            <div class="h-12 mt-1"></div>
+                        </td>
+                        <td class="wb-cell" colspan="2">
+                            <span class="r-num">119</span> Штемпель станции взвешивания / Stamp of weighing station:
+                            <div class="h-12 mt-1 border border-dashed border-slate-300 rounded flex items-center justify-center text-[8px] text-slate-400">ШТЕМПЕЛЬ / STAMP</div>
+                        </td>
+                    </tr>
+                </table>
+                <div class="mt-2 flex justify-between text-[8px] font-mono text-slate-400">
+                    <span>ROB-LOG • GLV-CIM/SMGS Appendix 5 | Rewers arkusza ${sheet.no}</span>
+                    <span>Strona ${sheet.no}B</span>
+                </div>
+            </article>`;
+        }
+
+        function renderCimSmgsBackEndorsementsSheet(sheet) {
+            return `
+            <article class="a4-sheet">
+                <div class="border-2 border-slate-900 border-b-0 p-2 bg-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="px-1.5 py-0.5 bg-slate-800 text-white font-mono text-[9.5px] font-bold">ОБОРОТНАЯ СТОРОНА / BACK OF SHEET ${sheet.no}</span>
+                        <h3 class="text-xs font-extrabold text-slate-900 mt-0.5">ОТМЕТКИ ЖЕЛЕЗНОЙ ДОРОГИ И ШТЕМПЕЛИ / RAILWAY ENDORSEMENTS & STAMPS (Графы 113–119)</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${renderBarcodeHTML(formState.barcodeValue || formState.waybillNumber, { height: 24 })}
+                        <div class="text-right font-mono text-[9px]">
+                            <div>Лист / Sheet: <strong>${sheet.no}</strong></div>
+                            <div>Nr: <strong>${esc(formState.waybillNumber)}</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="wb-table text-[8.5px]">
+                    <tr>
+                        <td class="wb-cell h-32" colspan="2">
+                            <span class="r-num">113</span><span class="r-lbl">Отметки железной дороги / Railway endorsements</span>
+                            <div class="text-[8px] text-slate-500 mt-1">(Акт вскрытия, замена пломб, изменение маршрута, отцепка вагона / Opening report, replacement of seals, diversion)</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell w-[50%] h-32">
+                            <span class="r-num">114</span><span class="r-lbl">Коммерческий акт СМГС / SMGS formal report</span>
+                            <div class="mt-1.5 space-y-1 text-[9px]">
+                                <div>Akt nr / Report no.: _______________________</div>
+                                <div>Stacja / Station: _______________________</div>
+                                <div class="border-b border-slate-800 h-6 mt-2"></div>
+                                <div class="text-[8px] font-mono text-slate-600">Data / Date & Podpis / Signature</div>
+                            </div>
+                        </td>
+                        <td class="wb-cell w-[50%] h-32">
+                            <span class="r-num">115</span><span class="r-lbl">Удлинение срока доставки СМГС / SMGS extension of transit period</span>
+                            <div class="mt-1.5 space-y-1 text-[9px]">
+                                <div>Stacja / Station: __________________ Kod: _____</div>
+                                <div>Od / From: ______________ Do / To: ______________</div>
+                                <div class="border-b border-slate-800 h-6 mt-2"></div>
+                                <div class="text-[8px] font-mono text-slate-600">Stempel / Podpis</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell h-32" colspan="2">
+                            <span class="r-num">116</span><span class="r-lbl">Штемпель пограничных станций перехода / Frontier station stamps</span>
+                            <div class="grid grid-cols-4 gap-2 mt-2 h-20">
+                                <div class="border border-dashed border-slate-300 rounded flex items-center justify-center text-[8px] text-slate-400">GRANICA 1</div>
+                                <div class="border border-dashed border-slate-300 rounded flex items-center justify-center text-[8px] text-slate-400">GRANICA 2</div>
+                                <div class="border border-dashed border-slate-300 rounded flex items-center justify-center text-[8px] text-slate-400">GRANICA 3</div>
+                                <div class="border border-dashed border-slate-300 rounded flex items-center justify-center text-[8px] text-slate-400">GRANICA 4</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell h-32">
+                            <span class="r-num">117</span><span class="r-lbl">Уведомление получателя о прибытии груза / Notification of arrival</span>
+                            <div class="mt-2 space-y-1 text-[9px]">
+                                <div>Data / Date: ___________________________</div>
+                                <div class="border-b border-slate-800 h-7 mt-3"></div>
+                                <div class="text-[8px] font-mono text-slate-600 mt-1">Podpis / Signature</div>
+                            </div>
+                        </td>
+                        <td class="wb-cell h-32">
+                            <span class="r-num">118</span><span class="r-lbl">Выдача груза получателю / Delivery of the goods to consignee</span>
+                            <div class="mt-1.5 text-[9px]">
+                                <div>Odbiorca / Consignee: <strong>${esc(formState.receiverName)}</strong></div>
+                                <div class="border-b border-slate-800 h-7 mt-3"></div>
+                                <div class="text-[8px] font-mono text-slate-600 mt-1">Podpis odbiorcy i data / Consignee signature & Date</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="wb-cell h-16" colspan="2">
+                            <span class="r-num">119</span><span class="r-lbl">Штемпель станции взвешивания / Stamp of the weighing station</span>
+                        </td>
+                    </tr>
+                </table>
+                <div class="mt-2 flex justify-between text-[8px] font-mono text-slate-400">
+                    <span>ROB-LOG • GLV-CIM/SMGS Appendix 5 | Rewers arkusza ${sheet.no}</span>
+                    <span>Strona ${sheet.no}B</span>
+                </div>
+            </article>`;
+        }
+
+        /**
+         * ============================================================================
+         * 8. WALIDACJA, KOD KRESKOWY, JSON, DRUK I NARZĘDZIA POMOCNICZE
+         * ============================================================================
+         */
+        function updateValidationStatus() {
+            const checks = [
+                { label: 'Nadawca [1]', ok: Boolean(formState.senderName && formState.senderAddress) },
+                { label: 'Odbiorca [4]', ok: Boolean(formState.receiverName && formState.receiverAddress) },
+                { label: 'Stacje [10,16]', ok: Boolean(formState.originStation && formState.destinationStation) },
+                { label: 'Wagon i NHM [19,23]', ok: Boolean(formState.wagonNumber && formState.cargoCode) },
+                { label: 'Towar i Masa [20,24]', ok: Boolean(formState.cargoType && formState.weightGross) },
+                { label: 'Podpis ucznia', ok: Boolean(formState.studentNormalSignature || formState.studentHandSignatureDataUrl) }
+            ];
+
+            const passed = checks.filter(c => c.ok).length;
+            const pct = Math.round((passed / checks.length) * 100);
+
+            const prog = document.getElementById('validation-progress');
+            const badge = document.getElementById('validation-badge');
+            prog.style.width = `${pct}%`;
+            badge.textContent = `${pct}%`;
+
+            prog.className = `h-full transition-all duration-300 rounded-full ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`;
+            badge.className = `px-2.5 py-0.5 text-xs font-bold rounded-full ${pct === 100 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`;
+
+            document.getElementById('validation-checklist').innerHTML = checks.map(c => `
+                <div class="flex items-center gap-1.5 ${c.ok ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${c.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'}">${c.ok ? '✓' : '•'}</span>
+                    <span class="truncate">${c.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function syncBarcodeFromWaybill() {
+            const sourceVal = formState.waybillNumber || formState.wagonNumber || formState.reconsignmentCode;
+            if (!sourceVal) {
+                showToast('Najpierw wpisz numer listu, wagonu lub kod punktu.', 'error');
+                return;
+            }
+            formState.barcodeValue = String(sourceVal).replace(/\s+/g, '');
+            document.getElementById('barcode-source-select').value = 'waybill';
+            syncStateToInputs();
+            renderDocuments();
+            showToast('Zaktualizowano kod kreskowy Code 128.', 'success');
+        }
+
+        function applyBarcodeSource(src) {
+            if (src === 'waybill') {
+                formState.barcodeValue = String(formState.waybillNumber || '').replace(/\s+/g, '');
+            } else if (src === 'wagon') {
+                formState.barcodeValue = String(formState.wagonNumber || '').replace(/\s+/g, '');
+            } else if (src === 'reconsignment') {
+                formState.barcodeValue = String(formState.reconsignmentCode || '').replace(/\s+/g, '');
+            }
+            syncStateToInputs();
+            renderDocuments();
+        }
+
+        function exportJSON() {
+            const payload = {
+                app: 'Generator Kolejowych Listów Przewozowych ROB-LOG',
+                badge: 'RL',
+                mode: currentMode,
+                taskId: currentTaskId,
+                exportedAt: new Date().toISOString(),
+                data: formState
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rob-log-${currentMode.toLowerCase()}-${currentTaskId}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Zapisano pracę ucznia do pliku JSON.', 'success');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    formState = { ...emptyState, ...(parsed.data || parsed) };
+                    if (parsed.taskId) {
+                        currentTaskId = parsed.taskId;
+                        populateTaskDropdown();
+                        const found = STUDENT_TASKS_17.find(t => t.id === currentTaskId);
+                        if (found) renderExerciseCard(found);
+                    }
+                    if (parsed.mode && DOCUMENT_SCHEMAS[parsed.mode]) {
+                        switchDocumentMode(parsed.mode, true);
+                    }
+                    syncStateToInputs();
+                    renderDocuments();
+                    showToast('Wczytano dane z pliku JSON.', 'success');
+                } catch (err) {
+                    showToast('Nieprawidłowy plik JSON.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function printWaybill() {
+            window.print();
+        }
+
+        function toggleSchemaModal(show) {
+            const modal = document.getElementById('schema-inspector-modal');
+            if (show) {
+                document.getElementById('modal-schema-code').textContent = currentMode;
+                document.getElementById('modal-schema-json').textContent = JSON.stringify({
+                    activeSchema: DOCUMENT_SCHEMAS[currentMode],
+                    tasksCount: STUDENT_TASKS_17.length,
+                    reconsignmentPointsCount: RECONSIGNMENT_POINTS.length
+                }, null, 2);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function switchMobileView(view) {
+            const formCol = document.getElementById('form-column');
+            const previewCol = document.getElementById('preview-column');
+            const btnForm = document.getElementById('mob-btn-form');
+            const btnPreview = document.getElementById('mob-btn-preview');
+            if (view === 'form') {
+                formCol.classList.remove('hidden');
+                previewCol.classList.add('hidden');
+                btnForm.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm';
+                btnPreview.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+            } else {
+                formCol.classList.add('hidden');
+                previewCol.classList.remove('hidden');
+                btnPreview.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm';
+                btnForm.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const border = type === 'success' ? 'border-emerald-500' : type === 'error' ? 'border-rose-500' : 'border-amber-500';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl bg-slate-900 text-white border-l-4 ${border} shadow-xl text-xs font-medium transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3200);
+        }
+
+        function esc(val, fallback = '—') {
+            if (val === undefined || val === null || String(val).trim() === '') return fallback;
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function fmtNum(val) {
+            const n = parseFloat(val);
+            return isNaN(n) ? '0' : n.toLocaleString('pl-PL');
+        }
+
+        function formatCurrency(val) {
+            const n = parseFloat(val) || 0;
+            return n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    </script>
+</body>
+</html>

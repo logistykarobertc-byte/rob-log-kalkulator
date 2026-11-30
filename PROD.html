@@ -772,22 +772,23 @@
     }
 
     function checkT2() {
-      const v = parseNonNegInt(document.getElementById("t2-inp").value);
+      const raw = document.getElementById("t2-inp").value.trim();
+      const v = parseNonNegFloat(raw);
       const m = document.getElementById("t2-msg");
       const expectedEpq = Math.round(Math.sqrt((2 * 50 * 400) / (2 * (1 - 50 / 200))));
-      m.className = "feedback show " + (v === expectedEpq ? "ok" : "err");
-      m.textContent = v === expectedEpq ? "Poprawnie — wynik obliczeń z wzoru EPQ jest prawidłowy." : "Niepoprawnie — podstaw dane do wzoru EPQ i zaokrąglij do pełnych sztuk.";
+      const isOk = raw !== "" && Math.abs(v - expectedEpq) < 0.01;
+      m.className = "feedback show " + (isOk ? "ok" : "err");
+      m.textContent = isOk
+        ? "Poprawnie — wynik obliczeń z wzoru EPQ wynosi 163 szt."
+        : "Niepoprawnie — oblicz pierwiastek z (2 · 50 · 400) / [2 · (1 − 50/200)] i podaj wynik w pełnych sztukach.";
     }
 
     function checkT3() {
-      const S = parseNonNegFloat(document.getElementById("inp-S").value);
-      const H = parseNonNegFloat(document.getElementById("inp-H").value);
-      const p = parseNonNegFloat(document.getElementById("inp-p").value) || 250;
-      const r = calcMethod("MANUAL", S, H, p, demand, manualLots);
+      const r = calcMethod("MANUAL", 300, 2, 250, DEFAULT_DEMAND, manualLots);
       const m = document.getElementById("t3-msg");
       const ok = r.shortages === 0 && r.maxLot <= 180 && r.totalCost <= 2200;
       m.className = "feedback show " + (ok ? "ok" : "err");
-      m.textContent = `Koszt całkowity: ${r.totalCost} zł, maks. partia: ${r.maxLot} szt., braki: ${r.shortages} szt. ${ok ? "— cel osiągnięty!" : "— sprawdź ograniczenia."}`;
+      m.textContent = `Koszt całkowity (dla S=300 zł, H=2 zł): ${r.totalCost} zł, maks. partia: ${r.maxLot} szt., braki: ${r.shortages} szt. ${ok ? "— cel osiągnięty!" : "— sprawdź ograniczenia."}`;
     }
 
     async function submitReportByEmail() {

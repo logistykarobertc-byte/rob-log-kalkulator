@@ -2761,7 +2761,10 @@
                 return;
             }
 
+            renderDocuments();
+
             const renderTarget = document.getElementById('sheets-render-target');
+            const previewCol = document.getElementById('preview-column');
             if (!renderTarget || !renderTarget.innerHTML.trim()) {
                 showToast('Brak arkuszy do wygenerowania PDF.', 'error');
                 return;
@@ -2771,38 +2774,96 @@
             const fileName = `list-${currentMode.toLowerCase()}-${safeWaybill}.pdf`;
             const isHeavyDoc = currentMode === 'CIM_SMGS';
 
+            const prevColHidden = previewCol ? previewCol.classList.contains('hidden') : false;
+            const prevColStyle = previewCol ? previewCol.getAttribute('style') || '' : '';
+            if (previewCol && prevColHidden) {
+                previewCol.classList.remove('hidden');
+                previewCol.style.position = 'fixed';
+                previewCol.style.left = '-10000px';
+                previewCol.style.top = '0';
+                previewCol.style.width = '215mm';
+                previewCol.style.height = 'auto';
+                previewCol.style.opacity = '1';
+                previewCol.style.pointerEvents = 'none';
+            }
+
+            // UWAGA: html2canvas pomija treść przy opacity < 0.05; używamy opacity: 1 poza ekranem (-10000px)
             const tempWrapper = document.createElement('div');
             tempWrapper.style.position = 'fixed';
-            tempWrapper.style.left = '0';
+            tempWrapper.style.left = '-10000px';
             tempWrapper.style.top = '0';
             tempWrapper.style.width = '210mm';
             tempWrapper.style.background = '#ffffff';
-            tempWrapper.style.zIndex = '-1';
-            tempWrapper.style.opacity = '0.01';
+            tempWrapper.style.opacity = '1';
             tempWrapper.style.pointerEvents = 'none';
-            tempWrapper.innerHTML = renderTarget.innerHTML;
-            document.body.appendChild(tempWrapper);
+            tempWrapper.style.overflow = 'visible';
 
-            // Upewnij się, że wszystkie arkusze są widoczne w klonie do PDF
-            tempWrapper.querySelectorAll('.a4-sheet').forEach(sheet => {
-                sheet.classList.remove('hidden');
-                sheet.style.display = 'block';
-                sheet.style.visibility = 'visible';
+            const sourceSheets = Array.from(renderTarget.querySelectorAll('.a4-sheet'));
+            const clonedSheets = (sourceSheets.length ? sourceSheets : [renderTarget]).map(node => {
+                const clone = node.cloneNode(true);
+                clone.classList.remove('hidden');
+                clone.style.display = 'block';
+                clone.style.visibility = 'visible';
+                clone.style.opacity = '1';
+                clone.style.boxShadow = 'none';
+                clone.style.margin = '0';
+                return clone;
             });
 
-            // Poczekaj na wyrenderowanie obrazów (np. podpisu odręcznego) i layoutu
+            clonedSheets.forEach(c => tempWrapper.appendChild(c));
+            document.body.appendChild(tempWrapper);
+
+            // Odtwórz podpis odręczny na sklonowanym canvasie (jeśli istnieje)
+            const origCanvas = document.getElementById('student-signature-canvas');
+            const clonedCanvases = Array.from(tempWrapper.querySelectorAll('canvas'));
+            if (origCanvas && clonedCanvases.length) {
+                clonedCanvases.forEach(c => {
+                    const cctx = c.getContext('2d');
+                    if (cctx) {
+                        cctx.clearRect(0, 0, c.width, c.height);
+                        cctx.drawImage(origCanvas, 0, 0, c.width, c.height);
+                    }
+                });
+            }
+
             const imgs = Array.from(tempWrapper.querySelectorAll('img'));
             await Promise.all(imgs.map(img => {
-                if (img.complete) return Promise.resolve();
+                if (img.complete && img.naturalWidth > 0) return Promise.resolve();
                 return new Promise(res => {
                     img.addEventListener('load', res, { once: true });
                     img.addEventListener('error', res, { once: true });
+                    setTimeout(res, 700);
                 });
             }));
             await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-            const sheets = Array.from(tempWrapper.querySelectorAll('.a4-sheet'));
-            const captureSource = sheets.length ? sheets : [tempWrapper];
+            const captureSource = clonedSheets.length ? clonedSheets : [tempWrapper];
+
+            function isCanvasMostlyBlank(canvasEl) {
+                try {
+                    const ctx = canvasEl.getContext('2d');
+                    const w = canvasEl.width;
+                    const h = canvasEl.height;
+                    if (!ctx || w === 0 || h === 0) return true;
+                    const stepX = Math.max(1, Math.floor(w / 60));
+                    const stepY = Math.max(1, Math.floor(h / 80));
+                    let nonWhite = 0;
+                    for (let y = 0; y < h; y += stepY) {
+                        const row = ctx.getImageData(0, y, w, 1).data;
+                        for (let x = 0; x < w; x += stepX) {
+                            const idx = x * 4;
+                            const r = row[idx], g = row[idx + 1], b = row[idx + 2], a = row[idx + 3];
+                            if (a > 10 && (r < 248 || g < 248 || b < 248)) {
+                                nonWhite++;
+                                if (nonWhite >= 12) return false;
+                            }
+                        }
+                    }
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
 
             try {
                 if (btn) btn.disabled = true;
@@ -2812,12 +2873,13 @@
                 const jsPdfCtor = window.jspdf?.jsPDF || window.jsPDF;
 
                 let pdfDataUri = '';
+                let hasAnyNonBlankPage = false;
 
                 if (typeof html2canvasLib === 'function' && typeof jsPdfCtor === 'function') {
                     const pdf = new jsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
                     const pageW = 210;
                     const pageH = 297;
-                    const scaleVal = isHeavyDoc ? 1.35 : 1.65;
+                    const scaleVal = isHeavyDoc ? 1.35 : 1.6;
                     const imgQual = isHeavyDoc ? 0.86 : 0.92;
 
                     for (let i = 0; i < captureSource.length; i++) {
@@ -2827,14 +2889,25 @@
                             useCORS: true,
                             allowTaint: true,
                             backgroundColor: '#ffffff',
+                            windowWidth: 900,
                             logging: false
                         });
+                        if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                            throw new Error('Wygenerowany obraz strony PDF jest pusty.');
+                        }
+                        if (!isCanvasMostlyBlank(canvas)) {
+                            hasAnyNonBlankPage = true;
+                        }
                         const imgData = canvas.toDataURL('image/jpeg', imgQual);
                         if (i > 0) pdf.addPage();
                         const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
                         const renderW = canvas.width * ratio;
                         const renderH = canvas.height * ratio;
                         pdf.addImage(imgData, 'JPEG', 0, 0, renderW, renderH, undefined, 'FAST');
+                    }
+
+                    if (!hasAnyNonBlankPage) {
+                        throw new Error('Wygenerowane strony PDF są puste (białe).');
                     }
                     pdfDataUri = pdf.output('datauristring');
                 } else {
@@ -2843,7 +2916,7 @@
                             margin: 0,
                             filename: fileName,
                             image: { type: 'jpeg', quality: isHeavyDoc ? 0.88 : 0.94 },
-                            html2canvas: { scale: isHeavyDoc ? 1.4 : 1.75, useCORS: true, backgroundColor: '#ffffff' },
+                            html2canvas: { scale: isHeavyDoc ? 1.4 : 1.7, useCORS: true, backgroundColor: '#ffffff', windowWidth: 900 },
                             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
                         })
                         .from(tempWrapper)
@@ -2852,8 +2925,8 @@
 
                 const commaIdx = pdfDataUri.indexOf(',');
                 const pdfBase64 = commaIdx >= 0 ? pdfDataUri.slice(commaIdx + 1) : '';
-                if (!pdfBase64) {
-                    throw new Error('Nie udało się zakodować pliku PDF.');
+                if (!pdfBase64 || pdfBase64.length < 400) {
+                    throw new Error('Nie udało się zakodować niepustego pliku PDF.');
                 }
 
                 const response = await fetch(APPS_SCRIPT_WEBHOOK_URL, {
@@ -2890,6 +2963,10 @@
                 showToast('Błąd wysyłki PDF: ' + (err.message || 'nieznany błąd'), 'error');
             } finally {
                 tempWrapper.remove();
+                if (previewCol && prevColHidden) {
+                    previewCol.classList.add('hidden');
+                    previewCol.setAttribute('style', prevColStyle);
+                }
                 if (btn) btn.disabled = false;
             }
         }

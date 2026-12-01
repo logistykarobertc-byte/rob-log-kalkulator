@@ -680,7 +680,7 @@
     border-bottom: none;
   }
 
-  /* Powiększona czcionka wyłącznie w pozycjach towarowych (+1 pt) */
+  /* Powiększona czcionka wyłącznie w pozycjach towarowych */
   .cmr-goods-inp {
     width: 100%;
     height: 100%;
@@ -1613,7 +1613,11 @@
 
   function toNum(v) {
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
-    const n = parseFloat(String(v || "").replace(/\s+/g, "").replace(",", "."));
+    const cleaned = String(v || "")
+      .replace(/kg|m³|m3|pln|eur/gi, "")
+      .replace(/\s+/g, "")
+      .replace(",", ".");
+    const n = parseFloat(cleaned);
     return Number.isFinite(n) ? n : 0;
   }
 
@@ -1686,10 +1690,10 @@
   window.updateCargoVal = function(index, key, val) {
     if (!appState.cargo[index]) return;
     appState.cargo[index][key] = val;
-    refreshCargoTotals();
     document.querySelectorAll(`[data-cg-r="${index}"][data-cg-c="${key}"]`).forEach((el) => {
       if (el.value !== val) el.value = val;
     });
+    refreshCargoTotals();
     runAutoFit();
   };
 
@@ -1702,9 +1706,12 @@
     });
     const wStr = fmtNum(w) + " kg";
     const vStr = fmtNum(v) + " m³";
-    document.getElementById("sumCargoCount").textContent = String(appState.cargo.length);
-    document.getElementById("sumCargoWeight").textContent = wStr;
-    document.getElementById("sumCargoVol").textContent = vStr;
+    const sumCountEl = document.getElementById("sumCargoCount");
+    const sumWeightEl = document.getElementById("sumCargoWeight");
+    const sumVolEl = document.getElementById("sumCargoVol");
+    if (sumCountEl) sumCountEl.textContent = String(appState.cargo.length);
+    if (sumWeightEl) sumWeightEl.textContent = wStr;
+    if (sumVolEl) sumVolEl.textContent = vStr;
     document.querySelectorAll("[data-sum-weight]").forEach((el) => { el.textContent = wStr; });
     document.querySelectorAll("[data-sum-vol]").forEach((el) => { el.textContent = vStr; });
   }
@@ -1721,35 +1728,35 @@
         <div class="row-2">
           <div class="inp-box">
             <label>6. Cechy i numery</label>
-            <input type="text" value="${esc(row.marks)}" oninput="updateCargoVal(${i}, 'marks', this.value)" />
+            <input type="text" data-cg-r="${i}" data-cg-c="marks" value="${esc(row.marks)}" oninput="updateCargoVal(${i}, 'marks', this.value)" onchange="updateCargoVal(${i}, 'marks', this.value)" />
           </div>
           <div class="inp-box">
             <label>7. Ilość sztuk</label>
-            <input type="text" value="${esc(row.qty)}" oninput="updateCargoVal(${i}, 'qty', this.value)" />
+            <input type="text" data-cg-r="${i}" data-cg-c="qty" value="${esc(row.qty)}" oninput="updateCargoVal(${i}, 'qty', this.value)" onchange="updateCargoVal(${i}, 'qty', this.value)" />
           </div>
         </div>
         <div class="row-2">
           <div class="inp-box">
             <label>8. Sposób opakowania</label>
-            <input type="text" value="${esc(row.pack)}" oninput="updateCargoVal(${i}, 'pack', this.value)" />
+            <input type="text" data-cg-r="${i}" data-cg-c="pack" value="${esc(row.pack)}" oninput="updateCargoVal(${i}, 'pack', this.value)" onchange="updateCargoVal(${i}, 'pack', this.value)" />
           </div>
           <div class="inp-box">
             <label>9. Rodzaj towaru</label>
-            <input type="text" value="${esc(row.goods)}" oninput="updateCargoVal(${i}, 'goods', this.value)" />
+            <input type="text" data-cg-r="${i}" data-cg-c="goods" value="${esc(row.goods)}" oninput="updateCargoVal(${i}, 'goods', this.value)" onchange="updateCargoVal(${i}, 'goods', this.value)" />
           </div>
         </div>
         <div class="row-3">
           <div class="inp-box">
             <label>10. Nr statystyczny</label>
-            <input type="text" value="${esc(row.stat)}" oninput="updateCargoVal(${i}, 'stat', this.value)" />
+            <input type="text" data-cg-r="${i}" data-cg-c="stat" value="${esc(row.stat)}" oninput="updateCargoVal(${i}, 'stat', this.value)" onchange="updateCargoVal(${i}, 'stat', this.value)" />
           </div>
           <div class="inp-box">
             <label>11. Waga brutto (kg)</label>
-            <input type="text" value="${esc(row.weight)}" oninput="updateCargoVal(${i}, 'weight', this.value)" />
+            <input type="text" data-cg-r="${i}" data-cg-c="weight" value="${esc(row.weight)}" oninput="updateCargoVal(${i}, 'weight', this.value)" onchange="updateCargoVal(${i}, 'weight', this.value)" />
           </div>
           <div class="inp-box">
             <label>12. Objętość (m³)</label>
-            <input type="text" value="${esc(row.vol)}" oninput="updateCargoVal(${i}, 'vol', this.value)" />
+            <input type="text" data-cg-r="${i}" data-cg-c="vol" value="${esc(row.vol)}" oninput="updateCargoVal(${i}, 'vol', this.value)" onchange="updateCargoVal(${i}, 'vol', this.value)" />
           </div>
         </div>
       </div>
@@ -1767,13 +1774,13 @@
 
     const rowsHtml = appState.cargo.map((row, i) => `
       <tr>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="marks" oninput="updateCargoVal(${i}, 'marks', this.value)">${esc(row.marks)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="qty" oninput="updateCargoVal(${i}, 'qty', this.value)">${esc(row.qty)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="pack" oninput="updateCargoVal(${i}, 'pack', this.value)">${esc(row.pack)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="goods" oninput="updateCargoVal(${i}, 'goods', this.value)">${esc(row.goods)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="stat" oninput="updateCargoVal(${i}, 'stat', this.value)">${esc(row.stat)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="weight" oninput="updateCargoVal(${i}, 'weight', this.value)">${esc(row.weight)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="vol" oninput="updateCargoVal(${i}, 'vol', this.value)">${esc(row.vol)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="marks" oninput="updateCargoVal(${i}, 'marks', this.value)" onchange="updateCargoVal(${i}, 'marks', this.value)">${esc(row.marks)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="qty" oninput="updateCargoVal(${i}, 'qty', this.value)" onchange="updateCargoVal(${i}, 'qty', this.value)">${esc(row.qty)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="pack" oninput="updateCargoVal(${i}, 'pack', this.value)" onchange="updateCargoVal(${i}, 'pack', this.value)">${esc(row.pack)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="goods" oninput="updateCargoVal(${i}, 'goods', this.value)" onchange="updateCargoVal(${i}, 'goods', this.value)">${esc(row.goods)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="stat" oninput="updateCargoVal(${i}, 'stat', this.value)" onchange="updateCargoVal(${i}, 'stat', this.value)">${esc(row.stat)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="weight" oninput="updateCargoVal(${i}, 'weight', this.value)" onchange="updateCargoVal(${i}, 'weight', this.value)">${esc(row.weight)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="11.2" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="vol" oninput="updateCargoVal(${i}, 'vol', this.value)" onchange="updateCargoVal(${i}, 'vol', this.value)">${esc(row.vol)}</textarea></td>
       </tr>
     `).join("");
 
@@ -1964,6 +1971,7 @@
     `).join("");
 
     wireInputs();
+    refreshCargoTotals();
     runAutoFit();
   }
 
@@ -2590,6 +2598,7 @@
     initPad("padCmr", "cmrSig");
     initPad("padOrder", "orderSig");
     wireInputs();
+    refreshCargoTotals();
     runAutoFit();
   }
 

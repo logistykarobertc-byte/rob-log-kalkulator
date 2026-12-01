@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>CMR &amp; Zlecenie Transportowe — Generator Edukacyjny</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='8' y='20' width='28' height='18' rx='3' fill='%2338bdf8'/%3E%3Cpath d='M38 24h10l6 7v7H38V24z' fill='%23f8fafc'/%3E%3Crect x='41' y='27' width='6' height='5' rx='1' fill='%230f172a'/%3E%3Ccircle cx='18' cy='42' r='5.5' fill='%23e2e8f0' stroke='%230f172a' stroke-width='2'/%3E%3Ccircle cx='46' cy='42' r='5.5' fill='%23e2e8f0' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   :root {
     --bg-app: #eef2f6;
@@ -143,6 +144,11 @@
     background: #f8fafc;
   }
 
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
   .btn-primary {
     background: var(--brand);
     border-color: var(--brand);
@@ -151,6 +157,16 @@
 
   .btn-primary:hover {
     background: #172e6e;
+  }
+
+  .btn-success {
+    background: #15803d;
+    border-color: #15803d;
+    color: #ffffff;
+  }
+
+  .btn-success:hover {
+    background: #166534;
   }
 
   .btn-danger {
@@ -172,7 +188,7 @@
   /* Główny układ: formularz po lewej + podgląd A4 po prawej */
   .main-grid {
     display: grid;
-    grid-template-columns: 430px 1fr;
+    grid-template-columns: 435px 1fr;
     gap: 18px;
     padding: 16px 18px 28px;
     align-items: start;
@@ -201,6 +217,35 @@
     padding: 10px;
     margin-bottom: 11px;
     background: #f8fafc;
+  }
+
+  .mail-box {
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 11px;
+    background: #f0fdf4;
+  }
+
+  .doc-choice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+
+  .doc-choice-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
   }
 
   .sec-head {
@@ -252,6 +297,13 @@
     font-family: Arial, Helvetica, sans-serif;
     background: #ffffff;
     color: #0f172a;
+  }
+
+  .inp-box input[readonly] {
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 700;
+    cursor: not-allowed;
   }
 
   .inp-box textarea {
@@ -550,15 +602,16 @@
     font-weight: 800;
   }
 
+  /* Zmniejszona czcionka w polach CMR */
   .cmr-val {
     width: 100%;
     border: none;
     background: transparent;
     color: #0f172a;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
+    font-size: 7.8pt;
     font-weight: 600;
-    line-height: 1.14;
+    line-height: 1.15;
     resize: none;
     outline: none;
     padding: 0;
@@ -635,13 +688,13 @@
     border: none;
     background: transparent;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
+    font-size: 7.8pt;
     font-weight: 600;
     color: #0f172a;
     resize: none;
     outline: none;
     padding: 0;
-    line-height: 1.14;
+    line-height: 1.15;
   }
 
   /* Pasek ADR + suma masy i objętości */
@@ -672,7 +725,7 @@
     border: none;
     border-bottom: 1px dotted var(--accent-cmr);
     background: transparent;
-    font-size: 9pt;
+    font-size: 7.6pt;
     font-weight: 700;
     color: #0f172a;
     outline: none;
@@ -743,7 +796,7 @@
     width: 100%;
     border: none;
     background: transparent;
-    font-size: 7.8pt;
+    font-size: 7.2pt;
     font-weight: 700;
     color: #0f172a;
     outline: none;
@@ -949,6 +1002,77 @@
     color: #475569;
   }
 
+  /* Powiadomienia toast */
+  .toast-wrap {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast-item {
+    background: #0f172a;
+    color: #ffffff;
+    border-left: 4px solid #38bdf8;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+  }
+
+  .toast-item.ok { border-left-color: #22c55e; }
+  .toast-item.err { border-left-color: #ef4444; }
+
+  /* Modal potwierdzenia pojedynczego dokumentu */
+  .confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .confirm-backdrop.open {
+    display: flex;
+  }
+
+  .confirm-card {
+    background: #ffffff;
+    border-radius: 10px;
+    max-width: 430px;
+    width: 100%;
+    padding: 18px;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.3);
+    border: 1px solid #cbd5e1;
+  }
+
+  .confirm-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .confirm-text {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.4;
+  }
+
+  .confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
   /* Druk / PDF */
   @media print {
     @page {
@@ -967,7 +1091,9 @@
 
     .top-brand-bar,
     .nav-bar,
-    .form-panel {
+    .form-panel,
+    .toast-wrap,
+    .confirm-backdrop {
       display: none !important;
     }
 
@@ -1003,6 +1129,20 @@
 </head>
 <body>
 
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- Modal potwierdzenia wysyłki tylko jednego dokumentu -->
+  <div id="singleDocConfirmModal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="confirm-card">
+      <h3 id="confirmModalTitle" class="confirm-title">Potwierdzenie wyboru dokumentu</h3>
+      <p id="confirmModalDesc" class="confirm-text"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn" onclick="resolveSingleDocConfirm(false)">Anuluj</button>
+        <button type="button" class="btn btn-success" onclick="resolveSingleDocConfirm(true)">Tak, wyślij tylko ten</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Pasek logo -->
   <div class="top-brand-bar">
     <div class="brand-left">
@@ -1021,7 +1161,7 @@
         <div class="brand-meta">Format A4 • Konwencyjny układ CMR (rubryki 1–24) + Zlecenie</div>
       </div>
     </div>
-    <div class="brand-meta">Podgląd na żywo • Druk / Zapis do PDF</div>
+    <div class="brand-meta">Podgląd na żywo • Druk / Zapis do PDF / E-mail</div>
   </div>
 
   <!-- Pasek nawigacji -->
@@ -1040,6 +1180,7 @@
         <option value="4">Egzemplarz 4 — Rozliczeniowy</option>
       </select>
       <button type="button" class="btn btn-danger" onclick="resetActiveForm()">Wyczyść formularz</button>
+      <button type="button" id="topSendMailBtn" class="btn btn-success" onclick="sendSelectedDocumentsEmail()">Wyślij PDF e-mailem</button>
       <button type="button" class="btn btn-primary" onclick="window.print()">Drukuj / Zapisz PDF</button>
     </div>
   </div>
@@ -1047,6 +1188,37 @@
   <div class="main-grid">
     <!-- Lewy panel formularza -->
     <aside class="form-panel">
+      <!-- Sekcja wyboru dokumentów i wysyłki e-mail (wspólna dla CMR i Zlecenia) -->
+      <div class="mail-box">
+        <div class="sec-head"><span>Wybór dokumentów i wysyłka e-mail</span></div>
+        <div class="inp-box">
+          <label>Które dokumenty wygenerować i wysłać?</label>
+          <div class="doc-choice-row">
+            <label class="doc-choice-lbl">
+              <input type="checkbox" id="chkDocCmr" checked onchange="onDocChoiceChange()" />
+              <span>List przewozowy CMR</span>
+            </label>
+            <label class="doc-choice-lbl">
+              <input type="checkbox" id="chkDocOrder" onchange="onDocChoiceChange()" />
+              <span>Zlecenie transportowe</span>
+            </label>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="inp-box">
+            <label for="studentMailInput">E-mail ucznia (kopia) *</label>
+            <input type="email" id="studentMailInput" placeholder="uczen@szkola.pl" />
+          </div>
+          <div class="inp-box">
+            <label for="lockedTeacherMailInput">Odbiorca (zablokowany)</label>
+            <input type="text" id="lockedTeacherMailInput" value="logistyka.robert.c@gmail.com" readonly tabindex="-1" aria-readonly="true" />
+          </div>
+        </div>
+        <button type="button" id="panelSendMailBtn" class="btn btn-success" style="width:100%;margin-top:4px;padding:7px 10px;" onclick="sendSelectedDocumentsEmail()">
+          Wyślij PDF na e-mail ucznia i logistyka.robert.c@gmail.com
+        </button>
+      </div>
+
       <!-- Formularz CMR -->
       <div id="formCmr">
         <h2 class="panel-title">Dane listu przewozowego CMR</h2>
@@ -1330,6 +1502,10 @@
 
 <script>
 (function() {
+  const APPS_SCRIPT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzvF1EJEVwYJ2xZZc6VyCy1tSIP36GOqMJNxzPJRsMRITMiU9jkbLYBpeRRwktyG4hLkQ/exec";
+  const APPS_SCRIPT_SHARED_TOKEN = "ROB-LOG-2026-SECRET";
+  const LOCKED_TEACHER_EMAIL = "logistyka.robert.c@gmail.com";
+
   const COPIES = [
     { n: 1, cls: "egz-1", name: "EGZEMPLARZ DLA NADAWCY", desc: "Exemplar für den Absender • Copy for sender" },
     { n: 2, cls: "egz-2", name: "EGZEMPLARZ DLA ODBIORCY", desc: "Exemplar für den Empfänger • Copy for consignee" },
@@ -1344,6 +1520,7 @@
   const appState = {
     mode: "cmr",
     copyFilter: "all",
+    studentEmail: "",
     cmr: {
       cmr_no: "",
       cmr_1: "",
@@ -1405,6 +1582,21 @@
     orderSig: ""
   };
 
+  let singleDocConfirmResolver = null;
+
+  function showToast(msg, kind = "info") {
+    const wrap = document.getElementById("toastWrap");
+    if (!wrap) return;
+    const item = document.createElement("div");
+    item.className = `toast-item ${kind}`;
+    item.textContent = msg;
+    wrap.appendChild(item);
+    setTimeout(() => {
+      item.style.opacity = "0";
+      setTimeout(() => item.remove(), 250);
+    }, 3600);
+  }
+
   function esc(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -1428,7 +1620,7 @@
     if (!el || !el.parentElement) return;
     let pt = maxPt;
     el.style.fontSize = pt + "pt";
-    el.style.lineHeight = "1.14";
+    el.style.lineHeight = "1.15";
     const maxH = Math.max(11, el.parentElement.clientHeight - 14);
     let i = 0;
     while (pt > minPt && i < 40) {
@@ -1442,12 +1634,22 @@
   function runAutoFit() {
     requestAnimationFrame(() => {
       document.querySelectorAll("[data-max-pt]").forEach((el) => {
-        const maxPt = parseFloat(el.getAttribute("data-max-pt")) || 8.6;
-        const minPt = parseFloat(el.getAttribute("data-min-pt")) || 6.2;
+        const maxPt = parseFloat(el.getAttribute("data-max-pt")) || 7.8;
+        const minPt = parseFloat(el.getAttribute("data-min-pt")) || 6.0;
         autoFitText(el, maxPt, minPt);
       });
     });
   }
+
+  window.onDocChoiceChange = function() {
+    const cmrChecked = Boolean(document.getElementById("chkDocCmr")?.checked);
+    const ordChecked = Boolean(document.getElementById("chkDocOrder")?.checked);
+    if (cmrChecked && !ordChecked && appState.mode !== "cmr") {
+      window.setMode("cmr");
+    } else if (ordChecked && !cmrChecked && appState.mode !== "order") {
+      window.setMode("order");
+    }
+  };
 
   window.setMode = function(m) {
     appState.mode = m;
@@ -1564,13 +1766,13 @@
 
     const rowsHtml = appState.cargo.map((row, i) => `
       <tr>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.5" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="marks" oninput="updateCargoVal(${i}, 'marks', this.value)">${esc(row.marks)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.5" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="qty" oninput="updateCargoVal(${i}, 'qty', this.value)">${esc(row.qty)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.5" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="pack" oninput="updateCargoVal(${i}, 'pack', this.value)">${esc(row.pack)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.5" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="goods" oninput="updateCargoVal(${i}, 'goods', this.value)">${esc(row.goods)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.5" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="stat" oninput="updateCargoVal(${i}, 'stat', this.value)">${esc(row.stat)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.5" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="weight" oninput="updateCargoVal(${i}, 'weight', this.value)">${esc(row.weight)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="11.5" data-min-pt="9.0" data-cg-r="${i}" data-cg-c="vol" oninput="updateCargoVal(${i}, 'vol', this.value)">${esc(row.vol)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="marks" oninput="updateCargoVal(${i}, 'marks', this.value)">${esc(row.marks)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="qty" oninput="updateCargoVal(${i}, 'qty', this.value)">${esc(row.qty)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="pack" oninput="updateCargoVal(${i}, 'pack', this.value)">${esc(row.pack)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="goods" oninput="updateCargoVal(${i}, 'goods', this.value)">${esc(row.goods)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="stat" oninput="updateCargoVal(${i}, 'stat', this.value)">${esc(row.stat)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="weight" oninput="updateCargoVal(${i}, 'weight', this.value)">${esc(row.weight)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="vol" oninput="updateCargoVal(${i}, 'vol', this.value)">${esc(row.vol)}</textarea></td>
       </tr>
     `).join("");
 
@@ -1597,23 +1799,23 @@
               <div class="cmr-col-left">
                 <div class="cmr-box box-h1">
                   <div class="cmr-lbl-row"><span class="cmr-num">1</span><div class="cmr-lbl"><strong>Nadawca</strong> (nazwisko lub nazwa, adres, kraj) / Absender (Name, Anschrift, Land) / Sender (name, address, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_1">${esc(appState.cmr.cmr_1)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_1">${esc(appState.cmr.cmr_1)}</textarea>
                 </div>
                 <div class="cmr-box box-h2">
                   <div class="cmr-lbl-row"><span class="cmr-num">2</span><div class="cmr-lbl"><strong>Odbiorca</strong> (nazwisko lub nazwa, adres, kraj) / Empfänger (Name, Anschrift, Land) / Consignee (name, address, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_2">${esc(appState.cmr.cmr_2)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_2">${esc(appState.cmr.cmr_2)}</textarea>
                 </div>
                 <div class="cmr-box box-h3">
                   <div class="cmr-lbl-row"><span class="cmr-num">3</span><div class="cmr-lbl"><strong>Miejsce przeznaczenia</strong> (miejscowość, kraj) / Auslieferungsort des Gutes (Ort, Land) / Place of delivery of the goods (place, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_3">${esc(appState.cmr.cmr_3)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_3">${esc(appState.cmr.cmr_3)}</textarea>
                 </div>
                 <div class="cmr-box box-h4">
                   <div class="cmr-lbl-row"><span class="cmr-num">4</span><div class="cmr-lbl"><strong>Miejsce i data załadowania</strong> (miejscowość, kraj, data) / Ort und Tag der Übernahme des Gutes / Place and date of taking over the goods</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_4">${esc(appState.cmr.cmr_4)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_4">${esc(appState.cmr.cmr_4)}</textarea>
                 </div>
                 <div class="cmr-box box-h5">
                   <div class="cmr-lbl-row"><span class="cmr-num">5</span><div class="cmr-lbl"><strong>Załączone dokumenty</strong> / Beigefügte Dokumente / Documents attached</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_5">${esc(appState.cmr.cmr_5)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_5">${esc(appState.cmr.cmr_5)}</textarea>
                 </div>
               </div>
 
@@ -1641,26 +1843,26 @@
                     </div>
                     <div style="font-size:6.8pt;font-weight:900;color:var(--accent-cmr);display:flex;align-items:center;gap:3px;">
                       <span>No</span>
-                      <input type="text" data-cmr="cmr_no" value="${esc(appState.cmr.cmr_no)}" style="border:none;border-bottom:1px solid var(--accent-cmr);background:transparent;width:68px;font-weight:800;font-size:7.6pt;outline:none;" />
+                      <input type="text" data-cmr="cmr_no" value="${esc(appState.cmr.cmr_no)}" style="border:none;border-bottom:1px solid var(--accent-cmr);background:transparent;width:68px;font-weight:800;font-size:7.4pt;outline:none;" />
                     </div>
                   </div>
                 </div>
 
                 <div class="cmr-box box-h16 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">16</span><div class="cmr-lbl"><strong>Przewoźnik</strong> (nazwisko lub nazwa, adres, kraj) / Frachtführer (Name, Anschrift, Land) / Carrier (name, address, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_16">${esc(appState.cmr.cmr_16)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_16">${esc(appState.cmr.cmr_16)}</textarea>
                 </div>
                 <div class="cmr-box box-h17 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">17</span><div class="cmr-lbl"><strong>Kolejni przewoźnicy</strong> (nazwisko lub nazwa, adres, kraj) / Nachfolgende Frachtführer / Successive carriers</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_17">${esc(appState.cmr.cmr_17)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_17">${esc(appState.cmr.cmr_17)}</textarea>
                 </div>
                 <div class="cmr-box box-h18 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">18</span><div class="cmr-lbl"><strong>Zastrzeżenia i uwagi przewoźnika</strong> / Vorbehalte und Bemerkungen des Frachtführers / Carrier's reservations and observations</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_18">${esc(appState.cmr.cmr_18)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_18">${esc(appState.cmr.cmr_18)}</textarea>
                 </div>
                 <div class="cmr-box box-h19 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">19</span><div class="cmr-lbl"><strong>Postanowienia specjalne</strong> / Besondere Vereinbarungen / Special agreements</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_19">${esc(appState.cmr.cmr_19)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_19">${esc(appState.cmr.cmr_19)}</textarea>
                 </div>
               </div>
             </div>
@@ -1684,19 +1886,19 @@
               <div class="cmr-adr-cell"><strong>Klasa / Klasse / Class:</strong><input type="text" class="cmr-adr-inp" data-cmr="adr_class" value="${esc(appState.cmr.adr_class)}" /></div>
               <div class="cmr-adr-cell"><strong>Liczba / Ziffer / Number:</strong><input type="text" class="cmr-adr-inp" data-cmr="adr_num" value="${esc(appState.cmr.adr_num)}" /></div>
               <div class="cmr-adr-cell"><strong>Litera / Buchstabe / Letter:</strong><input type="text" class="cmr-adr-inp" data-cmr="adr_let" value="${esc(appState.cmr.adr_let)}" /></div>
-              <div class="cmr-adr-cell"><strong>11 Masa (kg):</strong><span style="font-size:8.5pt;font-weight:900;color:#0f172a;" data-sum-weight>0,00 kg</span></div>
-              <div class="cmr-adr-cell"><strong>12 Objętość (m³):</strong><span style="font-size:8.5pt;font-weight:900;color:#0f172a;" data-sum-vol>0,00 m³</span></div>
+              <div class="cmr-adr-cell"><strong>11 Masa (kg):</strong><span style="font-size:7.6pt;font-weight:900;color:#0f172a;" data-sum-weight>0,00 kg</span></div>
+              <div class="cmr-adr-cell"><strong>12 Objętość (m³):</strong><span style="font-size:7.6pt;font-weight:900;color:#0f172a;" data-sum-vol>0,00 m³</span></div>
             </div>
 
             <div class="cmr-mid-lower">
               <div class="cmr-mid-left">
                 <div class="cmr-box box-h13">
                   <div class="cmr-lbl-row"><span class="cmr-num">13</span><div class="cmr-lbl"><strong>Instrukcje nadawcy</strong> / Weisungen des Absenders / Sender's instructions</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_13">${esc(appState.cmr.cmr_13)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_13">${esc(appState.cmr.cmr_13)}</textarea>
                 </div>
                 <div class="cmr-box box-h14">
                   <div class="cmr-lbl-row"><span class="cmr-num">14</span><div class="cmr-lbl"><strong>Postanowienia odnośnie przewoźnego</strong> / Frachtzahlungsanweisungen / Instructions as to payment for carriage</div></div>
-                  <textarea class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_14">${esc(appState.cmr.cmr_14)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_14">${esc(appState.cmr.cmr_14)}</textarea>
                 </div>
               </div>
 
@@ -1731,27 +1933,27 @@
             <div class="cmr-row-21-15">
               <div class="cmr-box box-h21">
                 <div class="cmr-lbl-row"><span class="cmr-num">21</span><div class="cmr-lbl"><strong>Wystawiono w</strong> / Ausgefertigt in / Established in — <strong>dnia</strong> / am / on:</div></div>
-                <input type="text" class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_21" value="${esc(appState.cmr.cmr_21)}" />
+                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_21" value="${esc(appState.cmr.cmr_21)}" />
               </div>
               <div class="cmr-box box-h15">
                 <div class="cmr-lbl-row"><span class="cmr-num">15</span><div class="cmr-lbl"><strong>Zapłata</strong> / Rückerstattung / Cash on delivery:</div></div>
-                <input type="text" class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_15" value="${esc(appState.cmr.cmr_15)}" />
+                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_15" value="${esc(appState.cmr.cmr_15)}" />
               </div>
             </div>
 
             <div class="cmr-bottom-22-24">
               <div class="cmr-sign-cell">
                 <div class="cmr-lbl-row"><span class="cmr-num">22</span><div class="cmr-lbl"><strong>Podpis i stempel nadawcy</strong> / Unterschrift und Stempel des Absenders / Signature and stamp of the sender</div></div>
-                <input type="text" class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_22" value="${esc(appState.cmr.cmr_22)}" />
+                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_22" value="${esc(appState.cmr.cmr_22)}" />
                 ${sigBlock}
               </div>
               <div class="cmr-sign-cell carrier-bold">
                 <div class="cmr-lbl-row"><span class="cmr-num">23</span><div class="cmr-lbl"><strong>Podpis i stempel przewoźnika</strong> / Unterschrift und Stempel des Frachtführers / Signature and stamp of the carrier</div></div>
-                <input type="text" class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_23" value="${esc(appState.cmr.cmr_23)}" />
+                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_23" value="${esc(appState.cmr.cmr_23)}" />
               </div>
               <div class="cmr-sign-cell">
                 <div class="cmr-lbl-row"><span class="cmr-num">24</span><div class="cmr-lbl"><strong>Przesyłkę otrzymano</strong> / Gut empfangen / Goods received — Miejscowość / Ort / Place — dnia / am / on:</div></div>
-                <input type="text" class="cmr-val" data-max-pt="11.5" data-min-pt="9.0" data-cmr="cmr_24" value="${esc(appState.cmr.cmr_24)}" />
+                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_24" value="${esc(appState.cmr.cmr_24)}" />
                 <div style="font-size:5.6pt;color:#475569;">Podpis i stempel odbiorcy / Unterschrift u. Stempel d. Empfängers</div>
               </div>
             </div>
@@ -2133,6 +2335,251 @@
     }
   };
 
+  function askSingleDocConfirmation(docLabel) {
+    return new Promise((resolve) => {
+      singleDocConfirmResolver = resolve;
+      const modal = document.getElementById("singleDocConfirmModal");
+      const desc = document.getElementById("confirmModalDesc");
+      if (desc) {
+        desc.textContent = `Zaznaczono tylko jeden dokument: ${docLabel}. Czy na pewno wygenerować i wysłać tylko ten dokument (na Twój adres e-mail oraz na ${LOCKED_TEACHER_EMAIL})?`;
+      }
+      if (modal) modal.classList.add("open");
+    });
+  }
+
+  window.resolveSingleDocConfirm = function(confirmed) {
+    const modal = document.getElementById("singleDocConfirmModal");
+    if (modal) modal.classList.remove("open");
+    const resolver = singleDocConfirmResolver;
+    singleDocConfirmResolver = null;
+    if (typeof resolver === "function") resolver(Boolean(confirmed));
+  };
+
+  async function renderPagesToPdfBase64(pageNodes, fileName) {
+    const A4_PX_WIDTH = 794;
+    const A4_PX_MIN_HEIGHT = 1122;
+
+    const tempWrapper = document.createElement("div");
+    tempWrapper.style.position = "fixed";
+    tempWrapper.style.left = "0";
+    tempWrapper.style.top = "0";
+    tempWrapper.style.width = A4_PX_WIDTH + "px";
+    tempWrapper.style.minWidth = A4_PX_WIDTH + "px";
+    tempWrapper.style.maxWidth = A4_PX_WIDTH + "px";
+    tempWrapper.style.height = "auto";
+    tempWrapper.style.overflow = "hidden";
+    tempWrapper.style.zIndex = "99990";
+    tempWrapper.style.background = "#ffffff";
+    tempWrapper.style.pointerEvents = "none";
+    tempWrapper.style.margin = "0";
+    tempWrapper.style.padding = "0";
+
+    const clonedPages = pageNodes.map((node) => {
+      const clone = node.cloneNode(true);
+      clone.style.display = "block";
+      clone.style.visibility = "visible";
+      clone.style.opacity = "1";
+      clone.style.boxShadow = "none";
+      clone.style.border = "none";
+      clone.style.margin = "0";
+      clone.style.width = A4_PX_WIDTH + "px";
+      clone.style.minWidth = A4_PX_WIDTH + "px";
+      clone.style.maxWidth = A4_PX_WIDTH + "px";
+      clone.style.minHeight = A4_PX_MIN_HEIGHT + "px";
+      clone.style.boxSizing = "border-box";
+      clone.style.background = "#ffffff";
+
+      const origInputs = Array.from(node.querySelectorAll("input, textarea, select"));
+      const clonedInputs = Array.from(clone.querySelectorAll("input, textarea, select"));
+      clonedInputs.forEach((inp, idx) => {
+        const src = origInputs[idx];
+        if (!src) return;
+        const div = document.createElement("div");
+        const cs = window.getComputedStyle(src);
+        div.textContent = src.value || "";
+        div.style.whiteSpace = "pre-wrap";
+        div.style.wordBreak = "break-word";
+        div.style.fontFamily = cs.fontFamily;
+        div.style.fontSize = cs.fontSize;
+        div.style.fontWeight = cs.fontWeight;
+        div.style.color = cs.color;
+        div.style.lineHeight = cs.lineHeight;
+        inp.replaceWith(div);
+      });
+
+      return clone;
+    });
+
+    clonedPages.forEach((c) => tempWrapper.appendChild(c));
+    document.body.appendChild(tempWrapper);
+
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    try {
+      if (typeof html2pdf !== "function") {
+        throw new Error("Biblioteka html2pdf nie została załadowana.");
+      }
+
+      let pdfObj = null;
+      for (let i = 0; i < clonedPages.length; i++) {
+        const worker = html2pdf().set({
+          margin: 0,
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.92 },
+          html2canvas: {
+            scale: 1.5,
+            x: 0,
+            y: 0,
+            width: A4_PX_WIDTH,
+            windowWidth: A4_PX_WIDTH,
+            scrollX: 0,
+            scrollY: 0,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            logging: false
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: false }
+        }).from(clonedPages[i]);
+
+        const canvas = await worker.toCanvas().get("canvas");
+        const imgData = canvas.toDataURL("image/jpeg", 0.92);
+
+        if (i === 0) {
+          pdfObj = await worker.toPdf().get("pdf");
+          const totalP = pdfObj.getNumberOfPages();
+          for (let p = totalP; p > 1; p--) {
+            pdfObj.deletePage(p);
+          }
+          const { jsPDF } = window.jspdf || {};
+          if (jsPDF) {
+            pdfObj = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: false });
+            pdfObj.addImage(imgData, "JPEG", 0, 0, 210, 297);
+          }
+        } else {
+          pdfObj.addPage("a4", "portrait");
+          pdfObj.addImage(imgData, "JPEG", 0, 0, 210, 297);
+        }
+      }
+
+      const bytes = new Uint8Array(pdfObj.output("arraybuffer"));
+      let binaryStr = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binaryStr += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binaryStr);
+    } finally {
+      tempWrapper.remove();
+    }
+  }
+
+  window.sendSelectedDocumentsEmail = async function() {
+    const cmrChecked = Boolean(document.getElementById("chkDocCmr")?.checked);
+    const ordChecked = Boolean(document.getElementById("chkDocOrder")?.checked);
+    const mailInput = document.getElementById("studentMailInput");
+    const studentEmail = String(mailInput?.value || "").trim();
+
+    if (!cmrChecked && !ordChecked) {
+      showToast("Zaznacz przynajmniej jeden dokument (CMR lub Zlecenie transportowe).", "err");
+      return;
+    }
+
+    if (!studentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)) {
+      showToast("Wpisz poprawny adres e-mail ucznia (aby otrzymać kopię).", "err");
+      mailInput?.focus();
+      return;
+    }
+
+    if (cmrChecked && !ordChecked) {
+      const ok = await askSingleDocConfirmation("List przewozowy CMR");
+      if (!ok) return;
+    } else if (!cmrChecked && ordChecked) {
+      const ok = await askSingleDocConfirmation("Zlecenie transportowe");
+      if (!ok) return;
+    }
+
+    const topBtn = document.getElementById("topSendMailBtn");
+    const panelBtn = document.getElementById("panelSendMailBtn");
+    if (topBtn) topBtn.disabled = true;
+    if (panelBtn) panelBtn.disabled = true;
+
+    const prevMode = appState.mode;
+    const prevOrderDisplay = document.getElementById("orderPreview")?.style.display || "none";
+    const prevCmrDisplay = document.getElementById("cmrPreview")?.style.display || "flex";
+
+    try {
+      showToast("Generowanie PDF i wysyłka na e-mail ucznia oraz " + LOCKED_TEACHER_EMAIL + "...", "info");
+
+      drawCmrPages();
+      drawOrderPage();
+
+      const combinedPages = [];
+      if (cmrChecked) {
+        document.querySelectorAll("#cmrPreview .cmr-page").forEach((el) => combinedPages.push(el));
+      }
+      if (ordChecked) {
+        const ordWrap = document.getElementById("orderPreview");
+        if (ordWrap) ordWrap.style.display = "flex";
+        document.querySelectorAll("#orderPreview .order-page").forEach((el) => combinedPages.push(el));
+      }
+
+      const docTag = cmrChecked && ordChecked ? "cmr-i-zlecenie" : (cmrChecked ? "cmr" : "zlecenie");
+      const rawRef = String(appState.cmr.cmr_no || appState.order.ord_no || "dokument").trim();
+      const safeRef = rawRef.replace(/[^a-zA-Z0-9_-]/g, "_") || "dokument";
+      const fileName = `${docTag}-${safeRef}.pdf`;
+
+      const pdfBase64 = await renderPagesToPdfBase64(combinedPages, fileName);
+
+      const response = await fetch(APPS_SCRIPT_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          token: APPS_SCRIPT_SHARED_TOKEN,
+          teacherEmail: LOCKED_TEACHER_EMAIL,
+          studentEmail: studentEmail,
+          copyToStudent: true,
+          selectedDocuments: {
+            cmr: cmrChecked,
+            order: ordChecked
+          },
+          mode: docTag.toUpperCase(),
+          taskId: "CMR-ZLECENIE",
+          waybillNumber: rawRef,
+          fileName: fileName,
+          pdfBase64: pdfBase64,
+          generatorEngine: "html2pdf-cmr-order"
+        })
+      });
+
+      const rawText = await response.text();
+      let result = {};
+      try {
+        result = JSON.parse(rawText);
+      } catch (_) {
+        throw new Error("Nieoczekiwana odpowiedź serwera Apps Script.");
+      }
+
+      if (result.ok) {
+        showToast(`Wysłano PDF na ${studentEmail} oraz ${LOCKED_TEACHER_EMAIL}!`, "ok");
+      } else {
+        showToast(result.error || "Błąd wysyłki po stronie serwera.", "err");
+      }
+    } catch (err) {
+      showToast("Błąd wysyłki PDF: " + (err.message || "nieznany błąd"), "err");
+    } finally {
+      if (prevMode === "cmr") {
+        document.getElementById("orderPreview").style.display = prevOrderDisplay;
+        document.getElementById("cmrPreview").style.display = "flex";
+      } else {
+        document.getElementById("cmrPreview").style.display = prevCmrDisplay;
+        document.getElementById("orderPreview").style.display = "flex";
+      }
+      if (topBtn) topBtn.disabled = false;
+      if (panelBtn) panelBtn.disabled = false;
+    }
+  };
+
   function boot() {
     document.getElementById("f_ord_vat_inp").disabled = true;
     drawCargoForm();
@@ -2154,4 +2601,3 @@
 </script>
 </body>
 </html>
-```[cite: 12]

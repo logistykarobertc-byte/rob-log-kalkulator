@@ -602,14 +602,14 @@
     font-weight: 800;
   }
 
-  /* Zmniejszona czcionka w polach CMR */
+  /* Czcionka w polach CMR zwiększona o ~1 pt */
   .cmr-val {
     width: 100%;
     border: none;
     background: transparent;
     color: #0f172a;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 7.8pt;
+    font-size: 8.8pt;
     font-weight: 600;
     line-height: 1.15;
     resize: none;
@@ -688,7 +688,7 @@
     border: none;
     background: transparent;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 7.8pt;
+    font-size: 8.8pt;
     font-weight: 600;
     color: #0f172a;
     resize: none;
@@ -725,7 +725,7 @@
     border: none;
     border-bottom: 1px dotted var(--accent-cmr);
     background: transparent;
-    font-size: 7.6pt;
+    font-size: 8.5pt;
     font-weight: 700;
     color: #0f172a;
     outline: none;
@@ -796,7 +796,7 @@
     width: 100%;
     border: none;
     background: transparent;
-    font-size: 7.2pt;
+    font-size: 8.2pt;
     font-weight: 700;
     color: #0f172a;
     outline: none;
@@ -1634,8 +1634,8 @@
   function runAutoFit() {
     requestAnimationFrame(() => {
       document.querySelectorAll("[data-max-pt]").forEach((el) => {
-        const maxPt = parseFloat(el.getAttribute("data-max-pt")) || 7.8;
-        const minPt = parseFloat(el.getAttribute("data-min-pt")) || 6.0;
+        const maxPt = parseFloat(el.getAttribute("data-max-pt")) || 8.8;
+        const minPt = parseFloat(el.getAttribute("data-min-pt")) || 7.0;
         autoFitText(el, maxPt, minPt);
       });
     });
@@ -1766,13 +1766,13 @@
 
     const rowsHtml = appState.cargo.map((row, i) => `
       <tr>
-        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="marks" oninput="updateCargoVal(${i}, 'marks', this.value)">${esc(row.marks)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="qty" oninput="updateCargoVal(${i}, 'qty', this.value)">${esc(row.qty)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="pack" oninput="updateCargoVal(${i}, 'pack', this.value)">${esc(row.pack)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="goods" oninput="updateCargoVal(${i}, 'goods', this.value)">${esc(row.goods)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="stat" oninput="updateCargoVal(${i}, 'stat', this.value)">${esc(row.stat)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="weight" oninput="updateCargoVal(${i}, 'weight', this.value)">${esc(row.weight)}</textarea></td>
-        <td><textarea class="cmr-goods-inp" data-max-pt="7.8" data-min-pt="6.0" data-cg-r="${i}" data-cg-c="vol" oninput="updateCargoVal(${i}, 'vol', this.value)">${esc(row.vol)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="8.8" data-min-pt="7.0" data-cg-r="${i}" data-cg-c="marks" oninput="updateCargoVal(${i}, 'marks', this.value)">${esc(row.marks)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="8.8" data-min-pt="7.0" data-cg-r="${i}" data-cg-c="qty" oninput="updateCargoVal(${i}, 'qty', this.value)">${esc(row.qty)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="8.8" data-min-pt="7.0" data-cg-r="${i}" data-cg-c="pack" oninput="updateCargoVal(${i}, 'pack', this.value)">${esc(row.pack)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="8.8" data-min-pt="7.0" data-cg-r="${i}" data-cg-c="goods" oninput="updateCargoVal(${i}, 'goods', this.value)">${esc(row.goods)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="8.8" data-min-pt="7.0" data-cg-r="${i}" data-cg-c="stat" oninput="updateCargoVal(${i}, 'stat', this.value)">${esc(row.stat)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="8.8" data-min-pt="7.0" data-cg-r="${i}" data-cg-c="weight" oninput="updateCargoVal(${i}, 'weight', this.value)">${esc(row.weight)}</textarea></td>
+        <td><textarea class="cmr-goods-inp" data-max-pt="8.8" data-min-pt="7.0" data-cg-r="${i}" data-cg-c="vol" oninput="updateCargoVal(${i}, 'vol', this.value)">${esc(row.vol)}</textarea></td>
       </tr>
     `).join("");
 
@@ -1799,23 +1799,23 @@
               <div class="cmr-col-left">
                 <div class="cmr-box box-h1">
                   <div class="cmr-lbl-row"><span class="cmr-num">1</span><div class="cmr-lbl"><strong>Nadawca</strong> (nazwisko lub nazwa, adres, kraj) / Absender (Name, Anschrift, Land) / Sender (name, address, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_1">${esc(appState.cmr.cmr_1)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_1">${esc(appState.cmr.cmr_1)}</textarea>
                 </div>
                 <div class="cmr-box box-h2">
                   <div class="cmr-lbl-row"><span class="cmr-num">2</span><div class="cmr-lbl"><strong>Odbiorca</strong> (nazwisko lub nazwa, adres, kraj) / Empfänger (Name, Anschrift, Land) / Consignee (name, address, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_2">${esc(appState.cmr.cmr_2)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_2">${esc(appState.cmr.cmr_2)}</textarea>
                 </div>
                 <div class="cmr-box box-h3">
                   <div class="cmr-lbl-row"><span class="cmr-num">3</span><div class="cmr-lbl"><strong>Miejsce przeznaczenia</strong> (miejscowość, kraj) / Auslieferungsort des Gutes (Ort, Land) / Place of delivery of the goods (place, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_3">${esc(appState.cmr.cmr_3)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_3">${esc(appState.cmr.cmr_3)}</textarea>
                 </div>
                 <div class="cmr-box box-h4">
                   <div class="cmr-lbl-row"><span class="cmr-num">4</span><div class="cmr-lbl"><strong>Miejsce i data załadowania</strong> (miejscowość, kraj, data) / Ort und Tag der Übernahme des Gutes / Place and date of taking over the goods</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_4">${esc(appState.cmr.cmr_4)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_4">${esc(appState.cmr.cmr_4)}</textarea>
                 </div>
                 <div class="cmr-box box-h5">
                   <div class="cmr-lbl-row"><span class="cmr-num">5</span><div class="cmr-lbl"><strong>Załączone dokumenty</strong> / Beigefügte Dokumente / Documents attached</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_5">${esc(appState.cmr.cmr_5)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_5">${esc(appState.cmr.cmr_5)}</textarea>
                 </div>
               </div>
 
@@ -1843,26 +1843,26 @@
                     </div>
                     <div style="font-size:6.8pt;font-weight:900;color:var(--accent-cmr);display:flex;align-items:center;gap:3px;">
                       <span>No</span>
-                      <input type="text" data-cmr="cmr_no" value="${esc(appState.cmr.cmr_no)}" style="border:none;border-bottom:1px solid var(--accent-cmr);background:transparent;width:68px;font-weight:800;font-size:7.4pt;outline:none;" />
+                      <input type="text" data-cmr="cmr_no" value="${esc(appState.cmr.cmr_no)}" style="border:none;border-bottom:1px solid var(--accent-cmr);background:transparent;width:68px;font-weight:800;font-size:8.2pt;outline:none;" />
                     </div>
                   </div>
                 </div>
 
                 <div class="cmr-box box-h16 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">16</span><div class="cmr-lbl"><strong>Przewoźnik</strong> (nazwisko lub nazwa, adres, kraj) / Frachtführer (Name, Anschrift, Land) / Carrier (name, address, country)</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_16">${esc(appState.cmr.cmr_16)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_16">${esc(appState.cmr.cmr_16)}</textarea>
                 </div>
                 <div class="cmr-box box-h17 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">17</span><div class="cmr-lbl"><strong>Kolejni przewoźnicy</strong> (nazwisko lub nazwa, adres, kraj) / Nachfolgende Frachtführer / Successive carriers</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_17">${esc(appState.cmr.cmr_17)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_17">${esc(appState.cmr.cmr_17)}</textarea>
                 </div>
                 <div class="cmr-box box-h18 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">18</span><div class="cmr-lbl"><strong>Zastrzeżenia i uwagi przewoźnika</strong> / Vorbehalte und Bemerkungen des Frachtführers / Carrier's reservations and observations</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_18">${esc(appState.cmr.cmr_18)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_18">${esc(appState.cmr.cmr_18)}</textarea>
                 </div>
                 <div class="cmr-box box-h19 carrier-bold">
                   <div class="cmr-lbl-row"><span class="cmr-num">19</span><div class="cmr-lbl"><strong>Postanowienia specjalne</strong> / Besondere Vereinbarungen / Special agreements</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_19">${esc(appState.cmr.cmr_19)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_19">${esc(appState.cmr.cmr_19)}</textarea>
                 </div>
               </div>
             </div>
@@ -1886,19 +1886,19 @@
               <div class="cmr-adr-cell"><strong>Klasa / Klasse / Class:</strong><input type="text" class="cmr-adr-inp" data-cmr="adr_class" value="${esc(appState.cmr.adr_class)}" /></div>
               <div class="cmr-adr-cell"><strong>Liczba / Ziffer / Number:</strong><input type="text" class="cmr-adr-inp" data-cmr="adr_num" value="${esc(appState.cmr.adr_num)}" /></div>
               <div class="cmr-adr-cell"><strong>Litera / Buchstabe / Letter:</strong><input type="text" class="cmr-adr-inp" data-cmr="adr_let" value="${esc(appState.cmr.adr_let)}" /></div>
-              <div class="cmr-adr-cell"><strong>11 Masa (kg):</strong><span style="font-size:7.6pt;font-weight:900;color:#0f172a;" data-sum-weight>0,00 kg</span></div>
-              <div class="cmr-adr-cell"><strong>12 Objętość (m³):</strong><span style="font-size:7.6pt;font-weight:900;color:#0f172a;" data-sum-vol>0,00 m³</span></div>
+              <div class="cmr-adr-cell"><strong>11 Masa (kg):</strong><span style="font-size:8.4pt;font-weight:900;color:#0f172a;" data-sum-weight>0,00 kg</span></div>
+              <div class="cmr-adr-cell"><strong>12 Objętość (m³):</strong><span style="font-size:8.4pt;font-weight:900;color:#0f172a;" data-sum-vol>0,00 m³</span></div>
             </div>
 
             <div class="cmr-mid-lower">
               <div class="cmr-mid-left">
                 <div class="cmr-box box-h13">
                   <div class="cmr-lbl-row"><span class="cmr-num">13</span><div class="cmr-lbl"><strong>Instrukcje nadawcy</strong> / Weisungen des Absenders / Sender's instructions</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_13">${esc(appState.cmr.cmr_13)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_13">${esc(appState.cmr.cmr_13)}</textarea>
                 </div>
                 <div class="cmr-box box-h14">
                   <div class="cmr-lbl-row"><span class="cmr-num">14</span><div class="cmr-lbl"><strong>Postanowienia odnośnie przewoźnego</strong> / Frachtzahlungsanweisungen / Instructions as to payment for carriage</div></div>
-                  <textarea class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_14">${esc(appState.cmr.cmr_14)}</textarea>
+                  <textarea class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_14">${esc(appState.cmr.cmr_14)}</textarea>
                 </div>
               </div>
 
@@ -1933,27 +1933,27 @@
             <div class="cmr-row-21-15">
               <div class="cmr-box box-h21">
                 <div class="cmr-lbl-row"><span class="cmr-num">21</span><div class="cmr-lbl"><strong>Wystawiono w</strong> / Ausgefertigt in / Established in — <strong>dnia</strong> / am / on:</div></div>
-                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_21" value="${esc(appState.cmr.cmr_21)}" />
+                <input type="text" class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_21" value="${esc(appState.cmr.cmr_21)}" />
               </div>
               <div class="cmr-box box-h15">
                 <div class="cmr-lbl-row"><span class="cmr-num">15</span><div class="cmr-lbl"><strong>Zapłata</strong> / Rückerstattung / Cash on delivery:</div></div>
-                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_15" value="${esc(appState.cmr.cmr_15)}" />
+                <input type="text" class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_15" value="${esc(appState.cmr.cmr_15)}" />
               </div>
             </div>
 
             <div class="cmr-bottom-22-24">
               <div class="cmr-sign-cell">
                 <div class="cmr-lbl-row"><span class="cmr-num">22</span><div class="cmr-lbl"><strong>Podpis i stempel nadawcy</strong> / Unterschrift und Stempel des Absenders / Signature and stamp of the sender</div></div>
-                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_22" value="${esc(appState.cmr.cmr_22)}" />
+                <input type="text" class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_22" value="${esc(appState.cmr.cmr_22)}" />
                 ${sigBlock}
               </div>
               <div class="cmr-sign-cell carrier-bold">
                 <div class="cmr-lbl-row"><span class="cmr-num">23</span><div class="cmr-lbl"><strong>Podpis i stempel przewoźnika</strong> / Unterschrift und Stempel des Frachtführers / Signature and stamp of the carrier</div></div>
-                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_23" value="${esc(appState.cmr.cmr_23)}" />
+                <input type="text" class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_23" value="${esc(appState.cmr.cmr_23)}" />
               </div>
               <div class="cmr-sign-cell">
                 <div class="cmr-lbl-row"><span class="cmr-num">24</span><div class="cmr-lbl"><strong>Przesyłkę otrzymano</strong> / Gut empfangen / Goods received — Miejscowość / Ort / Place — dnia / am / on:</div></div>
-                <input type="text" class="cmr-val" data-max-pt="7.8" data-min-pt="6.0" data-cmr="cmr_24" value="${esc(appState.cmr.cmr_24)}" />
+                <input type="text" class="cmr-val" data-max-pt="8.8" data-min-pt="7.0" data-cmr="cmr_24" value="${esc(appState.cmr.cmr_24)}" />
                 <div style="font-size:5.6pt;color:#475569;">Podpis i stempel odbiorcy / Unterschrift u. Stempel d. Empfängers</div>
               </div>
             </div>

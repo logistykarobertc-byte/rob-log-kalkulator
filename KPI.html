@@ -896,6 +896,7 @@
             <div class="hud-stats" id="hudStats">
                 <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
                 <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 34</div>
+                <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0/17 (-0,0 pkt)</div>
                 <div class="hud-badge" id="hudTimer">⏱ 00:00</div>
             </div>
         </div>
@@ -1293,7 +1294,10 @@
                     </div>
                 </div>
 
-                <div style="max-width: 600px; margin: 0 auto 20px; background: var(--bg-input); border: 1px dashed var(--border-color); padding: 12px; border-radius: var(--radius-sm); font-family: monospace; font-size: 12.5px; color: var(--accent-emerald);" id="verificationCodeBox">
+                <div style="max-width: 600px; margin: 0 auto 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.35); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; color: #fecaca;" id="hintPenaltySummaryBox">
+                    Odsłonięte podpowiedzi: 0 / 17 • Punkty karne: -0,00 pkt • Ocena wyliczana z uwzględnieniem kar (odsłonięcie wszystkich podpowiedzi = ocena max 3-).
+                </div>
+                <div style="max-width: 600px; margin: 0 auto 14px; background: var(--bg-input); border: 1px dashed var(--border-color); padding: 10px; border-radius: var(--radius-sm); font-family: monospace; font-size: 12px; color: var(--accent-emerald);" id="verificationCodeBox">
                     KOD WERYFIKACYJNY: —
                 </div>
 
@@ -1366,6 +1370,9 @@
             completedSteps: { 1: false, 2: false, 3: false, 4: false, 5: false },
             scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
             maxScores: { 1: 8, 2: 8, 3: 6, 4: 7, 5: 5 },
+            revealedHints: new Set(),
+            totalHintsCount: 17,
+            penaltyPerHint: 0.8,
             startTime: null,
             timerInterval: null,
             elapsedSeconds: 0,
@@ -1570,9 +1577,55 @@
             return Math.abs(userVal - expectedVal) <= tolerance;
         }
 
+        function getHintPenaltyPoints() {
+            return round2(APP_STATE.revealedHints.size * APP_STATE.penaltyPerHint);
+        }
+
+        function getEffectiveScoreSummary() {
+            const rawPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
+            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
+            const penaltyPts = getHintPenaltyPoints();
+            const netPts = Math.max(0, round2(rawPts - penaltyPts));
+            const rawPct = Math.round((rawPts / maxPts) * 100);
+            let effectivePct = Math.round((netPts / maxPts) * 100);
+
+            const allHintsRevealed = APP_STATE.revealedHints.size >= APP_STATE.totalHintsCount;
+            if (allHintsRevealed && effectivePct > 62) {
+                effectivePct = 62;
+            }
+
+            let grade = computeGradeFromPct(effectivePct);
+            const gradeOrder = ['1', '2-', '2', '2+', '3-', '3', '3+', '4-', '4', '4+', '5-', '5', '5+', '6'];
+            if (allHintsRevealed) {
+                const maxAllowedIdx = gradeOrder.indexOf('3-');
+                if (gradeOrder.indexOf(grade) > maxAllowedIdx) {
+                    grade = '3-';
+                }
+            }
+
+            return {
+                rawPts,
+                maxPts,
+                penaltyPts,
+                netPts,
+                rawPct,
+                effectivePct,
+                grade,
+                hintsUsed: APP_STATE.revealedHints.size,
+                totalHints: APP_STATE.totalHintsCount,
+                allHintsRevealed
+            };
+        }
+
         function toggleFormula(id) {
             const el = document.getElementById(id);
-            if (el) el.classList.toggle('open');
+            if (!el) return;
+            const willOpen = !el.classList.contains('open');
+            el.classList.toggle('open');
+            if (willOpen && !APP_STATE.revealedHints.has(id)) {
+                APP_STATE.revealedHints.add(id);
+                updateHUD();
+            }
         }
 
         /* ==========================================================================
@@ -1665,9 +1718,12 @@
         }
 
         function updateHUD() {
-            const totalPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
-            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
-            document.getElementById('hudScore').textContent = `Punkty: ${totalPts} / ${maxPts}`;
+            const s = getEffectiveScoreSummary();
+            document.getElementById('hudScore').textContent = `Punkty: ${s.netPts} / ${s.maxPts} (surowe: ${s.rawPts})`;
+            const penEl = document.getElementById('hudHintsPenalty');
+            if (penEl) {
+                penEl.textContent = `Podpowiedzi: ${s.hintsUsed}/${s.totalHints} (-${formatPL(s.penaltyPts)} pkt)`;
+            }
 
             const completedCount = Object.values(APP_STATE.completedSteps).filter(Boolean).length;
             const pct = Math.round((completedCount / 5) * 100);
@@ -2389,9 +2445,10 @@
         function finishWorkshop() {
             if (APP_STATE.timerInterval) clearInterval(APP_STATE.timerInterval);
 
-            const totalPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
-            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
-            const pct = Math.round((totalPts / maxPts) * 100);
+            const sum = getEffectiveScoreSummary();
+            const totalPts = sum.netPts;
+            const maxPts = sum.maxPts;
+            const pct = sum.effectivePct;
 
             const mins = String(Math.floor(APP_STATE.elapsedSeconds / 60)).padStart(2, '0');
             const secs = String(APP_STATE.elapsedSeconds % 60).padStart(2, '0');
@@ -2425,8 +2482,13 @@
             }
 
             // Simple verification checksum for teacher
-            const checksum = (APP_STATE.station * 37 + totalPts * 13 + APP_STATE.studentName.length * 7) % 9973;
-            const code = `LOG2-ST${String(APP_STATE.station).padStart(2, '0')}-${totalPts}PKT-${pct}PCT-CHK${String(checksum).padStart(4, '0')}`;
+            const ocenaFinal = sum.grade;
+            const penBox = document.getElementById('hintPenaltySummaryBox');
+            if (penBox) {
+                penBox.innerHTML = `Odsłonięte podpowiedzi: <strong>${sum.hintsUsed}/${sum.totalHints}</strong> • Punkty karne: <strong>-${formatPL(sum.penaltyPts)} pkt</strong> (punkty surowe: ${sum.rawPts}/${maxPts}, po karach: <strong>${sum.netPts}/${maxPts}</strong>) • Ocena: <strong>${ocenaFinal}</strong>${sum.allHintsRevealed ? ' (limit max 3- za odsłonięcie wszystkich podpowiedzi)' : ''}.`;
+            }
+            const checksum = (APP_STATE.station * 37 + Math.round(totalPts * 10) * 13 + APP_STATE.studentName.length * 7) % 9973;
+            const code = `LOG2-ST${String(APP_STATE.station).padStart(2, '0')}-${totalPts}PKT-${pct}PCT-GR${ocenaFinal.replace('+','P').replace('-','M')}-H${sum.hintsUsed}-CHK${String(checksum).padStart(4, '0')}`;
             document.getElementById('verificationCodeBox').textContent = `KOD WERYFIKACYJNY: ${code}`;
             document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
 
@@ -2546,10 +2608,11 @@
             statusBox.style.color = '#bfdbfe';
             statusBox.innerHTML = '⏳ Trwa automatyczne generowanie pliku PDF z certyfikatem i wysyłka na adres ucznia oraz <strong>logistyka.robert.c@gmail.com</strong>...';
 
-            const totalPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
-            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
-            const pct = Math.round((totalPts / maxPts) * 100);
-            const ocena = computeGradeFromPct(pct);
+            const sum = getEffectiveScoreSummary();
+            const totalPts = sum.netPts;
+            const maxPts = sum.maxPts;
+            const pct = sum.effectivePct;
+            const ocena = sum.grade;
             const mins = String(Math.floor(APP_STATE.elapsedSeconds / 60)).padStart(2, '0');
             const secs = String(APP_STATE.elapsedSeconds % 60).padStart(2, '0');
             const codeText = document.getElementById('verificationCodeBox').textContent.replace('KOD WERYFIKACYJNY:', '').trim();
@@ -2599,6 +2662,9 @@
                 kodWeryfikacyjny: codeText,
                 pdfBase64: pdfBase64,
                 nazwaPlikuPdf: fileName,
+                punktySurowe: sum.rawPts,
+                punktyKarne: sum.penaltyPts,
+                odslonietePodpowiedzi: `${sum.hintsUsed}/${sum.totalHints}`,
                 zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
                 qa: collectStudentAnswersSummary()
             };

@@ -312,6 +312,7 @@
         }
 
         input[type="text"],
+        input[type="email"],
         input[type="number"],
         input[type="password"],
         select,
@@ -778,6 +779,7 @@
             .text-secondary, .lbl { color: #333 !important; }
         }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 
@@ -785,7 +787,7 @@
     <header class="wms-header">
         <div class="wms-header-inner">
             <div class="brand">
-                <div class="brand-icon">WMS</div>
+                <div class="brand-icon">KPI</div>
                 <div class="brand-text">
                     <h1>Laboratorium KPI i Kosztów Magazynowania</h1>
                     <span>Organizacja prac magazynowych • Klasa 2 Technikum Logistycznego</span>
@@ -881,6 +883,11 @@
                         </select>
                         <button type="button" class="btn btn-secondary" onclick="randomStation()" title="Losuj numer stanowiska">🎲 Losuj</button>
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentEmail">Twój adres e-mail (do automatycznej wysyłki PDF) *</label>
+                    <input type="email" id="studentEmail" placeholder="np. jan.kowalski@szkola.pl" autocomplete="email">
                 </div>
 
                 <div id="startError" class="feedback-banner error" style="margin-bottom: 14px;"></div>
@@ -1157,6 +1164,10 @@
                         Stanowisko nr: <strong style="color: var(--text-primary);" id="certStation">—</strong> &nbsp;|&nbsp; 
                         Czas pracy: <strong style="color: var(--text-primary);" id="certTime">—</strong>
                     </div>
+                    <div style="font-size: 13px; color: var(--text-secondary); margin-top: 6px;">
+                        E-mail ucznia: <strong style="color: var(--accent-blue);" id="certStudentEmail">—</strong> &nbsp;|&nbsp;
+                        Nauczyciel: <strong style="color: var(--text-primary);">logistyka.robert.c@gmail.com</strong>
+                    </div>
                 </div>
 
                 <div class="cert-score-circle">
@@ -1186,7 +1197,11 @@
                     KOD WERYFIKACYJNY: —
                 </div>
 
+                <div id="autoDispatchStatus" class="feedback-banner" style="max-width: 640px; margin: 0 auto 16px; text-align: left;"></div>
                 <div class="no-print" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-success" onclick="triggerPdfAndEmailDispatch(true)">
+                        📄 Pobierz PDF i wyślij ponownie
+                    </button>
                     <button type="button" class="btn btn-primary" onclick="copyResultSummary()">
                         📋 Kopiuj raport dla nauczyciela
                     </button>
@@ -1241,6 +1256,10 @@
            ========================================================================== */
         const APP_STATE = {
             studentName: '',
+            studentEmail: '',
+            teacherEmail: 'logistyka.robert.c@gmail.com',
+            webappUrl: 'https://script.google.com/macros/s/AKfycbxXcdQ3SPq9Z_OWeDRy1cVqtLNiuHiLwNGbHJN_tb3E8v74p5D4uyEYlp10qAsZQc5S/exec',
+            takenStations: new Set(),
             station: 1,
             currentStep: 0,
             maxUnlockedStep: 0,
@@ -1270,9 +1289,53 @@
             }
         }
 
+        function refreshStationSelectAvailability() {
+            const sel = document.getElementById('stationSelect');
+            if (!sel) return;
+            for (let i = 0; i < sel.options.length; i++) {
+                const opt = sel.options[i];
+                const num = Number(opt.value);
+                if (!num) continue;
+                const isTaken = APP_STATE.takenStations.has(num);
+                opt.disabled = isTaken;
+                opt.textContent = isTaken
+                    ? `Stanowisko nr ${num} (Wariant #${num}) — ZAJĘTE w rejestrze`
+                    : `Stanowisko nr ${num} (Wariant #${num})`;
+            }
+            if (sel.value && APP_STATE.takenStations.has(Number(sel.value))) {
+                sel.value = '';
+            }
+        }
+
         function randomStation() {
-            const rnd = Math.floor(Math.random() * 18) + 1;
+            const available = [];
+            for (let i = 1; i <= 18; i++) {
+                if (!APP_STATE.takenStations.has(i)) available.push(i);
+            }
+            const errBox = document.getElementById('startError');
+            if (available.length === 0) {
+                errBox.textContent = '⚠ Wszystkie stanowiska (1–18) są już oznaczone jako ZAJĘTE w rejestrze!';
+                errBox.classList.add('show');
+                return;
+            }
+            errBox.classList.remove('show');
+            const rnd = available[Math.floor(Math.random() * available.length)];
             document.getElementById('stationSelect').value = rnd;
+        }
+
+        function parseTakenStationsFromPayload(data) {
+            if (!data) return;
+            const list = Array.isArray(data.zajeteStanowiska)
+                ? data.zajeteStanowiska
+                : (Array.isArray(data.takenStations) ? data.takenStations : []);
+            list.forEach(item => {
+                const match = String(item).match(/(\d+)/);
+                if (match) {
+                    const n = Number(match[1]);
+                    if (n >= 1 && n <= 18) APP_STATE.takenStations.add(n);
+                }
+            });
+            refreshStationSelectAvailability();
         }
 
         // Deterministic generator for 18 unique, clean-number datasets
@@ -1415,9 +1478,14 @@
         /* ==========================================================================
            2. WORKSHOP START & NAVIGATION
            ========================================================================== */
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
         function startWorkshop() {
             const nameInput = document.getElementById('studentName').value.trim();
             const stationVal = document.getElementById('stationSelect').value;
+            const emailInput = document.getElementById('studentEmail').value.trim();
             const errBox = document.getElementById('startError');
 
             if (nameInput.length < 3) {
@@ -1430,9 +1498,20 @@
                 errBox.classList.add('show');
                 return;
             }
+            if (APP_STATE.takenStations.has(Number(stationVal))) {
+                errBox.textContent = `⚠ Stanowisko nr ${stationVal} jest już zajęte w rejestrze. Wybierz wolny numer lub kliknij „Losuj”.`;
+                errBox.classList.add('show');
+                return;
+            }
+            if (!isValidEmail(emailInput)) {
+                errBox.textContent = '⚠ Podaj poprawny adres e-mail ucznia (np. imie.nazwisko@domena.pl), na który ma zostać wysłany PDF.';
+                errBox.classList.add('show');
+                return;
+            }
 
             errBox.classList.remove('show');
             APP_STATE.studentName = nameInput;
+            APP_STATE.studentEmail = emailInput;
             APP_STATE.station = Number(stationVal);
             APP_STATE.variantData = generateVariantData(APP_STATE.station);
             APP_STATE.maxUnlockedStep = 1;
@@ -2249,8 +2328,196 @@
             const checksum = (APP_STATE.station * 37 + totalPts * 13 + APP_STATE.studentName.length * 7) % 9973;
             const code = `LOG2-ST${String(APP_STATE.station).padStart(2, '0')}-${totalPts}PKT-${pct}PCT-CHK${String(checksum).padStart(4, '0')}`;
             document.getElementById('verificationCodeBox').textContent = `KOD WERYFIKACYJNY: ${code}`;
+            document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
 
             goToStep(6);
+            triggerPdfAndEmailDispatch(false);
+        }
+
+        function computeGradeFromPct(pct) {
+            if (pct < 39) return '1';
+            if (pct >= 100) return '6';
+            if (pct >= 98) return '5+';
+            if (pct >= 95) return '5';
+            if (pct >= 91) return '5-';
+            if (pct >= 88) return '4+';
+            if (pct >= 82) return '4';
+            if (pct >= 75) return '4-';
+            if (pct >= 70) return '3+';
+            if (pct >= 63) return '3';
+            if (pct >= 55) return '3-';
+            if (pct >= 51) return '2+';
+            if (pct >= 45) return '2';
+            return '2-';
+        }
+
+        function collectStudentAnswersSummary() {
+            const qa = [];
+
+            // Step 1 classification & open response
+            STEP1_ITEMS.forEach((item, idx) => {
+                const sel = document.getElementById(item.id);
+                const valText = sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '-';
+                qa.push({
+                    pytanie: `Krok 1A.${idx + 1}: ${item.text}`,
+                    odpowiedz: valText
+                });
+            });
+            const openAns = (document.getElementById('step1OpenAnswer')?.value || '').trim();
+            qa.push({
+                pytanie: 'Krok 1B: Narzut vs marża oraz ocena wskaźnikowa vs procesowa',
+                odpowiedz: openAns || '-'
+            });
+
+            // Step 2 ABC quiz
+            QUIZ_QUESTIONS.forEach((qItem, qIdx) => {
+                const chosen = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                const labelText = chosen ? chosen.parentElement.innerText.trim() : 'Brak odpowiedzi';
+                qa.push({
+                    pytanie: `Krok 2 — ${qItem.q}`,
+                    odpowiedz: labelText
+                });
+            });
+
+            // Step 3 KPI calculations
+            const step3Inputs = [
+                ['kpi_wk', 'Krok 3.1: Wykorzystanie pojemności (Wk) [%]'],
+                ['kpi_otif', 'Krok 3.2: Wskaźnik OTIF [%]'],
+                ['kpi_rz', 'Krok 3.3: Rotacja zapasów (Rz) [razy]'],
+                ['kpi_cov', 'Krok 3.4: Pokrycie zapotrzebowania [dni]'],
+                ['kpi_out', 'Krok 3.5: Średnie dzienne wydanie [pjł/dzień]'],
+                ['kpi_prod', 'Krok 3.6: Wydajność pracy [pjł/prac.]']
+            ];
+            step3Inputs.forEach(([id, qLabel]) => {
+                qa.push({
+                    pytanie: qLabel,
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                });
+            });
+
+            // Step 4 3PL costs
+            const step4Inputs = [
+                ['c3pl_storage', 'Krok 4.1: Koszt składowania netto [zł]'],
+                ['c3pl_inout', 'Krok 4.2: Koszt przyjęć i wydań netto [zł]'],
+                ['c3pl_wrap', 'Krok 4.3: Koszt foliowania netto [zł]'],
+                ['c3pl_pick', 'Krok 4.4: Koszt kompletacji netto [zł]'],
+                ['c3pl_vas', 'Krok 4.5: Koszt etykietowania netto [zł]'],
+                ['c3pl_net', 'Krok 4.6: Razem netto [zł]'],
+                ['c3pl_gross', 'Krok 4.7: Razem brutto [zł]']
+            ];
+            step4Inputs.forEach(([id, qLabel]) => {
+                qa.push({
+                    pytanie: qLabel,
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                });
+            });
+
+            // Step 5 markup, margin & process order
+            const step5Inputs = [
+                ['m_val', 'Krok 5.1: Wartość narzutu [zł]'],
+                ['m_net', 'Krok 5.2: Cena sprzedaży netto [zł]'],
+                ['m_gross', 'Krok 5.3: Cena sprzedaży brutto [zł]'],
+                ['m_conv', 'Krok 5.4: Narzut z marży [%]']
+            ];
+            step5Inputs.forEach(([id, qLabel]) => {
+                qa.push({
+                    pytanie: qLabel,
+                    odpowiedz: (document.getElementById(`in_${id}`)?.value || '').trim() || '-'
+                });
+            });
+
+            document.querySelectorAll('#processOrderContainer .order-row').forEach((row, idx) => {
+                const sel = row.querySelector('select');
+                const desc = row.querySelector('span')?.innerText.trim() || '';
+                qa.push({
+                    pytanie: `Krok 5B.${idx + 1}: ${desc}`,
+                    odpowiedz: sel && sel.value ? `Etap ${sel.value}` : 'Brak'
+                });
+            });
+
+            return qa;
+        }
+
+        async function triggerPdfAndEmailDispatch(forceDownload) {
+            const statusBox = document.getElementById('autoDispatchStatus');
+            statusBox.className = 'feedback-banner show';
+            statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
+            statusBox.style.border = '1px solid #3b82f6';
+            statusBox.style.color = '#bfdbfe';
+            statusBox.innerHTML = '⏳ Trwa automatyczne generowanie pliku PDF z certyfikatem i wysyłka na adres ucznia oraz <strong>logistyka.robert.c@gmail.com</strong>...';
+
+            const totalPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
+            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
+            const pct = Math.round((totalPts / maxPts) * 100);
+            const ocena = computeGradeFromPct(pct);
+            const mins = String(Math.floor(APP_STATE.elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(APP_STATE.elapsedSeconds % 60).padStart(2, '0');
+            const codeText = document.getElementById('verificationCodeBox').textContent.replace('KOD WERYFIKACYJNY:', '').trim();
+            const safeName = APP_STATE.studentName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `Certyfikat_KPI_${safeName}_St${APP_STATE.station}.pdf`;
+
+            let pdfBase64 = '';
+            try {
+                if (typeof html2pdf !== 'undefined') {
+                    const certEl = document.querySelector('#screen-6 .cert-box');
+                    const worker = html2pdf().set({
+                        margin: 10,
+                        filename: fileName,
+                        image: { type: 'jpeg', quality: 0.96 },
+                        html2canvas: { scale: 2, useCORS: true },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    }).from(certEl);
+
+                    if (forceDownload) {
+                        await worker.save();
+                    }
+                    const dataUri = await worker.outputPdf('datauristring');
+                    if (dataUri && dataUri.includes('base64,')) {
+                        pdfBase64 = dataUri.split('base64,')[1];
+                    }
+                }
+            } catch (pdfErr) {
+                console.warn('PDF generation fallback:', pdfErr);
+            }
+
+            APP_STATE.takenStations.add(Number(APP_STATE.station));
+            refreshStationSelectAvailability();
+
+            const payload = {
+                stanowisko: `Stanowisko #${APP_STATE.station}`,
+                numerStanowiska: Number(APP_STATE.station),
+                statusStanowiska: 'ZAJĘTE',
+                uczen: APP_STATE.studentName,
+                emailUcznia: APP_STATE.studentEmail,
+                emailNauczyciela: APP_STATE.teacherEmail,
+                zadanie: 'KPI i Koszty Magazynowania (Klasa 2)',
+                punktyTekst: `${totalPts}/${maxPts} pkt (${mins}:${secs})`,
+                procent: pct,
+                ocena: ocena,
+                kodWeryfikacyjny: codeText,
+                pdfBase64: pdfBase64,
+                nazwaPlikuPdf: fileName,
+                zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                qa: collectStudentAnswersSummary()
+            };
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                statusBox.className = 'feedback-banner success show';
+                statusBox.innerHTML =
+                    `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano zgłoszenie do nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz na adres ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                    (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
+            } catch (err) {
+                statusBox.className = 'feedback-banner error show';
+                statusBox.innerHTML =
+                    `⚠ Nie udało się wysłać automatycznego zgłoszenia przez sieć (${err.message}). Użyj przycisku <strong>„Pobierz PDF i wyślij ponownie”</strong> lub <strong>„Kopiuj raport dla nauczyciela”</strong>.`;
+            }
         }
 
         function copyResultSummary() {
@@ -2294,11 +2561,28 @@
             }
         }
 
+        function toggleStationTakenManual(st) {
+            if (APP_STATE.takenStations.has(st)) {
+                APP_STATE.takenStations.delete(st);
+            } else {
+                APP_STATE.takenStations.add(st);
+            }
+            refreshStationSelectAvailability();
+            renderTeacherKeyTable();
+        }
+
         function renderTeacherKeyTable() {
             const st = Number(document.getElementById('teacherStationPicker').value);
+            const isTaken = APP_STATE.takenStations.has(st);
             const v = generateVariantData(st);
 
             document.getElementById('teacherKeyDetails').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; background:var(--bg-card-elevated); padding:10px 14px; border-radius:8px; flex-wrap:wrap;">
+                    <span style="font-size:13px;">Status stanowiska #${st} w losowaniu: <strong style="color:${isTaken ? '#f87171' : '#34d399'};">${isTaken ? 'ZAJĘTE (wykluczone)' : 'WOLNE (dostępne)'}</strong></span>
+                    <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="toggleStationTakenManual(${st})">
+                        ${isTaken ? 'Oznacz jako WOLNE' : 'Oznacz jako ZAJĘTE'}
+                    </button>
+                </div>
                 <div class="table-responsive">
                     <table>
                         <thead>
@@ -2334,8 +2618,23 @@
             `;
         }
 
+        async function syncTakenStationsFromWebApp() {
+            try {
+                const resp = await fetch(`${APP_STATE.webappUrl}?action=getTakenStations`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    parseTakenStationsFromPayload(data);
+                }
+            } catch (_) {
+                // Web App might not expose GET or CORS in local preview; manual & session registry remain active
+            }
+        }
+
         // Initialize app on load
-        window.addEventListener('DOMContentLoaded', initStationSelectors);
+        window.addEventListener('DOMContentLoaded', () => {
+            initStationSelectors();
+            syncTakenStationsFromWebApp();
+        });
     </script>
 </body>
 </html>

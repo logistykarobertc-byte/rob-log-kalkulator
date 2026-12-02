@@ -104,6 +104,9 @@
             <button onclick="setTab('fakturazakupu')" id="tab-fakturazakupu" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> 6. Faktury Zakupu (FZ) & PZ
             </button>
+            <button onclick="setTab('kartoteki')" id="tab-kartoteki" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
+                <i data-lucide="folder-plus" class="w-4 h-4"></i> 7. Baza Kontrahentów & Towarów (Arkusz)
+            </button>
         </div>
 
         <main id="tab-content"></main>
@@ -459,7 +462,7 @@
             }).join('');
         }
 
-        const masterCatalog = [
+        const DEFAULT_MASTER_CATALOG = [
             { index: "IND-101", name: "Mąka Pszenna typ 450", unit: "kg", zone: "A", defaultCode: "A-01-01" },
             { index: "IND-102", name: "Ryż brązowy 2x 250g", unit: "op.", defaultCode: "A-01-02" },
             { index: "IND-103", name: "Kasza jaglana 4x 100g", unit: "op.", defaultCode: "A-01-03" },
@@ -513,29 +516,78 @@
             { index: "IND-806", name: "Fasolka po bretońsku w sosie pomidorowym 500g", unit: "puszka", defaultCode: "C-01-02" }
         ];
 
-        const availableSuppliersList = [
-            "Młyny Polskie S.A.",
-            "Fabryka Słodyczy 'Łakocie' Sp. z o.o.",
-            "Przetwórstwo Spożywcze 'Rolnik' S.A.",
-            "Agrofirma 'Złote Ziarno' Sp. z o.o.",
-            "Cukrownia 'Polska-Kryształ' S.A.",
-            "Pomorskie Przetwórstwo Warzyw 'Vita'",
-            "Zakłady Spożywcze 'GALA' Sp. z o.o.",
-            "Przetwórstwo Warzywne 'PAPRYK'",
-            "Inny Dostawca Krajowy Sp. z o.o."
+        const DEFAULT_SUPPLIERS_LIST = [
+            { name: "Młyny Polskie S.A.", address: "ul. Hrubieszowska 2, 01-209 Warszawa", nip: "527-010-33-12", type: "DOSTAWCA" },
+            { name: "Fabryka Słodyczy 'Łakocie' Sp. z o.o.", address: "ul. Cukiernicza 14, 87-100 Toruń", nip: "956-204-11-88", type: "DOSTAWCA" },
+            { name: "Przetwórstwo Spożywcze 'Rolnik' S.A.", address: "ul. Przemysłowa 9, 86-300 Grudziądz", nip: "876-100-45-20", type: "DOSTAWCA" },
+            { name: "Agrofirma 'Złote Ziarno' Sp. z o.o.", address: "ul. Spichrzowa 22, 14-100 Ostróda", nip: "741-198-77-31", type: "DOSTAWCA" },
+            { name: "Cukrownia 'Polska-Kryształ' S.A.", address: "ul. Fabryczna 3, 88-100 Inowrocław", nip: "556-000-89-14", type: "DOSTAWCA" },
+            { name: "Pomorskie Przetwórstwo Warzyw 'Vita'", address: "ul. Ogrodowa 18, 83-110 Tczew", nip: "593-221-60-09", type: "DOSTAWCA" },
+            { name: "Zakłady Spożywcze 'GALA' Sp. z o.o.", address: "ul. Mleczna 7, 14-200 Iława", nip: "744-175-30-44", type: "DOSTAWCA" },
+            { name: "Przetwórstwo Warzywne 'PAPRYK'", address: "ul. Warzywna 11, 87-300 Brodnica", nip: "874-162-90-18", type: "DOSTAWCA" },
+            { name: "Inny Dostawca Krajowy Sp. z o.o.", address: "ul. Handlowa 4, 85-001 Bydgoszcz", nip: "554-289-11-02", type: "DOSTAWCA" }
         ];
 
-        const SUPPLIER_ADDRESSES = {
-            "Młyny Polskie S.A.": "ul. Hrubieszowska 2, 01-209 Warszawa",
-            "Fabryka Słodyczy 'Łakocie' Sp. z o.o.": "ul. Cukiernicza 14, 87-100 Toruń",
-            "Przetwórstwo Spożywcze 'Rolnik' S.A.": "ul. Przemysłowa 9, 86-300 Grudziądz",
-            "Agrofirma 'Złote Ziarno' Sp. z o.o.": "ul. Spichrzowa 22, 14-100 Ostróda",
-            "Cukrownia 'Polska-Kryształ' S.A.": "ul. Fabryczna 3, 88-100 Inowrocław",
-            "Pomorskie Przetwórstwo Warzyw 'Vita'": "ul. Ogrodowa 18, 83-110 Tczew",
-            "Zakłady Spożywcze 'GALA' Sp. z o.o.": "ul. Mleczna 7, 14-200 Iława",
-            "Przetwórstwo Warzywne 'PAPRYK'": "ul. Warzywna 11, 87-300 Brodnica",
-            "Inny Dostawca Krajowy Sp. z o.o.": "ul. Handlowa 4, 85-001 Bydgoszcz"
-        };
+        const DEFAULT_CLIENTS_LIST = [
+            { name: "Sklep Spożywczy 'U Edka'", address: "ul. Długa 12, 14-200 Iława", nip: "744-112-34-56", type: "ODBIORCA" },
+            { name: "Supermarket 'Biedronka' DC", address: "ul. Logistyczna 5, 86-300 Grudziądz", nip: "779-101-13-27", type: "ODBIORCA" },
+            { name: "Hurtownia Gastronomiczna 'HORECA'", address: "ul. Polna 88, 87-100 Toruń", nip: "956-230-44-19", type: "ODBIORCA" },
+            { name: "Delikatesy 'Centrum'", address: "ul. Kościuszki 15, 87-300 Brodnica", nip: "874-180-55-72", type: "ODBIORCA" },
+            { name: "Piekarnia-Cukiernia 'Kłos'", address: "ul. Olsztyńska 41, 14-100 Ostróda", nip: "741-205-88-10", type: "ODBIORCA" },
+            { name: "Restauracja 'Pod Gwiazdami'", address: "ul. Zamkowa 3, 14-260 Lubawa", nip: "744-190-22-61", type: "ODBIORCA" },
+            { name: "Market 'Dino'", address: "ul. Wybickiego 10, 13-300 Nowe Miasto Lubawskie", nip: "548-260-18-45", type: "ODBIORCA" },
+            { name: "Pizzeria 'Mamma Mia'", address: "ul. Kościuszki 44, 14-200 Iława", nip: "744-168-93-07", type: "ODBIORCA" }
+        ];
+
+        let customCatalogItems = JSON.parse(localStorage.getItem('smakolyk_custom_catalog')) || [];
+        let customContractors = JSON.parse(localStorage.getItem('smakolyk_custom_contractors')) || [];
+
+        let masterCatalog = [...DEFAULT_MASTER_CATALOG, ...customCatalogItems];
+        let availableSuppliersList = [];
+        let SUPPLIER_ADDRESSES = {};
+        let CLIENTS_CATALOG = [];
+
+        function rebuildMasterLists() {
+            const seenIdx = new Set();
+            masterCatalog = [];
+            [...DEFAULT_MASTER_CATALOG, ...customCatalogItems].forEach(it => {
+                if (!it || !it.index) return;
+                if (seenIdx.has(it.index)) {
+                    const existingPos = masterCatalog.findIndex(x => x.index === it.index);
+                    if (existingPos !== -1) masterCatalog[existingPos] = it;
+                } else {
+                    seenIdx.add(it.index);
+                    masterCatalog.push(it);
+                }
+            });
+
+            const allSup = [...DEFAULT_SUPPLIERS_LIST];
+            const allCli = [...DEFAULT_CLIENTS_LIST];
+            customContractors.forEach(c => {
+                if (!c || !c.name) return;
+                const role = (c.type || 'OBIE').toUpperCase();
+                if (role === 'DOSTAWCA' || role === 'OBIE') {
+                    const idx = allSup.findIndex(x => x.name === c.name);
+                    if (idx !== -1) allSup[idx] = c;
+                    else allSup.push(c);
+                }
+                if (role === 'ODBIORCA' || role === 'OBIE') {
+                    const idx = allCli.findIndex(x => x.name === c.name);
+                    if (idx !== -1) allCli[idx] = c;
+                    else allCli.push(c);
+                }
+            });
+
+            availableSuppliersList = allSup.map(s => s.name);
+            SUPPLIER_ADDRESSES = {};
+            allSup.forEach(s => { SUPPLIER_ADDRESSES[s.name] = s.address || "ul. Magazynowa 1, 14-260 Lubawa"; });
+            CLIENTS_CATALOG = allCli.map(c => ({
+                name: c.name,
+                address: c.address || "ul. Główna 1, 14-260 Lubawa",
+                nip: c.nip || "744-100-20-30"
+            }));
+        }
+        rebuildMasterLists();
 
         function getSupplierFullAddress(supplierName) {
             if (!supplierName) return "Adres dostawcy nieokreślony";
@@ -740,6 +792,8 @@
             localStorage.setItem('smakolyk_wz', JSON.stringify(wzHistory));
             localStorage.setItem('smakolyk_fv', JSON.stringify(invoiceHistory));
             localStorage.setItem('smakolyk_fz', JSON.stringify(purchaseInvoiceHistory));
+            localStorage.setItem('smakolyk_custom_catalog', JSON.stringify(customCatalogItems));
+            localStorage.setItem('smakolyk_custom_contractors', JSON.stringify(customContractors));
         }
 
         async function syncFromCloud(showAlert = false) {
@@ -759,6 +813,8 @@
                     const prevWzJson = JSON.stringify(wzHistory);
                     const prevFvJson = JSON.stringify(invoiceHistory);
                     const prevFzJson = JSON.stringify(purchaseInvoiceHistory);
+                    const prevCatJson = JSON.stringify(customCatalogItems);
+                    const prevConJson = JSON.stringify(customContractors);
 
                     inventory = data.inventory || [];
                     pzHistory = data.pzHistory || [];
@@ -769,13 +825,22 @@
                     if (Array.isArray(data.purchaseInvoiceHistory)) {
                         purchaseInvoiceHistory = data.purchaseInvoiceHistory;
                     }
+                    if (Array.isArray(data.customCatalog)) {
+                        customCatalogItems = data.customCatalog;
+                    }
+                    if (Array.isArray(data.customContractors)) {
+                        customContractors = data.customContractors;
+                    }
+                    rebuildMasterLists();
                     saveLocalCache();
 
                     const changed = prevInvJson !== JSON.stringify(inventory) ||
                                     prevPzJson !== JSON.stringify(pzHistory) ||
                                     prevWzJson !== JSON.stringify(wzHistory) ||
                                     prevFvJson !== JSON.stringify(invoiceHistory) ||
-                                    prevFzJson !== JSON.stringify(purchaseInvoiceHistory);
+                                    prevFzJson !== JSON.stringify(purchaseInvoiceHistory) ||
+                                    prevCatJson !== JSON.stringify(customCatalogItems) ||
+                                    prevConJson !== JSON.stringify(customContractors);
 
                     const isTypingInPZ = (activeTab === 'pzyczenie' && !pzHistory.find(p => Number(p.group) === Number(currentGroup))) || activeTab === 'fakturazakupu';
                     const isTypingInPick = activeTab === 'kompletacja';
@@ -824,6 +889,13 @@
             if (Array.isArray(data.purchaseInvoiceHistory)) {
                 purchaseInvoiceHistory = data.purchaseInvoiceHistory;
             }
+            if (Array.isArray(data.customCatalog)) {
+                customCatalogItems = data.customCatalog;
+            }
+            if (Array.isArray(data.customContractors)) {
+                customContractors = data.customContractors;
+            }
+            rebuildMasterLists();
             saveLocalCache();
             const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             updateSyncBadge('ok', `Zapisano (${now})`);
@@ -879,7 +951,7 @@
 
         async function setTab(tab) {
             activeTab = tab;
-            ['pzyczenie', 'składowanie', 'kompletacja', 'wydanie', 'faktury', 'fakturazakupu'].forEach(t => {
+            ['pzyczenie', 'składowanie', 'kompletacja', 'wydanie', 'faktury', 'fakturazakupu', 'kartoteki'].forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
                 if(!btn) return;
                 if(t === tab) {
@@ -902,6 +974,7 @@
             else if(activeTab === 'wydanie') renderWydanie(main);
             else if(activeTab === 'faktury') renderFaktury(main);
             else if(activeTab === 'fakturazakupu') renderFakturyZakupu(main);
+            else if(activeTab === 'kartoteki') renderKartoteki(main);
             lucide.createIcons();
         }
 
@@ -1704,16 +1777,7 @@ Czy chcesz potraktować to jako WOLNE MIEJSCE (awaryjnie / brak stałego)?`
             "Transport zewnętrzny / Spedycja"
         ];
 
-        const CLIENTS_CATALOG = [
-            { name: "Sklep Spożywczy 'U Edka'", address: "ul. Długa 12, 14-200 Iława" },
-            { name: "Supermarket 'Biedronka' DC", address: "ul. Logistyczna 5, 86-300 Grudziądz" },
-            { name: "Hurtownia Gastronomiczna 'HORECA'", address: "ul. Polna 88, 87-100 Toruń" },
-            { name: "Delikatesy 'Centrum'", address: "ul. Kościuszki 15, 87-300 Brodnica" },
-            { name: "Piekarnia-Cukiernia 'Kłos'", address: "ul. Olsztyńska 41, 14-100 Ostróda" },
-            { name: "Restauracja 'Pod Gwiazdami'", address: "ul. Zamkowa 3, 14-260 Lubawa" },
-            { name: "Market 'Dino'", address: "ul. Wybickiego 10, 13-300 Nowe Miasto Lubawskie" },
-            { name: "Pizzeria 'Mamma Mia'", address: "ul. Kościuszki 44, 14-200 Iława" }
-        ];
+// CLIENTS_CATALOG budowane dynamicznie z bazy kontrahentów
 
         function showAllCustomerOrdersPreview(highlightGroup = null) {
             const activeGrp = highlightGroup || currentGroup;
@@ -2651,7 +2715,7 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             `;
         }
 
-        function issueInvoiceFromWZ(e) {
+        async function issueInvoiceFromWZ(e) {
             e.preventDefault();
             hideIncompleteFieldsAlert('fv-incomplete-alert');
 
@@ -2711,6 +2775,13 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
 
             invoiceHistory.unshift(fvRecord);
             saveLocalCache();
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await postToCloud({ action: 'addFV', fvRecord: fvRecord, invoiceHistory: invoiceHistory });
+                } catch (err) {
+                    console.warn("FV zapisana lokalnie, chmura zwróciła:", err.message);
+                }
+            }
             render();
             printInvoice(fvNumber);
         }
@@ -3555,11 +3626,27 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             fz.pzNumber = pzNum;
             fz.stocked = true;
 
-            inventory.push(...newInvItems);
-            pzHistory.push(pzRecord);
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await postToCloud({
+                        action: 'addPZ',
+                        pzRecord: pzRecord,
+                        inventoryItems: newInvItems,
+                        fzRecord: fz,
+                        purchaseInvoiceHistory: purchaseInvoiceHistory
+                    });
+                } catch (e) {
+                    inventory.push(...newInvItems);
+                    pzHistory.push(pzRecord);
+                    saveLocalCache();
+                }
+            } else {
+                inventory.push(...newInvItems);
+                pzHistory.push(pzRecord);
+                saveLocalCache();
+            }
             selectedFZForCompare = fz.fzNumber;
             selectedPZForCompare = pzNum;
-            saveLocalCache();
 
             renderFakturyZakupu(document.getElementById('tab-content'));
             lucide.createIcons();
@@ -3853,6 +3940,586 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // --- MODUŁ 7: BAZA KONTRAHENTÓW, KATALOG TOWARÓW I SKRYPT ARKUSZA GOOGLE ---
+        async function addNewContractorToSheet(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-con-name').value.trim();
+            const type = document.getElementById('new-con-type').value;
+            const nip = document.getElementById('new-con-nip').value.trim() || '744-000-00-00';
+            const address = document.getElementById('new-con-address').value.trim();
+            const contact = document.getElementById('new-con-contact').value.trim();
+
+            if (!name || !address) {
+                alert("Podaj nazwę kontrahenta oraz dokładny adres!");
+                return;
+            }
+
+            const contractorRecord = {
+                id: `CON-${Date.now()}`,
+                name: name,
+                type: type, // DOSTAWCA | ODBIORCA | OBIE
+                nip: nip,
+                address: address,
+                contact: contact,
+                addedBy: op1Name || 'Magazynier',
+                createdAt: new Date().toLocaleString()
+            };
+
+            const existingIdx = customContractors.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+            if (existingIdx !== -1) customContractors[existingIdx] = contractorRecord;
+            else customContractors.unshift(contractorRecord);
+
+            rebuildMasterLists();
+            saveLocalCache();
+
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await postToCloud({
+                        action: 'addContractor',
+                        contractor: contractorRecord,
+                        customContractors: customContractors
+                    });
+                } catch (err) {
+                    alert("Zapisano lokalnie, ale Arkusz Google zwrócił błąd (sprawdź czy wdrożyłeś zaktualizowany skrypt GAS): " + err.message);
+                }
+            }
+
+            renderKartoteki(document.getElementById('tab-content'));
+            lucide.createIcons();
+            alert(`✅ Kontrahent "${name}" został dodany do bazy i zsynchronizowany z Arkuszem Google!`);
+        }
+
+        async function addNewProductToSheet(e) {
+            e.preventDefault();
+            const index = document.getElementById('new-prod-index').value.trim().toUpperCase();
+            const name = document.getElementById('new-prod-name').value.trim();
+            const unit = document.getElementById('new-prod-unit').value;
+            const zone = document.getElementById('new-prod-zone').value;
+            const defaultCode = document.getElementById('new-prod-code').value;
+            const initialQty = parseFloat(document.getElementById('new-prod-init-qty').value || '0');
+            const netPrice = parseFloat(document.getElementById('new-prod-price').value || '0');
+
+            if (!index || !name || !defaultCode) {
+                alert("Podaj indeks towaru, nazwę oraz stałe miejsce składowania na regale!");
+                return;
+            }
+
+            const productRecord = {
+                index: index,
+                name: name,
+                unit: unit,
+                zone: zone,
+                defaultCode: defaultCode,
+                defaultPrice: isNaN(netPrice) ? 0 : netPrice,
+                addedBy: op1Name || 'Magazynier',
+                createdAt: new Date().toLocaleString()
+            };
+
+            const existingIdx = customCatalogItems.findIndex(p => p.index.toLowerCase() === index.toLowerCase());
+            if (existingIdx !== -1) customCatalogItems[existingIdx] = productRecord;
+            else customCatalogItems.unshift(productRecord);
+
+            rebuildMasterLists();
+
+            let initialInvItem = null;
+            let initialPzRecord = null;
+            if (!isNaN(initialQty) && initialQty > 0) {
+                const pzNum = `PZ/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
+                const lineVal = initialQty * (isNaN(netPrice) ? 0 : netPrice);
+                initialInvItem = {
+                    id: `inv-init-${Date.now()}`,
+                    index: index,
+                    name: name,
+                    qty: initialQty,
+                    unit: unit,
+                    zone: `Strefa ${zone}`,
+                    code: defaultCode,
+                    fixedCode: defaultCode,
+                    placementMode: 'STAŁE',
+                    sourceGroup: currentGroup,
+                    pzRef: pzNum,
+                    netPrice: isNaN(netPrice) ? 0 : netPrice,
+                    quality: 'Zgodna / Bez zastrzeżeń'
+                };
+                initialPzRecord = {
+                    pzNumber: pzNum,
+                    group: currentGroup,
+                    supplier: 'Bilans otwarcia / Nowy towar',
+                    items: [{
+                        id: `pz-init-${Date.now()}`,
+                        index: index,
+                        name: name,
+                        unit: unit,
+                        zone: zone,
+                        code: defaultCode,
+                        fixedCode: defaultCode,
+                        placementMode: 'STAŁE',
+                        wzQty: initialQty,
+                        pzQty: initialQty,
+                        netPrice: isNaN(netPrice) ? 0 : netPrice,
+                        totalNetValue: lineVal,
+                        quality: 'Zgodna / Bez zastrzeżeń'
+                    }],
+                    op1: op1Name,
+                    approver: approverName || 'Kierownik Magazynu',
+                    date: new Date().toLocaleString()
+                };
+                inventory.push(initialInvItem);
+                pzHistory.push(initialPzRecord);
+            }
+
+            saveLocalCache();
+
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await postToCloud({
+                        action: 'addProduct',
+                        product: productRecord,
+                        customCatalog: customCatalogItems,
+                        pzRecord: initialPzRecord,
+                        inventoryItems: initialInvItem ? [initialInvItem] : []
+                    });
+                } catch (err) {
+                    alert("Zapisano lokalnie, ale Arkusz Google zwrócił błąd (sprawdź czy wdrożyłeś zaktualizowany skrypt GAS): " + err.message);
+                }
+            }
+
+            renderKartoteki(document.getElementById('tab-content'));
+            lucide.createIcons();
+            alert(`✅ Towar "[${index}] ${name}" został dodany do katalogu${initialInvItem ? ' i wprowadzony na stan magazynowy (z wystawieniem PZ)' : ''} oraz zapisany w Arkuszu Google!`);
+        }
+
+        function getFullGoogleAppsScriptCode() {
+            return `// === GOOGLE APPS SCRIPT DLA HURTOWNI "SMAKOŁYK" SP. Z O.O. (PEŁNY WMS + BAZA KONTRAHENTÓW + TOWARY + REJESTRY) ===
+// Wklej w: Rozszerzenia -> Apps Script, a następnie kliknij: Wdróż -> Nowe wdrożenie -> Aplikacja internetowa (Dostęp: Każdy).
+
+const SHEET_NAMES = {
+  INVENTORY: 'Stan_Magazynowy',
+  PZ: 'Rejestr_PZ',
+  WZ: 'Rejestr_WZ',
+  FV: 'Rejestr_Faktur_Sprzedazy',
+  FZ: 'Rejestr_Faktur_Zakupu',
+  MOVEMENTS: 'Ruchy_Magazynowe',
+  CONTRACTORS: 'Baza_Kontrahentow',
+  PRODUCTS: 'Katalog_Towarow'
+};
+
+function getOrCreateSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    if (headers && headers.length) {
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e2e8f0');
+    }
+  }
+  return sheet;
+}
+
+function initAllSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  getOrCreateSheet(ss, SHEET_NAMES.INVENTORY, ['ID', 'Indeks', 'Nazwa_Towaru', 'Ilosc', 'Jednostka', 'Strefa', 'Regal', 'Tryb_Miejsca', 'Cena_Netto', 'Grupa', 'Nr_PZ', 'JSON_RAW']);
+  getOrCreateSheet(ss, SHEET_NAMES.PZ, ['Nr_PZ', 'Data', 'Grupa', 'Dostawca', 'Nr_FZ', 'Wartosc_Netto', 'Magazynier', 'Zatwierdzil', 'JSON_RAW']);
+  getOrCreateSheet(ss, SHEET_NAMES.WZ, ['Nr_WZ', 'Nr_Listu_LP', 'Data', 'Grupa', 'Odbiorca', 'Adres', 'Transport', 'Wartosc_Netto', 'Magazynier', 'JSON_RAW']);
+  getOrCreateSheet(ss, SHEET_NAMES.FV, ['Nr_FV', 'Nr_WZ', 'Data', 'Nabywca', 'NIP', 'Platnosc', 'Termin', 'Netto', 'VAT', 'Brutto', 'JSON_RAW']);
+  getOrCreateSheet(ss, SHEET_NAMES.FZ, ['Nr_FZ', 'Data', 'Dostawca', 'NIP', 'Nr_PZ', 'Na_Stanie', 'Netto', 'VAT', 'Brutto', 'JSON_RAW']);
+  getOrCreateSheet(ss, SHEET_NAMES.MOVEMENTS, ['Data_Czas', 'Typ_Ruchu', 'Dokument', 'Indeks', 'Nazwa_Towaru', 'Zmiana_Ilosci', 'Jednostka', 'Regal', 'Kontrahent', 'Operator']);
+  getOrCreateSheet(ss, SHEET_NAMES.CONTRACTORS, ['ID', 'Nazwa', 'Typ_Kontrahenta', 'NIP', 'Adres', 'Kontakt', 'Dodal', 'Data_Dodania', 'JSON_RAW']);
+  getOrCreateSheet(ss, SHEET_NAMES.PRODUCTS, ['Indeks', 'Nazwa_Towaru', 'Jednostka', 'Strefa', 'Domyslny_Regal', 'Cena_Netto', 'Dodal', 'Data_Dodania', 'JSON_RAW']);
+  return ss;
+}
+
+function readJsonColumn(sheet, jsonColIndex) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const vals = sheet.getRange(2, jsonColIndex, lastRow - 1, 1).getValues();
+  const out = [];
+  vals.forEach(r => {
+    if (r[0]) {
+      try { out.push(JSON.parse(r[0])); } catch (e) {}
+    }
+  });
+  return out;
+}
+
+function logMovement(ss, type, docNo, item, deltaQty, contractor, operator) {
+  const sh = getOrCreateSheet(ss, SHEET_NAMES.MOVEMENTS);
+  sh.appendRow([
+    new Date().toLocaleString('pl-PL'),
+    type,
+    docNo || '',
+    item.index || '',
+    item.name || '',
+    deltaQty,
+    item.unit || '',
+    item.code || item.defaultCode || '',
+    contractor || '',
+    operator || ''
+  ]);
+}
+
+function buildStateResponse(ss) {
+  const invSh = getOrCreateSheet(ss, SHEET_NAMES.INVENTORY);
+  const pzSh = getOrCreateSheet(ss, SHEET_NAMES.PZ);
+  const wzSh = getOrCreateSheet(ss, SHEET_NAMES.WZ);
+  const fvSh = getOrCreateSheet(ss, SHEET_NAMES.FV);
+  const fzSh = getOrCreateSheet(ss, SHEET_NAMES.FZ);
+  const conSh = getOrCreateSheet(ss, SHEET_NAMES.CONTRACTORS);
+  const prodSh = getOrCreateSheet(ss, SHEET_NAMES.PRODUCTS);
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'ok',
+    inventory: readJsonColumn(invSh, 12),
+    pzHistory: readJsonColumn(pzSh, 9),
+    wzHistory: readJsonColumn(wzSh, 10),
+    invoiceHistory: readJsonColumn(fvSh, 11),
+    purchaseInvoiceHistory: readJsonColumn(fzSh, 10),
+    customContractors: readJsonColumn(conSh, 9),
+    customCatalog: readJsonColumn(prodSh, 9)
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function rewriteInventorySheet(ss, items) {
+  const sh = getOrCreateSheet(ss, SHEET_NAMES.INVENTORY);
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 12).clearContent();
+  if (!items || !items.length) return;
+  const rows = items.map(i => [
+    i.id, i.index, i.name, i.qty, i.unit, i.zone, i.code, i.placementMode || 'STAŁE',
+    i.netPrice || 0, i.sourceGroup || '', i.pzRef || '', JSON.stringify(i)
+  ]);
+  sh.getRange(2, 1, rows.length, 12).setValues(rows);
+}
+
+function doGet(e) {
+  const ss = initAllSheets();
+  return buildStateResponse(ss);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = initAllSheets();
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const action = payload.action;
+
+    if (action === 'addContractor' && payload.contractor) {
+      const c = payload.contractor;
+      const sh = getOrCreateSheet(ss, SHEET_NAMES.CONTRACTORS);
+      sh.appendRow([c.id, c.name, c.type, c.nip, c.address, c.contact || '', c.addedBy || '', c.createdAt || '', JSON.stringify(c)]);
+    }
+
+    if (action === 'addProduct' && payload.product) {
+      const p = payload.product;
+      const sh = getOrCreateSheet(ss, SHEET_NAMES.PRODUCTS);
+      sh.appendRow([p.index, p.name, p.unit, p.zone, p.defaultCode, p.defaultPrice || 0, p.addedBy || '', p.createdAt || '', JSON.stringify(p)]);
+    }
+
+    if (payload.pzRecord) {
+      const pz = payload.pzRecord;
+      const pzSh = getOrCreateSheet(ss, SHEET_NAMES.PZ);
+      const totalNet = (pz.items || []).reduce((s, x) => s + (Number(x.totalNetValue) || 0), 0);
+      pzSh.appendRow([pz.pzNumber, pz.date, pz.group, pz.supplier, pz.fzRef || '', totalNet, pz.op1 || '', pz.approver || '', JSON.stringify(pz)]);
+      (pz.items || []).forEach(it => {
+        if (Number(it.pzQty) > 0) logMovement(ss, 'PRZYJĘCIE_PZ', pz.pzNumber, it, Number(it.pzQty), pz.supplier, pz.op1);
+      });
+    }
+
+    if (Array.isArray(payload.inventoryItems) && payload.inventoryItems.length > 0) {
+      const invSh = getOrCreateSheet(ss, SHEET_NAMES.INVENTORY);
+      const currentInv = readJsonColumn(invSh, 12);
+      currentInv.push(...payload.inventoryItems);
+      rewriteInventorySheet(ss, currentInv);
+    }
+
+    if (action === 'deletePZ' && payload.pzNumber) {
+      const pzSh = getOrCreateSheet(ss, SHEET_NAMES.PZ);
+      const allPz = readJsonColumn(pzSh, 9).filter(p => p.pzNumber !== payload.pzNumber);
+      if (pzSh.getLastRow() > 1) pzSh.getRange(2, 1, pzSh.getLastRow() - 1, 9).clearContent();
+      if (allPz.length) {
+        const rows = allPz.map(pz => [pz.pzNumber, pz.date, pz.group, pz.supplier, pz.fzRef || '', 0, pz.op1 || '', pz.approver || '', JSON.stringify(pz)]);
+        pzSh.getRange(2, 1, rows.length, 9).setValues(rows);
+      }
+      const invSh = getOrCreateSheet(ss, SHEET_NAMES.INVENTORY);
+      const keptInv = readJsonColumn(invSh, 12).filter(i => i.pzRef !== payload.pzNumber);
+      rewriteInventorySheet(ss, keptInv);
+    }
+
+    if (action === 'addWZ' && payload.wzRecord) {
+      const wz = payload.wzRecord;
+      const wzSh = getOrCreateSheet(ss, SHEET_NAMES.WZ);
+      const totalNet = (wz.items || []).reduce((s, x) => s + (Number(x.totalNetValue) || 0), 0);
+      wzSh.appendRow([wz.wzNumber, wz.waybillNo || '', wz.date, wz.group, wz.client, wz.address, wz.transport, totalNet, wz.op1 || '', JSON.stringify(wz)]);
+
+      const invSh = getOrCreateSheet(ss, SHEET_NAMES.INVENTORY);
+      let currentInv = readJsonColumn(invSh, 12);
+      (payload.deductions || []).forEach(d => {
+        const found = currentInv.find(x => x.id === d.stockId);
+        if (found) found.qty = Math.max(0, Number(found.qty) - Number(d.qty));
+      });
+      currentInv = currentInv.filter(x => Number(x.qty) > 0);
+      rewriteInventorySheet(ss, currentInv);
+
+      (wz.items || []).forEach(it => {
+        logMovement(ss, 'WYDANIE_WZ', wz.wzNumber, it, -Math.abs(Number(it.qty)), wz.client, wz.op1);
+      });
+    }
+
+    if (action === 'addFV' && payload.fvRecord) {
+      const fv = payload.fvRecord;
+      const fvSh = getOrCreateSheet(ss, SHEET_NAMES.FV);
+      fvSh.appendRow([fv.fvNumber, fv.wzNumber, fv.date, fv.client, fv.buyerNip, fv.paymentMethod, fv.paymentTerm, fv.totalNet, fv.totalVat, fv.totalGross, JSON.stringify(fv)]);
+    }
+
+    if (payload.fzRecord) {
+      const fz = payload.fzRecord;
+      const fzSh = getOrCreateSheet(ss, SHEET_NAMES.FZ);
+      const existingFz = readJsonColumn(fzSh, 10).filter(x => x.fzNumber !== fz.fzNumber);
+      existingFz.unshift(fz);
+      if (fzSh.getLastRow() > 1) fzSh.getRange(2, 1, fzSh.getLastRow() - 1, 10).clearContent();
+      const rows = existingFz.map(x => [x.fzNumber, x.date, x.supplier, x.supplierNip, x.pzNumber || '', x.stocked ? 'TAK' : 'NIE', x.totalNet, x.totalVat, x.totalGross, JSON.stringify(x)]);
+      fzSh.getRange(2, 1, rows.length, 10).setValues(rows);
+    }
+
+    if (action === 'resetAll') {
+      Object.values(SHEET_NAMES).forEach(name => {
+        const sh = ss.getSheetByName(name);
+        if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
+      });
+    }
+
+    return buildStateResponse(ss);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+        }
+
+        function copyGasScriptToClipboard() {
+            const ta = document.getElementById('gas-script-code-box');
+            if (!ta) return;
+            ta.select();
+            document.execCommand('copy');
+            alert("✅ Skopiowano pełny kod Google Apps Script do schowka!");
+        }
+
+        function renderKartoteki(container) {
+            const allSuppliers = [...DEFAULT_SUPPLIERS_LIST, ...customContractors.filter(c => c.type === 'DOSTAWCA' || c.type === 'OBIE')];
+            const allClients = [...DEFAULT_CLIENTS_LIST, ...customContractors.filter(c => c.type === 'ODBIORCA' || c.type === 'OBIE')];
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Pasek statusu połączenia z Arkuszem Google -->
+                    <div class="bg-emerald-950/50 border border-emerald-500/40 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div class="space-y-1">
+                            <div class="font-bold text-emerald-300 flex items-center gap-2 text-sm">
+                                <i data-lucide="database" class="w-4 h-4"></i> Pełna synchronizacja kartotek i ruchów z Arkuszem Google
+                            </div>
+                            <p class="text-slate-300">
+                                Każdy dodany <strong>kontrahent</strong>, <strong>nowy towar</strong>, <strong>stan magazynowy</strong> oraz wszystkie rejestry (<strong>PZ, WZ, Faktury Sprzedaży FV, Faktury Zakupu FZ, Ruchy Magazynowe</strong>) są automatycznie zapisywane w Twoim Arkuszu Google.
+                            </p>
+                        </div>
+                        <button type="button" onclick="syncFromCloud(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg font-bold flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Odśwież dane z Arkusza
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Formularz dodawania nowego kontrahenta -->
+                        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+                            <div class="border-b border-slate-700 pb-3">
+                                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="building-2" class="text-sky-400"></i> Dodaj Nowego Kontrahenta (Klient / Dostawca)
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Zapisuje kontrahenta w zakładce <code>Baza_Kontrahentow</code> w Arkuszu Google oraz od razu udostępnia go na listach wyboru w PZ, WZ, Fakturach VAT i Fakturach Zakupu.
+                                </p>
+                            </div>
+
+                            <form onsubmit="addNewContractorToSheet(event)" class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Nazwa firmy / kontrahenta *</label>
+                                    <input type="text" id="new-con-name" required placeholder="np. Hurtownia Spożywcza 'Kujawy' Sp. z o.o." class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-bold">
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Rola kontrahenta *</label>
+                                        <select id="new-con-type" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-sky-300 font-bold">
+                                            <option value="OBIE">Dostawca i Odbiorca (obie role)</option>
+                                            <option value="ODBIORCA">Klient / Odbiorca (do WZ i FV)</option>
+                                            <option value="DOSTAWCA">Dostawca (do PZ i FZ)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">NIP *</label>
+                                        <input type="text" id="new-con-nip" placeholder="np. 554-210-44-89" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-mono">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Dokładny adres (ulica, kod pocztowy, miejscowość) *</label>
+                                    <input type="text" id="new-con-address" required placeholder="np. ul. Przemysłowa 14, 85-758 Bydgoszcz" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Osoba kontaktowa / telefon / e-mail (opcjonalnie)</label>
+                                    <input type="text" id="new-con-contact" placeholder="np. Jan Nowak, tel. 600-123-456" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-slate-200">
+                                </div>
+                                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-lg transition flex justify-center items-center gap-2">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i> Zapisz Kontrahenta w Arkuszu Google
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Formularz dodawania nowego towaru -->
+                        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+                            <div class="border-b border-slate-700 pb-3">
+                                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="package-plus" class="text-amber-400"></i> Dodaj Nowy Towar do Katalogu i Magazynu
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Zapisuje towar w zakładce <code>Katalog_Towarow</code> w Arkuszu Google. Jeśli podasz stan początkowy &gt; 0, automatycznie wprowadzi go na regał i wystawi dokument PZ.
+                                </p>
+                            </div>
+
+                            <form onsubmit="addNewProductToSheet(event)" class="space-y-3 text-xs">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Indeks towaru *</label>
+                                        <input type="text" id="new-prod-index" required placeholder="np. IND-901" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-amber-300 font-mono font-bold uppercase">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-slate-400 mb-1">Nazwa asortymentu *</label>
+                                        <input type="text" id="new-prod-name" required placeholder="np. Oliwa z oliwek Extra Virgin 500ml" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-bold">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Jednostka miary *</label>
+                                        <select id="new-prod-unit" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-semibold">
+                                            <option value="szt.">szt.</option>
+                                            <option value="op.">op.</option>
+                                            <option value="kg">kg</option>
+                                            <option value="słoik">słoik</option>
+                                            <option value="butelka">butelka</option>
+                                            <option value="puszka">puszka</option>
+                                            <option value="karton">karton</option>
+                                            <option value="paleta">paleta</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Strefa składowania *</label>
+                                        <select id="new-prod-zone" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-sky-300 font-bold">
+                                            <option value="A">Strefa A</option>
+                                            <option value="B">Strefa B</option>
+                                            <option value="C">Strefa C</option>
+                                            <option value="D">Strefa D</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Stałe miejsce (regał) *</label>
+                                        <select id="new-prod-code" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-yellow-300 font-mono font-bold">
+                                            ${WAREHOUSE_SLOTS_CATALOG.map(s => `<option value="${s.code}">${s.code} (Strefa ${s.zone})</option>`).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Cena zakupu netto (zł):</label>
+                                        <input type="number" step="0.01" min="0" id="new-prod-price" placeholder="np. 12.50" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-amber-300 font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Stan początkowy na magazynie (0 = tylko katalog):</label>
+                                        <input type="number" min="0" id="new-prod-init-qty" value="0" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-emerald-400 font-bold">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-lg transition flex justify-center items-center gap-2">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Zapisz Nowy Towar w Arkuszu Google
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Podgląd Bazy Kontrahentów i Katalogu Towarów -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-3">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="users" class="text-sky-400"></i> Baza Kontrahentów (Dostawcy: ${allSuppliers.length} | Odbiorcy: ${allClients.length})
+                            </h3>
+                            <div class="max-h-72 overflow-y-auto overflow-x-auto border border-slate-700 rounded-lg">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-900 text-slate-400">
+                                            <th class="p-2">Nazwa kontrahenta</th>
+                                            <th class="p-2">Rola</th>
+                                            <th class="p-2">NIP / Adres</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-700">
+                                        ${[...customContractors, ...DEFAULT_SUPPLIERS_LIST, ...DEFAULT_CLIENTS_LIST].map(c => `
+                                            <tr>
+                                                <td class="p-2 font-bold text-white">${c.name}</td>
+                                                <td class="p-2"><span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-600 font-mono text-[10px] text-sky-300">${c.type || 'KONTRAHENT'}</span></td>
+                                                <td class="p-2 text-slate-300"><div class="font-mono text-[10px] text-amber-300">NIP: ${c.nip || '—'}</div><div>${c.address}</div></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-3">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="boxes" class="text-amber-400"></i> Katalog Towarów (${masterCatalog.length} pozycji)
+                            </h3>
+                            <div class="max-h-72 overflow-y-auto overflow-x-auto border border-slate-700 rounded-lg">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-900 text-slate-400">
+                                            <th class="p-2">Indeks</th>
+                                            <th class="p-2">Nazwa towaru</th>
+                                            <th class="p-2">Jedn.</th>
+                                            <th class="p-2">Regał</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-700">
+                                        ${masterCatalog.map(p => `
+                                            <tr>
+                                                <td class="p-2 font-mono font-bold text-amber-400">${p.index}</td>
+                                                <td class="p-2 font-semibold text-white">${p.name}</td>
+                                                <td class="p-2 text-slate-300">${p.unit}</td>
+                                                <td class="p-2 font-mono text-yellow-300">${p.defaultCode}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kod Google Apps Script do wklejenia w Arkuszu Google -->
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="code-2" class="text-emerald-400"></i> Kod Google Apps Script dla Twojego Arkusza Google (8 zakładek)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    Skrypt automatycznie tworzy i obsługuje w Arkuszu Google zakładki: <code>Stan_Magazynowy</code>, <code>Rejestr_PZ</code>, <code>Rejestr_WZ</code>, <code>Rejestr_Faktur_Sprzedazy</code>, <code>Rejestr_Faktur_Zakupu</code>, <code>Ruchy_Magazynowe</code>, <code>Baza_Kontrahentow</code> oraz <code>Katalog_Towarow</code>.
+                                </p>
+                            </div>
+                            <button type="button" onclick="copyGasScriptToClipboard()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-2 rounded-lg font-bold flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-4 h-4"></i> Kopiuj kod do Arkusza Google
+                            </button>
+                        </div>
+                        <textarea id="gas-script-code-box" readonly rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-[11px] font-mono text-emerald-300">${getFullGoogleAppsScriptCode()}</textarea>
                     </div>
                 </div>
             `;

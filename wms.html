@@ -78,7 +78,7 @@
                         <button onclick="configureApiUrl('settings')" class="bg-slate-700/70 hover:bg-slate-600 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg font-semibold transition shrink-0" title="Ustaw adres URL skryptu Google Apps Script">
                             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
                         </button>
-                        <button onclick="resetWarehouse()" class="bg-red-600 hover:bg-red-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition shrink-0" title="Wyczyść cały stan i zacznij od nowa">Reset</button>
+                        <button type="button" onclick="openTeacherResetModal()" class="bg-red-600 hover:bg-red-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition shrink-0" title="Reset tylko dla nauczyciela (hasło)">Reset</button>
                     </div>
                 </div>
             </div>
@@ -176,6 +176,78 @@
 
             <div class="flex justify-end gap-2 pt-2 border-t border-slate-700">
                 <button type="button" onclick="closeSyncAuthModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold">Zamknij</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal hasła nauczyciela dla przycisku Reset -->
+    <div id="teacher-reset-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 text-slate-100 border border-slate-600 p-6 rounded-xl max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex items-start justify-between border-b border-slate-700 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="key-round" class="w-5 h-5 text-red-400"></i>
+                        Reset (tylko dla nauczyciela)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">Wpisz hasło nauczyciela, aby uruchomić funkcję Reset.</p>
+                </div>
+                <button type="button" onclick="closeTeacherResetModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+            </div>
+            <div id="teacher-reset-error" class="hidden text-xs p-2.5 rounded-lg border bg-rose-950/80 border-rose-500/50 text-rose-200"></div>
+            <form onsubmit="submitTeacherResetPassword(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-300 font-semibold mb-1">Hasło nauczyciela:</label>
+                    <input type="password" id="teacher-reset-password-input" autocomplete="off" placeholder="Wpisz hasło nauczyciela..." class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeTeacherResetModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold">Anuluj</button>
+                    <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold">Zatwierdź i wykonaj Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal PIN 0000 do wyświetlania kodu źródłowego -->
+    <div id="source-pin-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 text-slate-100 border border-slate-600 p-6 rounded-xl max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex items-start justify-between border-b border-slate-700 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="code-2" class="w-5 h-5 text-blue-400"></i>
+                        Podgląd kodu źródłowego (PIN)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">Podaj kod PIN, aby wyświetlić kod źródłowy strony.</p>
+                </div>
+                <button type="button" onclick="closeSourcePinModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+            </div>
+            <div id="source-pin-error" class="hidden text-xs p-2.5 rounded-lg border bg-rose-950/80 border-rose-500/50 text-rose-200"></div>
+            <form onsubmit="submitSourcePin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-300 font-semibold mb-1">PIN (4 cyfry):</label>
+                    <input type="password" id="source-pin-input" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Wpisz PIN..." class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono tracking-widest">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSourcePinModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold">Anuluj</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold">Wyświetl kod źródłowy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal wyświetlania kodu źródłowego po podaniu PIN-u 0000 -->
+    <div id="source-viewer-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 text-slate-100 border border-slate-600 p-6 rounded-xl max-w-4xl w-full space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="file-code" class="w-5 h-5 text-emerald-400"></i>
+                    Kod źródłowy HTML
+                </h3>
+                <button type="button" onclick="closeSourceViewerModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+            </div>
+            <pre id="source-viewer-pre" class="bg-slate-950 text-emerald-200 p-4 rounded-lg border border-slate-800 overflow-auto text-xs font-mono flex-1 whitespace-pre-wrap break-words"></pre>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button type="button" onclick="closeSourceViewerModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold">Zamknij</button>
             </div>
         </div>
     </div>
@@ -4524,6 +4596,146 @@ function doPost(e) {
                 </div>
             `;
         }
+
+
+        // --- BLOKADA RESETU HASŁEM NAUCZYCIELA (Rob@l0000) ORAZ KODU ŹRÓDŁOWEGO PIN-EM (0000) ---
+        const TEACHER_RESET_PASSWORD = ["Rob", "@", "l", "0000"].join("");
+        const SOURCE_CODE_PIN = "0000";
+        let isSourceCodeUnlocked = false;
+
+        function openTeacherResetModal() {
+            const modal = document.getElementById('teacher-reset-modal');
+            const errEl = document.getElementById('teacher-reset-error');
+            const inp = document.getElementById('teacher-reset-password-input');
+            if (errEl) errEl.classList.add('hidden');
+            if (inp) inp.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+                setTimeout(() => inp && inp.focus(), 20);
+            }
+        }
+
+        function closeTeacherResetModal() {
+            const modal = document.getElementById('teacher-reset-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function submitTeacherResetPassword(e) {
+            e.preventDefault();
+            const inp = document.getElementById('teacher-reset-password-input');
+            const errEl = document.getElementById('teacher-reset-error');
+            const entered = inp ? inp.value.trim() : '';
+
+            if (entered !== TEACHER_RESET_PASSWORD) {
+                if (errEl) {
+                    errEl.textContent = 'Nieprawidłowe hasło nauczyciela. Przycisk Reset pozostaje zablokowany.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            closeTeacherResetModal();
+            await executeTeacherReset();
+        }
+
+        async function executeTeacherReset() {
+            localStorage.removeItem('smakolyk_inventory');
+            localStorage.removeItem('smakolyk_pz');
+            localStorage.removeItem('smakolyk_wz');
+            localStorage.removeItem('smakolyk_fv');
+            inventory = [];
+            pzHistory = [];
+            wzHistory = [];
+            invoiceHistory = [];
+            pzRowsCount = 1;
+            pickRowsCount = 1;
+            savedPZFormState = { supplier: '', rows: [] };
+            savedPickFormState = [];
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await postToCloud({ action: 'resetAll' });
+                } catch (err) {
+                    alert("Błąd czyszczenia Arkusza Google: " + err.message);
+                }
+            }
+            render();
+        }
+
+        function openSourcePinModal() {
+            if (isSourceCodeUnlocked) {
+                openSourceViewerModal();
+                return;
+            }
+            const modal = document.getElementById('source-pin-modal');
+            const errEl = document.getElementById('source-pin-error');
+            const inp = document.getElementById('source-pin-input');
+            if (errEl) errEl.classList.add('hidden');
+            if (inp) inp.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+                setTimeout(() => inp && inp.focus(), 20);
+            }
+        }
+
+        function closeSourcePinModal() {
+            const modal = document.getElementById('source-pin-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openSourceViewerModal() {
+            const modal = document.getElementById('source-viewer-modal');
+            const pre = document.getElementById('source-viewer-pre');
+            if (pre) {
+                pre.textContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            }
+            if (modal) {
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        function closeSourceViewerModal() {
+            const modal = document.getElementById('source-viewer-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function submitSourcePin(e) {
+            e.preventDefault();
+            const inp = document.getElementById('source-pin-input');
+            const errEl = document.getElementById('source-pin-error');
+            const entered = inp ? inp.value.trim() : '';
+
+            if (entered !== SOURCE_CODE_PIN) {
+                if (errEl) {
+                    errEl.textContent = 'Nieprawidłowy PIN. Podgląd kodu źródłowego jest zablokowany.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            isSourceCodeUnlocked = true;
+            closeSourcePinModal();
+            openSourceViewerModal();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const key = (e.key || '').toLowerCase();
+            const isViewSourceShortcut = (e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'u';
+            const isDevToolsShortcut = ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) || e.key === 'F12';
+
+            if (isViewSourceShortcut || isDevToolsShortcut) {
+                e.preventDefault();
+                e.stopPropagation();
+                openSourcePinModal();
+            }
+        }, true);
+
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            openSourcePinModal();
+        }, true);
 
     </script>
 </body>

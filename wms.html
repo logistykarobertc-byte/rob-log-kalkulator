@@ -101,6 +101,9 @@
             <button onclick="setTab('faktury')" id="tab-faktury" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
                 <i data-lucide="receipt" class="w-4 h-4"></i> 5. Faktury VAT
             </button>
+            <button onclick="setTab('fakturazakupu')" id="tab-fakturazakupu" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> 6. Faktury Zakupu (FZ) & PZ
+            </button>
         </div>
 
         <main id="tab-content"></main>
@@ -558,6 +561,20 @@
         let pzHistory = JSON.parse(localStorage.getItem('smakolyk_pz')) || [];
         let wzHistory = JSON.parse(localStorage.getItem('smakolyk_wz')) || [];
         let invoiceHistory = JSON.parse(localStorage.getItem('smakolyk_fv')) || [];
+        let purchaseInvoiceHistory = JSON.parse(localStorage.getItem('smakolyk_fz')) || [];
+        let fzRowsCount = 1;
+        let savedFZFormState = {
+            fzNumber: '',
+            supplier: '',
+            supplierNip: '',
+            wzRef: '',
+            vatRate: '0.23',
+            paymentMethod: 'Przelew',
+            paymentDays: '14',
+            rows: []
+        };
+        let selectedFZForCompare = '';
+        let selectedPZForCompare = '';
         
         let pzRowsCount = 1;
         let pickRowsCount = 1;
@@ -722,6 +739,7 @@
             localStorage.setItem('smakolyk_pz', JSON.stringify(pzHistory));
             localStorage.setItem('smakolyk_wz', JSON.stringify(wzHistory));
             localStorage.setItem('smakolyk_fv', JSON.stringify(invoiceHistory));
+            localStorage.setItem('smakolyk_fz', JSON.stringify(purchaseInvoiceHistory));
         }
 
         async function syncFromCloud(showAlert = false) {
@@ -740,6 +758,7 @@
                     const prevPzJson = JSON.stringify(pzHistory);
                     const prevWzJson = JSON.stringify(wzHistory);
                     const prevFvJson = JSON.stringify(invoiceHistory);
+                    const prevFzJson = JSON.stringify(purchaseInvoiceHistory);
 
                     inventory = data.inventory || [];
                     pzHistory = data.pzHistory || [];
@@ -747,14 +766,18 @@
                     if (Array.isArray(data.invoiceHistory)) {
                         invoiceHistory = data.invoiceHistory;
                     }
+                    if (Array.isArray(data.purchaseInvoiceHistory)) {
+                        purchaseInvoiceHistory = data.purchaseInvoiceHistory;
+                    }
                     saveLocalCache();
 
                     const changed = prevInvJson !== JSON.stringify(inventory) ||
                                     prevPzJson !== JSON.stringify(pzHistory) ||
                                     prevWzJson !== JSON.stringify(wzHistory) ||
-                                    prevFvJson !== JSON.stringify(invoiceHistory);
+                                    prevFvJson !== JSON.stringify(invoiceHistory) ||
+                                    prevFzJson !== JSON.stringify(purchaseInvoiceHistory);
 
-                    const isTypingInPZ = activeTab === 'pzyczenie' && !pzHistory.find(p => Number(p.group) === Number(currentGroup));
+                    const isTypingInPZ = (activeTab === 'pzyczenie' && !pzHistory.find(p => Number(p.group) === Number(currentGroup))) || activeTab === 'fakturazakupu';
                     const isTypingInPick = activeTab === 'kompletacja';
 
                     if (changed && !isTypingInPZ && !isTypingInPick) {
@@ -798,6 +821,9 @@
             if (Array.isArray(data.invoiceHistory)) {
                 invoiceHistory = data.invoiceHistory;
             }
+            if (Array.isArray(data.purchaseInvoiceHistory)) {
+                purchaseInvoiceHistory = data.purchaseInvoiceHistory;
+            }
             saveLocalCache();
             const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             updateSyncBadge('ok', `Zapisano (${now})`);
@@ -809,10 +835,15 @@
                 localStorage.removeItem('smakolyk_inventory');
                 localStorage.removeItem('smakolyk_pz');
                 localStorage.removeItem('smakolyk_wz');
+                localStorage.removeItem('smakolyk_fv');
+                localStorage.removeItem('smakolyk_fz');
                 inventory = [];
                 pzHistory = [];
                 wzHistory = [];
                 invoiceHistory = [];
+                purchaseInvoiceHistory = [];
+                fzRowsCount = 1;
+                savedFZFormState = { fzNumber: '', supplier: '', supplierNip: '', wzRef: '', vatRate: '0.23', paymentMethod: 'Przelew', paymentDays: '14', rows: [] };
                 pzRowsCount = 1;
                 pickRowsCount = 1;
                 savedPZFormState = { supplier: '', rows: [] };
@@ -848,8 +879,9 @@
 
         async function setTab(tab) {
             activeTab = tab;
-            ['pzyczenie', 'składowanie', 'kompletacja', 'wydanie', 'faktury'].forEach(t => {
+            ['pzyczenie', 'składowanie', 'kompletacja', 'wydanie', 'faktury', 'fakturazakupu'].forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
+                if(!btn) return;
                 if(t === tab) {
                     btn.className = "px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-blue-600 text-white text-sm";
                 } else {
@@ -869,6 +901,7 @@
             else if(activeTab === 'kompletacja') renderKompletacja(main);
             else if(activeTab === 'wydanie') renderWydanie(main);
             else if(activeTab === 'faktury') renderFaktury(main);
+            else if(activeTab === 'fakturazakupu') renderFakturyZakupu(main);
             lucide.createIcons();
         }
 
@@ -2988,6 +3021,838 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
                     </div>
                     <div class="sig-grid-two grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         ${roles.map(r => renderSignatureRoleCard(docId, r.key, r.label, r.def)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // --- MODUŁ FAKTUR ZAKUPU (FZ): PRZYJĘCIE, PORÓWNANIE Z PZ, WRZUCENIE NA STAN I WYSTAWIENIE PZ ---
+        function captureFZFormState() {
+            const fzNumEl = document.getElementById('fz-number-input');
+            const supEl = document.getElementById('fz-supplier-select');
+            const nipEl = document.getElementById('fz-supplier-nip');
+            const wzRefEl = document.getElementById('fz-wz-ref');
+            const vatEl = document.getElementById('fz-vat-select');
+            const payMethEl = document.getElementById('fz-payment-method');
+            const payDaysEl = document.getElementById('fz-payment-days');
+
+            const rows = [];
+            const itemSelects = document.querySelectorAll('.fz-item-select');
+            const zoneSelects = document.querySelectorAll('.fz-zone-select');
+            const codeSelects = document.querySelectorAll('.fz-code-select');
+            const modeSelects = document.querySelectorAll('.fz-mode-select');
+            const qtyInputs = document.querySelectorAll('.fz-qty-input');
+            const priceInputs = document.querySelectorAll('.fz-price-input');
+            const qualSelects = document.querySelectorAll('.fz-qual-select');
+
+            for (let i = 0; i < itemSelects.length; i++) {
+                rows.push({
+                    itemIdx: itemSelects[i].value,
+                    zone: zoneSelects[i] ? zoneSelects[i].value : 'A',
+                    code: codeSelects[i] ? codeSelects[i].value : '',
+                    placementMode: modeSelects[i] ? modeSelects[i].value : 'STAŁE',
+                    qty: qtyInputs[i] ? qtyInputs[i].value : '',
+                    price: priceInputs[i] ? priceInputs[i].value : '',
+                    qual: qualSelects[i] ? qualSelects[i].value : 'Zgodna / Bez zastrzeżeń'
+                });
+            }
+
+            savedFZFormState = {
+                fzNumber: fzNumEl ? fzNumEl.value : savedFZFormState.fzNumber,
+                supplier: supEl ? supEl.value : savedFZFormState.supplier,
+                supplierNip: nipEl ? nipEl.value : savedFZFormState.supplierNip,
+                wzRef: wzRefEl ? wzRefEl.value : savedFZFormState.wzRef,
+                vatRate: vatEl ? vatEl.value : savedFZFormState.vatRate,
+                paymentMethod: payMethEl ? payMethEl.value : savedFZFormState.paymentMethod,
+                paymentDays: payDaysEl ? payDaysEl.value : savedFZFormState.paymentDays,
+                rows: rows
+            };
+        }
+
+        function refreshFZRowSlotInfo(rowIdx) {
+            const rowContainer = document.getElementById(`fz-row-${rowIdx}`);
+            if (!rowContainer) return;
+            const itemSelect = rowContainer.querySelector('.fz-item-select');
+            const codeSelect = rowContainer.querySelector('.fz-code-select');
+            const modeSelect = rowContainer.querySelector('.fz-mode-select');
+            const hintBox = document.getElementById(`fz-slot-hint-${rowIdx}`);
+            if (!codeSelect || !hintBox) return;
+
+            const catItem = (itemSelect && itemSelect.value !== "") ? masterCatalog[parseInt(itemSelect.value)] : null;
+            const fixedCode = getFixedSlotForItem(catItem);
+            const chosenCode = codeSelect.value;
+            const free = isSlotFree(chosenCode);
+            const occ = getSlotOccupancy(chosenCode);
+
+            const statusBadge = free
+                ? `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-mono font-bold">WOLNE</span>`
+                : `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40 font-mono font-bold">ZAJĘTE</span>`;
+
+            const modeHint = (fixedCode && chosenCode === fixedCode)
+                ? `<span class="text-emerald-300 font-semibold">★ Stałe miejsce (${fixedCode}).</span>`
+                : (free
+                    ? `<span class="text-amber-300 font-semibold">⚡ Wolne miejsce (${chosenCode}).</span>`
+                    : `<span class="text-rose-300 font-semibold">⚠️ Zajęte przez: ${occ.map(o => `${o.name} (${o.qty} ${o.unit})`).join(", ")}.</span>`);
+
+            hintBox.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-950/90 border border-slate-700/80 rounded p-2">
+                    <div>
+                        <span class="text-slate-400">Stałe miejsce:</span>
+                        <strong class="text-yellow-300 font-mono">${fixedCode || 'Brak'}</strong>
+                        <span class="mx-1 text-slate-600">|</span>
+                        <span class="text-slate-400">Status regału:</span> ${statusBadge}
+                    </div>
+                    <div>${modeHint}</div>
+                </div>
+            `;
+        }
+
+        function onFZItemChange(rowIdx, selectElem) {
+            const selectedIdx = selectElem.value;
+            const rowContainer = document.getElementById(`fz-row-${rowIdx}`);
+            if (rowContainer && selectedIdx !== "") {
+                const catItem = masterCatalog[parseInt(selectedIdx)];
+                const recZone = getRecommendedZoneForItem(catItem);
+                const fixedCode = getFixedSlotForItem(catItem);
+                const zoneSelect = rowContainer.querySelector('.fz-zone-select');
+                const codeSelect = rowContainer.querySelector('.fz-code-select');
+                const modeSelect = rowContainer.querySelector('.fz-mode-select');
+
+                if (zoneSelect) zoneSelect.value = recZone;
+                if (codeSelect) {
+                    codeSelect.innerHTML = buildSlotOptionsHTML(fixedCode, recZone, catItem);
+                    if (fixedCode && Array.from(codeSelect.options).some(o => o.value === fixedCode)) {
+                        codeSelect.value = fixedCode;
+                    }
+                }
+                if (modeSelect) {
+                    modeSelect.value = (fixedCode && isSlotFree(fixedCode)) ? 'STAŁE' : 'AWARYJNE_WOLNE';
+                }
+            }
+            captureFZFormState();
+            refreshFZRowSlotInfo(rowIdx);
+        }
+
+        function onFZZoneChange(rowIdx, selectElem) {
+            const newZone = selectElem.value;
+            const rowContainer = document.getElementById(`fz-row-${rowIdx}`);
+            if (!rowContainer) return;
+            const itemSelect = rowContainer.querySelector('.fz-item-select');
+            const codeSelect = rowContainer.querySelector('.fz-code-select');
+            const catItem = (itemSelect && itemSelect.value !== "") ? masterCatalog[parseInt(itemSelect.value)] : null;
+            if (codeSelect) {
+                const prevCode = codeSelect.value;
+                codeSelect.innerHTML = buildSlotOptionsHTML(prevCode, newZone, catItem);
+                if (!Array.from(codeSelect.options).some(o => o.value === codeSelect.value) && codeSelect.options.length > 0) {
+                    codeSelect.selectedIndex = 0;
+                }
+            }
+            captureFZFormState();
+            refreshFZRowSlotInfo(rowIdx);
+        }
+
+        function onFZSlotChange(rowIdx, selectElem) {
+            const chosenCode = selectElem.value;
+            const rowContainer = document.getElementById(`fz-row-${rowIdx}`);
+            if (rowContainer) {
+                const slotObj = WAREHOUSE_SLOTS_CATALOG.find(s => s.code === chosenCode);
+                const zoneSelect = rowContainer.querySelector('.fz-zone-select');
+                const modeSelect = rowContainer.querySelector('.fz-mode-select');
+                const itemSelect = rowContainer.querySelector('.fz-item-select');
+                const catItem = (itemSelect && itemSelect.value !== "") ? masterCatalog[parseInt(itemSelect.value)] : null;
+                const fixedCode = getFixedSlotForItem(catItem);
+                if (slotObj && zoneSelect && zoneSelect.value !== "ALL" && zoneSelect.value !== slotObj.zone) {
+                    zoneSelect.value = slotObj.zone;
+                }
+                if (modeSelect) {
+                    if (fixedCode && chosenCode === fixedCode) modeSelect.value = 'STAŁE';
+                    else if (isSlotFree(chosenCode)) modeSelect.value = 'AWARYJNE_WOLNE';
+                }
+            }
+            captureFZFormState();
+            refreshFZRowSlotInfo(rowIdx);
+        }
+
+        function addFZRow() {
+            captureFZFormState();
+            fzRowsCount++;
+            renderFakturyZakupu(document.getElementById('tab-content'));
+        }
+
+        function removeFZRow(idx) {
+            if (fzRowsCount > 1) {
+                captureFZFormState();
+                savedFZFormState.rows.splice(idx, 1);
+                fzRowsCount--;
+                renderFakturyZakupu(document.getElementById('tab-content'));
+            }
+        }
+
+        function renderFZRowsHTML() {
+            let html = '';
+            for (let r = 0; r < fzRowsCount; r++) {
+                const state = savedFZFormState.rows[r] || {
+                    itemIdx: '',
+                    zone: 'A',
+                    code: 'A-01-01',
+                    placementMode: 'STAŁE',
+                    qty: '',
+                    price: '',
+                    qual: 'Zgodna / Bez zastrzeżeń'
+                };
+                const catItem = (state.itemIdx !== '' && state.itemIdx !== undefined) ? masterCatalog[parseInt(state.itemIdx)] : null;
+                const activeZone = state.zone || (catItem ? getRecommendedZoneForItem(catItem) : 'A');
+                const activeCode = state.code || (catItem ? getFixedSlotForItem(catItem) : 'A-01-01');
+                const fixedCode = getFixedSlotForItem(catItem);
+                const free = isSlotFree(activeCode);
+                const occ = getSlotOccupancy(activeCode);
+
+                const statusBadge = free
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-mono font-bold">WOLNE</span>`
+                    : `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40 font-mono font-bold">ZAJĘTE</span>`;
+
+                const modeHint = (fixedCode && activeCode === fixedCode)
+                    ? `<span class="text-emerald-300 font-semibold">★ Stałe miejsce (${fixedCode}).</span>`
+                    : (free
+                        ? `<span class="text-amber-300 font-semibold">⚡ Wolne miejsce (${activeCode}).</span>`
+                        : `<span class="text-rose-300 font-semibold">⚠️ Zajęte przez: ${occ.map(o => `${o.name} (${o.qty} ${o.unit})`).join(", ")}.</span>`);
+
+                html += `
+                    <div class="bg-slate-900 p-3.5 rounded-lg border border-slate-700 space-y-2.5" id="fz-row-${r}">
+                        <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-800 pb-1">
+                            <span class="font-bold text-emerald-300">Pozycja faktury zakupu #${r + 1}</span>
+                            ${r > 0 ? `<button type="button" onclick="removeFZRow(${r})" class="text-red-400 hover:text-red-300 font-semibold text-[11px]">Usuń</button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                            <div class="md:col-span-5">
+                                <label class="block text-[11px] text-slate-400 mb-1">Asortyment / materiał:</label>
+                                <select class="fz-item-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-white font-bold" onchange="onFZItemChange(${r}, this)">
+                                    <option value="">-- Wybierz asortyment --</option>
+                                    ${masterCatalog.map((cat, cIdx) => `
+                                        <option value="${cIdx}" ${state.itemIdx == cIdx ? 'selected' : ''}>[${cat.index}] ${cat.name} (${cat.unit})</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-[11px] text-slate-400 mb-1">Ilość na FZ:</label>
+                                <input type="number" oninput="captureFZFormState()" class="fz-qty-input w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-emerald-400 font-bold" placeholder="Ilość" value="${state.qty}" min="0">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-[11px] text-slate-400 mb-1">Cena netto:</label>
+                                <input type="number" step="0.01" oninput="captureFZFormState()" class="fz-price-input w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-amber-400 font-bold" placeholder="0.00" value="${state.price}" min="0">
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-[11px] text-slate-400 mb-1">Kontrola jakości:</label>
+                                <select onchange="captureFZFormState()" class="fz-qual-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-[11px] text-white">
+                                    <option value="Zgodna / Bez zastrzeżeń" ${state.qual === 'Zgodna / Bez zastrzeżeń' ? 'selected' : ''}>Zgodna / Bez zastrzeżeń</option>
+                                    <option value="Uszkodzenie zbiorcze" ${state.qual === 'Uszkodzenie zbiorcze' ? 'selected' : ''}>Uszkodzenie zbiorcze</option>
+                                    <option value="Nieprawidłowa ilość" ${state.qual === 'Nieprawidłowa ilość' ? 'selected' : ''}>Nieprawidłowa ilość</option>
+                                    <option value="Niezgodność etykiety / partii" ${state.qual === 'Niezgodność etykiety / partii' ? 'selected' : ''}>Niezgodność etykiety / partii</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-1">
+                            <div class="md:col-span-3">
+                                <label class="block text-[11px] text-slate-400 mb-1">Strefa docelowa:</label>
+                                <select class="fz-zone-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-sky-300 font-bold" onchange="onFZZoneChange(${r}, this)">
+                                    <option value="A" ${activeZone === 'A' ? 'selected' : ''}>Strefa A</option>
+                                    <option value="B" ${activeZone === 'B' ? 'selected' : ''}>Strefa B</option>
+                                    <option value="C" ${activeZone === 'C' ? 'selected' : ''}>Strefa C</option>
+                                    <option value="D" ${activeZone === 'D' ? 'selected' : ''}>Strefa D</option>
+                                    <option value="ALL" ${activeZone === 'ALL' ? 'selected' : ''}>Wszystkie</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-5">
+                                <label class="block text-[11px] text-slate-400 mb-1">Miejsce na regale (przy przyjęciu na stan):</label>
+                                <select class="fz-code-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-yellow-300 font-mono font-bold" onchange="onFZSlotChange(${r}, this)">
+                                    ${buildSlotOptionsHTML(activeCode, activeZone, catItem)}
+                                </select>
+                            </div>
+                            <div class="md:col-span-4">
+                                <label class="block text-[11px] text-slate-400 mb-1">Zasada miejsca:</label>
+                                <select class="fz-mode-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-emerald-300 font-semibold" onchange="captureFZFormState(); refreshFZRowSlotInfo(${r});">
+                                    <option value="STAŁE" ${state.placementMode === 'STAŁE' ? 'selected' : ''}>Stałe miejsce składowania</option>
+                                    <option value="AWARYJNE_WOLNE" ${state.placementMode === 'AWARYJNE_WOLNE' ? 'selected' : ''}>Wolne miejsce (awaryjnie)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="fz-slot-hint-${r}">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-950/90 border border-slate-700/80 rounded p-2">
+                                <div>
+                                    <span class="text-slate-400">Stałe miejsce:</span>
+                                    <strong class="text-yellow-300 font-mono">${fixedCode || 'Brak'}</strong>
+                                    <span class="mx-1 text-slate-600">|</span>
+                                    <span class="text-slate-400">Status regału:</span> ${statusBadge}
+                                </div>
+                                <div>${modeHint}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            return html;
+        }
+
+        function collectValidatedFZForm(putOnStockAndIssuePZ) {
+            captureFZFormState();
+            const fzNum = (savedFZFormState.fzNumber || '').trim() || `FVZ/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
+            const supplier = (savedFZFormState.supplier || '').trim();
+            const supplierNip = (savedFZFormState.supplierNip || '').trim() || '744-000-00-00';
+            const wzRef = (savedFZFormState.wzRef || '').trim();
+            const vatRate = parseFloat(savedFZFormState.vatRate || '0.23');
+            const paymentMethod = savedFZFormState.paymentMethod || 'Przelew';
+            const paymentDays = parseInt(savedFZFormState.paymentDays || '14', 10);
+
+            if (!supplier) {
+                alert("Wybierz lub wpisz dostawcę na fakturze zakupu!");
+                return null;
+            }
+
+            const itemSelects = document.querySelectorAll('.fz-item-select');
+            const zoneSelects = document.querySelectorAll('.fz-zone-select');
+            const codeSelects = document.querySelectorAll('.fz-code-select');
+            const modeSelects = document.querySelectorAll('.fz-mode-select');
+            const qtyInputs = document.querySelectorAll('.fz-qty-input');
+            const priceInputs = document.querySelectorAll('.fz-price-input');
+            const qualSelects = document.querySelectorAll('.fz-qual-select');
+
+            const items = [];
+            let totalNet = 0;
+
+            for (let i = 0; i < itemSelects.length; i++) {
+                const idxVal = itemSelects[i].value;
+                const qtyVal = parseInt(qtyInputs[i] ? qtyInputs[i].value : '', 10);
+                const priceVal = parseFloat(priceInputs[i] ? priceInputs[i].value : '');
+                const codeVal = codeSelects[i] ? codeSelects[i].value.trim() : '';
+                const modeVal = modeSelects[i] ? modeSelects[i].value : 'STAŁE';
+                const qualVal = qualSelects[i] ? qualSelects[i].value : 'Zgodna / Bez zastrzeżeń';
+
+                if (idxVal === '' || isNaN(qtyVal) || qtyVal <= 0 || isNaN(priceVal) || priceVal < 0 || !codeVal) {
+                    alert(`Uzupełnij poprawnie asortyment, ilość (>0), cenę netto oraz miejsce regałowe w pozycji #${i + 1}!`);
+                    return null;
+                }
+
+                const catItem = masterCatalog[parseInt(idxVal, 10)];
+                const slotObj = WAREHOUSE_SLOTS_CATALOG.find(s => s.code === codeVal);
+                const zoneLetter = slotObj ? slotObj.zone : (zoneSelects[i] && zoneSelects[i].value !== 'ALL' ? zoneSelects[i].value : codeVal.charAt(0).toUpperCase());
+                const fixedCode = getFixedSlotForItem(catItem);
+                const lineNet = qtyVal * priceVal;
+                totalNet += lineNet;
+
+                items.push({
+                    id: `fz-item-${i}-${Date.now()}`,
+                    index: catItem.index,
+                    name: catItem.name,
+                    unit: catItem.unit,
+                    zone: zoneLetter,
+                    code: codeVal,
+                    fixedCode: fixedCode,
+                    placementMode: modeVal,
+                    qty: qtyVal,
+                    netPrice: priceVal,
+                    totalNetValue: lineNet,
+                    quality: qualVal
+                });
+            }
+
+            const totalVat = totalNet * vatRate;
+            const totalGross = totalNet + totalVat;
+
+            return {
+                fzNumber: fzNum,
+                group: currentGroup,
+                supplier: supplier,
+                supplierNip: supplierNip,
+                wzRef: wzRef,
+                vatRate: vatRate,
+                vatLabel: `${Math.round(vatRate * 100)}%`,
+                paymentMethod: paymentMethod,
+                paymentDays: isNaN(paymentDays) ? 14 : paymentDays,
+                items: items,
+                totalNet: totalNet,
+                totalVat: totalVat,
+                totalGross: totalGross,
+                pzNumber: null,
+                stocked: false,
+                op1: op1Name,
+                approver: approverName || 'Kierownik Magazynu',
+                date: new Date().toLocaleString()
+            };
+        }
+
+        async function savePurchaseInvoiceOnly() {
+            const fzRecord = collectValidatedFZForm(false);
+            if (!fzRecord) return;
+
+            purchaseInvoiceHistory.unshift(fzRecord);
+            selectedFZForCompare = fzRecord.fzNumber;
+            saveLocalCache();
+
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await postToCloud({ action: 'addFZ', fzRecord: fzRecord, purchaseInvoiceHistory: purchaseInvoiceHistory });
+                } catch (e) {
+                    console.warn("Zapis lokalny FZ udany, chmura zwróciła:", e.message);
+                }
+            }
+
+            savedFZFormState = { fzNumber: '', supplier: '', supplierNip: '', wzRef: '', vatRate: '0.23', paymentMethod: 'Przelew', paymentDays: '14', rows: [] };
+            fzRowsCount = 1;
+            renderFakturyZakupu(document.getElementById('tab-content'));
+            lucide.createIcons();
+            alert(`✅ Przyjęto Fakturę Zakupu ${fzRecord.fzNumber} do rejestru. Możesz teraz porównać ją z PZ lub wrzucić pozycje na stan i wystawić PZ.`);
+        }
+
+        async function acceptFZPutOnStockAndIssuePZ() {
+            const fzRecord = collectValidatedFZForm(true);
+            if (!fzRecord) return;
+
+            const pzNum = `PZ/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
+            const newInvItems = [];
+            const pzItems = [];
+
+            fzRecord.items.forEach((it, idx) => {
+                pzItems.push({
+                    id: `pz-from-fz-${idx}-${Date.now()}`,
+                    index: it.index,
+                    name: it.name,
+                    unit: it.unit,
+                    zone: it.zone,
+                    code: it.code,
+                    fixedCode: it.fixedCode,
+                    placementMode: it.placementMode,
+                    wzQty: it.qty,
+                    pzQty: it.qty,
+                    netPrice: it.netPrice,
+                    totalNetValue: it.totalNetValue,
+                    quality: it.quality,
+                    fzRef: fzRecord.fzNumber
+                });
+
+                newInvItems.push({
+                    id: `inv-fz-${currentGroup}-${idx}-${Date.now()}`,
+                    index: it.index,
+                    name: it.name,
+                    qty: it.qty,
+                    unit: it.unit,
+                    zone: `Strefa ${it.zone}`,
+                    code: it.code,
+                    fixedCode: it.fixedCode,
+                    placementMode: it.placementMode,
+                    sourceGroup: currentGroup,
+                    pzRef: pzNum,
+                    fzRef: fzRecord.fzNumber,
+                    netPrice: it.netPrice,
+                    quality: it.quality
+                });
+            });
+
+            const pzRecord = {
+                pzNumber: pzNum,
+                group: currentGroup,
+                supplier: fzRecord.supplier,
+                fzRef: fzRecord.fzNumber,
+                items: pzItems,
+                op1: op1Name,
+                approver: approverName || 'Kierownik Magazynu',
+                date: new Date().toLocaleString()
+            };
+
+            fzRecord.pzNumber = pzNum;
+            fzRecord.stocked = true;
+
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await postToCloud({
+                        action: 'addPZ',
+                        pzRecord: pzRecord,
+                        inventoryItems: newInvItems,
+                        fzRecord: fzRecord,
+                        purchaseInvoiceHistory: [fzRecord, ...purchaseInvoiceHistory]
+                    });
+                } catch (e) {
+                    inventory.push(...newInvItems);
+                    pzHistory.push(pzRecord);
+                    purchaseInvoiceHistory.unshift(fzRecord);
+                    saveLocalCache();
+                }
+            } else {
+                inventory.push(...newInvItems);
+                pzHistory.push(pzRecord);
+                purchaseInvoiceHistory.unshift(fzRecord);
+                saveLocalCache();
+            }
+
+            selectedFZForCompare = fzRecord.fzNumber;
+            selectedPZForCompare = pzNum;
+            savedFZFormState = { fzNumber: '', supplier: '', supplierNip: '', wzRef: '', vatRate: '0.23', paymentMethod: 'Przelew', paymentDays: '14', rows: [] };
+            fzRowsCount = 1;
+
+            renderFakturyZakupu(document.getElementById('tab-content'));
+            lucide.createIcons();
+            printPZ(pzNum);
+        }
+
+        async function pushExistingFZToStockAndPZ(fzNumber) {
+            const fz = purchaseInvoiceHistory.find(f => f.fzNumber === fzNumber);
+            if (!fz) return;
+            if (fz.stocked && fz.pzNumber) {
+                alert(`Ta faktura zakupu (${fz.fzNumber}) została już wprowadzona na stan i ma wystawiony dokument ${fz.pzNumber}.`);
+                return;
+            }
+
+            const pzNum = `PZ/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
+            const newInvItems = [];
+            const pzItems = fz.items.map((it, idx) => {
+                newInvItems.push({
+                    id: `inv-fz2-${fz.group}-${idx}-${Date.now()}`,
+                    index: it.index,
+                    name: it.name,
+                    qty: it.qty,
+                    unit: it.unit,
+                    zone: `Strefa ${it.zone || it.code.charAt(0)}`,
+                    code: it.code,
+                    fixedCode: it.fixedCode || '',
+                    placementMode: it.placementMode || 'STAŁE',
+                    sourceGroup: fz.group || currentGroup,
+                    pzRef: pzNum,
+                    fzRef: fz.fzNumber,
+                    netPrice: it.netPrice,
+                    quality: it.quality || 'Zgodna / Bez zastrzeżeń'
+                });
+                return {
+                    id: `pz-from-fz2-${idx}-${Date.now()}`,
+                    index: it.index,
+                    name: it.name,
+                    unit: it.unit,
+                    zone: it.zone || it.code.charAt(0),
+                    code: it.code,
+                    fixedCode: it.fixedCode || '',
+                    placementMode: it.placementMode || 'STAŁE',
+                    wzQty: it.qty,
+                    pzQty: it.qty,
+                    netPrice: it.netPrice,
+                    totalNetValue: it.totalNetValue,
+                    quality: it.quality || 'Zgodna / Bez zastrzeżeń',
+                    fzRef: fz.fzNumber
+                };
+            });
+
+            const pzRecord = {
+                pzNumber: pzNum,
+                group: fz.group || currentGroup,
+                supplier: fz.supplier,
+                fzRef: fz.fzNumber,
+                items: pzItems,
+                op1: op1Name,
+                approver: approverName || 'Kierownik Magazynu',
+                date: new Date().toLocaleString()
+            };
+
+            fz.pzNumber = pzNum;
+            fz.stocked = true;
+
+            inventory.push(...newInvItems);
+            pzHistory.push(pzRecord);
+            selectedFZForCompare = fz.fzNumber;
+            selectedPZForCompare = pzNum;
+            saveLocalCache();
+
+            renderFakturyZakupu(document.getElementById('tab-content'));
+            lucide.createIcons();
+            printPZ(pzNum);
+        }
+
+        function renderFZvsPZComparisonHTML(fz, pz) {
+            if (!fz) {
+                return `<div class="bg-slate-900 p-4 rounded-lg border border-slate-700 text-xs text-slate-400">Brak wybranej Faktury Zakupu (FZ). Dodaj fakturę w formularzu obok, aby porównać ją z PZ.</div>`;
+            }
+
+            const pzItems = pz && Array.isArray(pz.items) ? pz.items : [];
+            const allKeys = [];
+            const seen = new Set();
+
+            fz.items.forEach(i => {
+                const k = `${i.index}__${i.name}`;
+                if (!seen.has(k)) { seen.add(k); allKeys.push({ index: i.index, name: i.name, unit: i.unit }); }
+            });
+            pzItems.forEach(i => {
+                const k = `${i.index}__${i.name}`;
+                if (!seen.has(k)) { seen.add(k); allKeys.push({ index: i.index, name: i.name, unit: i.unit }); }
+            });
+
+            let fzNetSum = 0;
+            let pzNetSum = 0;
+
+            const rowsHtml = allKeys.map(key => {
+                const fItem = fz.items.find(x => `${x.index}__${x.name}` === `${key.index}__${key.name}`);
+                const pItem = pzItems.find(x => `${x.index}__${x.name}` === `${key.index}__${key.name}`);
+
+                const fzQty = fItem ? (parseFloat(fItem.qty) || 0) : 0;
+                const pzQty = pItem ? (parseFloat(pItem.pzQty) || 0) : 0;
+                const wzSupQty = pItem ? (parseFloat(pItem.wzQty) || 0) : null;
+
+                const fzPrice = fItem ? (parseFloat(fItem.netPrice) || 0) : 0;
+                const pzPrice = pItem ? (parseFloat(pItem.netPrice) || 0) : 0;
+
+                const fzLineNet = fzQty * fzPrice;
+                const pzLineNet = pzQty * pzPrice;
+
+                fzNetSum += fzLineNet;
+                if (pItem) pzNetSum += pzLineNet;
+
+                const qtyDiff = pz ? (fzQty - pzQty) : 0;
+                const priceDiff = (fItem && pItem) ? (fzPrice - pzPrice) : 0;
+
+                let statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-mono text-[10px] font-bold">ZGODNE</span>`;
+                if (!pz) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/40 font-mono text-[10px] font-bold">BRAK PZ DO PORÓWNANIA</span>`;
+                } else if (!fItem) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40 font-mono text-[10px] font-bold">TYLKO NA PZ</span>`;
+                } else if (!pItem) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40 font-mono text-[10px] font-bold">TYLKO NA FZ</span>`;
+                } else if (qtyDiff !== 0 || Math.abs(priceDiff) > 0.009) {
+                    const reasons = [];
+                    if (qtyDiff !== 0) reasons.push(`różnica ilości: ${qtyDiff > 0 ? '+' : ''}${qtyDiff} ${key.unit}`);
+                    if (Math.abs(priceDiff) > 0.009) reasons.push(`różnica ceny: ${priceDiff > 0 ? '+' : ''}${priceDiff.toFixed(2)} zł`);
+                    statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40 font-mono text-[10px] font-bold">${reasons.join(' | ')}</span>`;
+                }
+
+                return `
+                    <tr class="border-t border-slate-800 text-xs">
+                        <td class="p-2 font-mono text-amber-400 font-bold">${key.index}</td>
+                        <td class="p-2 font-bold text-white">${key.name}</td>
+                        <td class="p-2 font-mono text-emerald-300 font-bold">${fItem ? `${fzQty} ${key.unit}` : '—'}</td>
+                        <td class="p-2 font-mono text-blue-300 font-bold">${pItem ? `${pzQty} ${key.unit}` : '—'}${wzSupQty !== null ? `<div class="text-[10px] text-slate-400">WZ dost.: ${wzSupQty}</div>` : ''}</td>
+                        <td class="p-2 font-mono ${qtyDiff === 0 ? 'text-slate-400' : 'text-rose-300 font-bold'}">${pz ? `${qtyDiff > 0 ? '+' : ''}${qtyDiff} ${key.unit}` : '—'}</td>
+                        <td class="p-2 font-mono text-slate-200">${fItem ? `${fzPrice.toFixed(2)} zł` : '—'}${pItem ? `<div class="text-[10px] text-slate-400">PZ: ${pzPrice.toFixed(2)} zł</div>` : ''}</td>
+                        <td class="p-2 font-mono text-right">${fzLineNet.toFixed(2)} zł${pItem ? `<div class="text-[10px] text-slate-400">PZ: ${pzLineNet.toFixed(2)} zł</div>` : ''}</td>
+                        <td class="p-2">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const netDiffTotal = pz ? (fzNetSum - pzNetSum) : 0;
+
+            return `
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-lg border border-slate-700 text-xs">
+                        <div>
+                            <span class="text-slate-400">Faktura Zakupu:</span> <strong class="text-emerald-300 font-mono">${fz.fzNumber}</strong> (${fz.supplier})
+                        </div>
+                        <div>
+                            <span class="text-slate-400">Dokument PZ:</span> <strong class="text-blue-300 font-mono">${pz ? pz.pzNumber : 'Nie wybrano / Brak'}</strong>
+                        </div>
+                        <div class="font-mono">
+                            <span class="text-slate-400">Netto FZ:</span> <strong>${fzNetSum.toFixed(2)} zł</strong>
+                            ${pz ? `<span class="mx-1 text-slate-600">|</span><span class="text-slate-400">Netto PZ:</span> <strong>${pzNetSum.toFixed(2)} zł</strong> <span class="ml-1 ${Math.abs(netDiffTotal) < 0.01 ? 'text-emerald-400' : 'text-rose-400 font-bold'}">(Różnica: ${netDiffTotal > 0 ? '+' : ''}${netDiffTotal.toFixed(2)} zł)</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto bg-slate-900 rounded-lg border border-slate-700">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-800 text-slate-400 text-[11px]">
+                                    <th class="p-2">Indeks</th>
+                                    <th class="p-2">Asortyment</th>
+                                    <th class="p-2">Ilość FZ</th>
+                                    <th class="p-2">Ilość PZ</th>
+                                    <th class="p-2">Różnica (FZ−PZ)</th>
+                                    <th class="p-2">Cena netto</th>
+                                    <th class="p-2 text-right">Wartość netto</th>
+                                    <th class="p-2">Status porównania</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFakturyZakupu(container) {
+            const activeFZNumber = selectedFZForCompare && purchaseInvoiceHistory.some(f => f.fzNumber === selectedFZForCompare)
+                ? selectedFZForCompare
+                : (purchaseInvoiceHistory[0] ? purchaseInvoiceHistory[0].fzNumber : '');
+            const activeFZ = purchaseInvoiceHistory.find(f => f.fzNumber === activeFZNumber) || null;
+
+            const activePZNumber = selectedPZForCompare && pzHistory.some(p => p.pzNumber === selectedPZForCompare)
+                ? selectedPZForCompare
+                : (activeFZ && activeFZ.pzNumber && pzHistory.some(p => p.pzNumber === activeFZ.pzNumber)
+                    ? activeFZ.pzNumber
+                    : (pzHistory[0] ? pzHistory[0].pzNumber : ''));
+            const activePZ = pzHistory.find(p => p.pzNumber === activePZNumber) || null;
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        <!-- Formularz przyjęcia Faktury Zakupu (FZ) -->
+                        <div class="xl:col-span-6 bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+                            <div class="border-b border-slate-700 pb-3">
+                                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="file-plus" class="text-emerald-400"></i> Przyjęcie Faktury Zakupu (FZ)
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Wprowadź fakturę zakupu od dostawcy, porównaj ją z dokumentem PZ lub od razu <strong>wrzuć materiały na stan magazynowy i wystaw dokument PZ</strong>.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Numer Faktury Zakupu (FZ):</label>
+                                    <input type="text" id="fz-number-input" value="${savedFZFormState.fzNumber}" oninput="captureFZFormState()" placeholder="np. FV/2026/08/112" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-mono font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Dostawca:</label>
+                                    <select id="fz-supplier-select" onchange="captureFZFormState()" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-semibold">
+                                        <option value="">-- Wybierz dostawcę --</option>
+                                        ${availableSuppliersList.map(sup => `
+                                            <option value="${sup}" ${savedFZFormState.supplier === sup ? 'selected' : ''}>${sup}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">NIP dostawcy:</label>
+                                    <input type="text" id="fz-supplier-nip" value="${savedFZFormState.supplierNip}" oninput="captureFZFormState()" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Powiązany nr PZ / WZ dostawcy (opcjonalnie):</label>
+                                    <input type="text" id="fz-wz-ref" value="${savedFZFormState.wzRef}" oninput="captureFZFormState()" placeholder="np. PZ/2026/4512 lub WZ/..." class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-cyan-300 font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Stawka VAT:</label>
+                                    <select id="fz-vat-select" onchange="captureFZFormState()" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-amber-300 font-bold">
+                                        <option value="0.23" ${savedFZFormState.vatRate === '0.23' ? 'selected' : ''}>23%</option>
+                                        <option value="0.08" ${savedFZFormState.vatRate === '0.08' ? 'selected' : ''}>8%</option>
+                                        <option value="0.05" ${savedFZFormState.vatRate === '0.05' ? 'selected' : ''}>5%</option>
+                                        <option value="0" ${savedFZFormState.vatRate === '0' ? 'selected' : ''}>0%</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Zapłata:</label>
+                                        <select id="fz-payment-method" onchange="captureFZFormState()" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-semibold">
+                                            <option value="Przelew" ${savedFZFormState.paymentMethod === 'Przelew' ? 'selected' : ''}>Przelew</option>
+                                            <option value="Gotówka" ${savedFZFormState.paymentMethod === 'Gotówka' ? 'selected' : ''}>Gotówka</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Termin (dni):</label>
+                                        <select id="fz-payment-days" onchange="captureFZFormState()" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white font-semibold">
+                                            <option value="7" ${savedFZFormState.paymentDays === '7' ? 'selected' : ''}>7 dni</option>
+                                            <option value="14" ${savedFZFormState.paymentDays === '14' ? 'selected' : ''}>14 dni</option>
+                                            <option value="21" ${savedFZFormState.paymentDays === '21' ? 'selected' : ''}>21 dni</option>
+                                            <option value="30" ${savedFZFormState.paymentDays === '30' ? 'selected' : ''}>30 dni</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3" id="fz-rows-wrapper">
+                                ${renderFZRowsHTML()}
+                            </div>
+
+                            <button type="button" onclick="addFZRow()" class="w-full bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs py-2 rounded font-semibold transition flex justify-center items-center gap-1 border border-slate-600">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> + Dodaj kolejną pozycję na Fakturze Zakupu
+                            </button>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-700">
+                                <button type="button" onclick="savePurchaseInvoiceOnly()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs py-2.5 px-4 rounded-lg font-bold transition flex justify-center items-center gap-2">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Przyjmij FZ (do porównania)
+                                </button>
+                                <button type="button" onclick="acceptFZPutOnStockAndIssuePZ()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-lg font-bold transition flex justify-center items-center gap-2">
+                                    <i data-lucide="package-plus" class="w-4 h-4"></i> Wrzuć na stan i wystaw PZ
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Porównanie Faktury Zakupu (FZ) z PZ -->
+                        <div class="xl:col-span-6 bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+                            <div class="border-b border-slate-700 pb-3">
+                                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="git-compare" class="text-amber-400"></i> Porównanie Faktury Zakupu (FZ) z PZ
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Weryfikuje zgodność ilości, cen netto i wartości między fakturą zakupu od dostawcy a dokumentem przyjęcia magazynowego PZ.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Wybierz Fakturę Zakupu (FZ):</label>
+                                    <select onchange="selectedFZForCompare = this.value; renderFakturyZakupu(document.getElementById('tab-content')); lucide.createIcons();" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-emerald-300 font-mono font-bold">
+                                        ${purchaseInvoiceHistory.length === 0
+                                            ? '<option value="">Brak przyjętych FZ</option>'
+                                            : purchaseInvoiceHistory.map(f => `<option value="${f.fzNumber}" ${f.fzNumber === activeFZNumber ? 'selected' : ''}>${f.fzNumber} — ${f.supplier} (${f.totalNet.toFixed(2)} zł netto)</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Wybierz dokument PZ do porównania:</label>
+                                    <select onchange="selectedPZForCompare = this.value; renderFakturyZakupu(document.getElementById('tab-content')); lucide.createIcons();" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-blue-300 font-mono font-bold">
+                                        ${pzHistory.length === 0
+                                            ? '<option value="">Brak dokumentów PZ</option>'
+                                            : pzHistory.map(p => `<option value="${p.pzNumber}" ${p.pzNumber === activePZNumber ? 'selected' : ''}>${p.pzNumber} — ${p.supplier} (Grupa ${p.group})</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            ${renderFZvsPZComparisonHTML(activeFZ, activePZ)}
+                        </div>
+                    </div>
+
+                    <!-- Rejestr przyjętych Faktur Zakupu (FZ) -->
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="archive" class="text-emerald-400"></i> Rejestr Przyjętych Faktur Zakupu (FZ)
+                        </h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900/50 text-slate-400 text-xs">
+                                        <th class="p-3">Nr FZ</th>
+                                        <th class="p-3">Dostawca / NIP</th>
+                                        <th class="p-3">Pozycje</th>
+                                        <th class="p-3">Netto / Brutto</th>
+                                        <th class="p-3">Stan & Dokument PZ</th>
+                                        <th class="p-3">Akcje</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-700 text-xs">
+                                    ${purchaseInvoiceHistory.length === 0
+                                        ? '<tr><td colspan="6" class="p-4 text-center text-slate-500">Brak wprowadzonych Faktur Zakupu (FZ).</td></tr>'
+                                        : purchaseInvoiceHistory.map(fz => `
+                                            <tr>
+                                                <td class="p-3 font-mono text-emerald-400 font-bold">${fz.fzNumber}<div class="text-[10px] text-slate-400">${fz.date}</div></td>
+                                                <td class="p-3 text-white"><strong>${fz.supplier}</strong><div class="text-[10px] font-mono text-slate-400">NIP: ${fz.supplierNip}</div></td>
+                                                <td class="p-3 text-slate-300">${fz.items.map(i => `<span class="font-mono text-amber-400">[${i.index}]</span> ${i.name} (${i.qty} ${i.unit} × ${i.netPrice.toFixed(2)} zł)`).join('<br>')}</td>
+                                                <td class="p-3 font-mono"><div>Netto: <strong>${(fz.totalNet || 0).toFixed(2)} zł</strong></div><div class="text-emerald-300 font-bold">Brutto: ${(fz.totalGross || 0).toFixed(2)} zł</div></td>
+                                                <td class="p-3 font-mono text-xs">
+                                                    ${fz.stocked
+                                                        ? `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-bold">NA STANIE</span><div class="text-blue-300 mt-1">PZ: ${fz.pzNumber || '—'}</div>`
+                                                        : `<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40 font-bold">OCZEKUJE NA STAN / PZ</span>`}
+                                                </td>
+                                                <td class="p-3 space-y-1">
+                                                    ${!fz.stocked ? `
+                                                        <button onclick="pushExistingFZToStockAndPZ('${fz.fzNumber}')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-2.5 py-1 rounded font-semibold flex items-center justify-center gap-1">
+                                                            <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Wrzuć na stan + PZ
+                                                        </button>
+                                                    ` : `
+                                                        <button onclick="printPZ('${fz.pzNumber}')" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-xs px-2.5 py-1 rounded font-semibold flex items-center justify-center gap-1">
+                                                            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Drukuj PZ
+                                                        </button>
+                                                    `}
+                                                    <button onclick="selectedFZForCompare = '${fz.fzNumber}'; renderFakturyZakupu(document.getElementById('tab-content')); lucide.createIcons();" class="w-full bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded font-semibold flex items-center justify-center gap-1">
+                                                        <i data-lucide="git-compare" class="w-3.5 h-3.5"></i> Porównaj z PZ
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             `;

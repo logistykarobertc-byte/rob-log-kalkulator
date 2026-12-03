@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="pl">
-<head>
+<html lang="pl"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hurtownia "Smakołyk" Sp. z o.o. - Symulator WMS</title>
     <!-- Ikona favicon w karcie przeglądarki (zielony listek) -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2316a34a%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z%22/><path d=%22M2 21c0-3 1.85-5.36 5.08-6C9.5 14.5 12 13 13 10%22/></svg>">
+    <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2316a34a%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22&gt;&lt;path d=%22M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z%22/&gt;&lt;path d=%22M2 21c0-3 1.85-5.36 5.08-6C9.5 14.5 12 13 13 10%22/&gt;&lt;/svg&gt;">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -38,13 +37,13 @@
             .sig-status-row { display: none !important; }
         }
     </style>
-</head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mx-1{margin-left:0.25rem;margin-right:0.25rem}.mb-1{margin-bottom:0.25rem}.ml-2{margin-left:0.5rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-3\.5{width:0.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-full{width:100%}.w-max{width:max-content}.min-w-\[220px\]{min-width:220px}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-none{max-width:none}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-x-3 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.75rem * var(--tw-space-x-reverse));margin-left:calc(0.75rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-t-lg{border-top-left-radius:0.5rem;border-top-right-radius:0.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/60{border-color:rgb(245 158 11 / 0.6)}.border-rose-500\/50{border-color:rgb(244 63 94 / 0.5)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-blue-600\/50{border-color:rgb(37 99 235 / 0.5)}.border-blue-700\/50{border-color:rgb(29 78 216 / 0.5)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-emerald-700\/50{border-color:rgb(4 120 87 / 0.5)}.bg-black\/70{background-color:rgb(0 0 0 / 0.7)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-rose-950\/80{background-color:rgb(76 5 25 / 0.8)}.bg-sky-700{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-700\/70{background-color:rgb(51 65 85 / 0.7)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-blue-950\/60{background-color:rgb(23 37 84 / 0.6)}.bg-emerald-950{--tw-bg-opacity:1;background-color:rgb(2 44 34 / var(--tw-bg-opacity, 1))}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.pb-3{padding-bottom:0.75rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.pb-1{padding-bottom:0.25rem}.pb-4{padding-bottom:1rem}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-600:hover{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-4{grid-column:span 4 / span 4}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:p-6{padding:1.5rem}}@media (min-width: 1024px){.lg\:flex-row{flex-direction:row}}</style></head>
 <body class="bg-slate-900 text-slate-100 min-h-screen">
     <div id="app" class="p-4 md:p-6 max-w-7xl mx-auto space-y-6">
         <!-- Nagłówek Firmowy z zielonym listkiem w logo -->
         <header class="flex flex-col lg:flex-row justify-between items-center bg-slate-800 p-5 rounded-xl border border-slate-700 gap-4">
             <div class="flex items-center space-x-3">
-                <div class="p-3 bg-emerald-600 rounded-lg text-white"><i data-lucide="leaf" class="w-7 h-7"></i></div>
+                <div class="p-3 bg-emerald-600 rounded-lg text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="leaf" aria-hidden="true" class="lucide lucide-leaf w-7 h-7"><path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20"></path><path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13"></path></svg></div>
                 <div>
                     <h1 class="text-xl font-bold text-white">Hurtownia Spożywcza „Smakołyk” Sp. z o.o.</h1>
                     <p class="text-xs text-slate-400">ul. Gdańska 25/34, 14-260 Lubawa | NIP: 744-785-12-10</p>
@@ -55,9 +54,7 @@
                 <div class="flex flex-wrap items-end gap-3 shrink-0">
                     <div>
                         <label class="block text-[10px] text-slate-400 uppercase font-semibold">Grupa Zespołowa:</label>
-                        <select id="group-select" onchange="changeGroup(this.value)" class="bg-slate-700 text-white px-3 py-1.5 rounded-lg border border-slate-600 font-bold text-sm">
-                            <!-- Generowane dynamicznie -->
-                        </select>
+                        <select id="group-select" onchange="changeGroup(this.value)" class="bg-slate-700 text-white px-3 py-1.5 rounded-lg border border-slate-600 font-bold text-sm"><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option><option value="4">Grupa 4</option><option value="5">Grupa 5</option><option value="6">Grupa 6</option><option value="7">Grupa 7</option><option value="8">Grupa 8</option></select>
                     </div>
                     <div>
                         <label class="block text-[10px] text-slate-400 uppercase font-semibold">Magazynier:</label>
@@ -70,13 +67,13 @@
                 </div>
                 <div class="flex flex-col items-end gap-1.5 shrink-0 ml-2">
                     <div class="relative h-6 min-w-[220px] flex justify-end items-center">
-                        <div id="sync-btn" class="w-max max-w-none whitespace-nowrap bg-slate-900/80 border border-slate-700 text-emerald-400 text-[11px] px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5 select-none cursor-default" title="Stan synchronizacji z Arkuszem Google">
-                            <i data-lucide="cloud-check" class="w-3.5 h-3.5 shrink-0"></i> <span id="sync-status-text">Synchronizacja aktywna</span>
+                        <div id="sync-btn" class="w-max max-w-none whitespace-nowrap bg-slate-900/80 border border-emerald-700/50 text-emerald-400 text-[11px] px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5 select-none cursor-default" title="Stan synchronizacji z Arkuszem Google">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud-check" aria-hidden="true" class="lucide lucide-cloud-check w-3.5 h-3.5 shrink-0"><path d="m17 15-5.5 5.5L9 18"></path><path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327"></path></svg> <span id="sync-status-text">Synchronizacja aktywna</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button onclick="configureApiUrl('settings')" class="bg-slate-700/70 hover:bg-slate-600 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg font-semibold transition shrink-0" title="Ustaw adres URL skryptu Google Apps Script">
-                            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" aria-hidden="true" class="lucide lucide-settings w-3.5 h-3.5"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         </button>
                         <button type="button" onclick="openTeacherResetModal()" class="bg-red-600 hover:bg-red-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition shrink-0" title="Reset tylko dla nauczyciela (hasło)">Reset</button>
                     </div>
@@ -87,29 +84,276 @@
         <!-- Nawigacja -->
         <div class="flex flex-wrap border-b border-slate-700 gap-1">
             <button onclick="setTab('pzyczenie')" id="tab-pzyczenie" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-blue-600 text-white text-sm">
-                <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i> 1. Przyjęcie & Zbiorczy PZ
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-down-to-line" aria-hidden="true" class="lucide lucide-arrow-down-to-line w-4 h-4"><path d="M12 17V3"></path><path d="m6 11 6 6 6-6"></path><path d="M19 21H5"></path></svg> 1. Przyjęcie &amp; Zbiorczy PZ
             </button>
             <button onclick="setTab('składowanie')" id="tab-składowanie" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
-                <i data-lucide="boxes" class="w-4 h-4"></i> 2. Stan Magazynowy & Mapa
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="boxes" aria-hidden="true" class="lucide lucide-boxes w-4 h-4"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z"></path><path d="m7 16.5-4.74-2.85"></path><path d="m7 16.5 5-3"></path><path d="M7 16.5v5.17"></path><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z"></path><path d="m17 16.5-5-3"></path><path d="m17 16.5 4.74-2.85"></path><path d="M17 16.5v5.17"></path><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z"></path><path d="M12 8 7.26 5.15"></path><path d="m12 8 4.74-2.85"></path><path d="M12 13.5V8"></path></svg> 2. Stan Magazynowy &amp; Mapa
             </button>
             <button onclick="setTab('kompletacja')" id="tab-kompletacja" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
-                <i data-lucide="shopping-bag" class="w-4 h-4"></i> 3. Kompletacja & WZ (Marża 15%)
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shopping-bag" aria-hidden="true" class="lucide lucide-shopping-bag w-4 h-4"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg> 3. Kompletacja &amp; WZ (Marża 15%)
             </button>
             <button onclick="setTab('wydanie')" id="tab-wydanie" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
-                <i data-lucide="arrow-up-from-line" class="w-4 h-4"></i> 4. Dokumenty WZ
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up-from-line" aria-hidden="true" class="lucide lucide-arrow-up-from-line w-4 h-4"><path d="m18 9-6-6-6 6"></path><path d="M12 3v14"></path><path d="M5 21h14"></path></svg> 4. Dokumenty WZ
             </button>
             <button onclick="setTab('faktury')" id="tab-faktury" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
-                <i data-lucide="receipt" class="w-4 h-4"></i> 5. Faktury VAT
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="receipt" aria-hidden="true" class="lucide lucide-receipt w-4 h-4"><path d="M12 17V7"></path><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg> 5. Faktury VAT
             </button>
             <button onclick="setTab('fakturazakupu')" id="tab-fakturazakupu" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> 6. Faktury Zakupu (FZ) & PZ
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-spreadsheet" aria-hidden="true" class="lucide lucide-file-spreadsheet w-4 h-4"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></svg> 6. Faktury Zakupu (FZ) &amp; PZ
             </button>
             <button onclick="setTab('kartoteki')" id="tab-kartoteki" class="px-4 py-2.5 font-semibold rounded-t-lg transition flex items-center gap-2 bg-slate-800 text-slate-400 hover:text-white text-sm">
-                <i data-lucide="folder-plus" class="w-4 h-4"></i> 7. Baza Kontrahentów & Towarów (Arkusz)
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-plus" aria-hidden="true" class="lucide lucide-folder-plus w-4 h-4"><path d="M12 10v6"></path><path d="M9 13h6"></path><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg> 7. Baza Kontrahentów &amp; Towarów (Arkusz)
             </button>
         </div>
 
-        <main id="tab-content"></main>
+        <main id="tab-content">
+                <div class="space-y-6">
+                    <div class="bg-blue-950/60 p-5 rounded-xl border border-blue-600/50 space-y-2">
+                        <h3 class="text-sm font-bold text-blue-300 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-open" aria-hidden="true" class="lucide lucide-book-open w-4 h-4"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> Treść zadania logistycznego dla Grupy 1:
+                        </h3>
+                        <p class="text-sm text-slate-200 leading-relaxed">Przyjmij obszerną dostawę od dostawcy <strong>Młyny Polskie S.A.</strong> (WZ Dostawcy nr WZ/MP/2026/1104):<br>• [IND-101] Mąka Pszenna typ 450 – WZ: 500 kg (Cena jedn. netto: 3,50 zł/kg, Regał A-01-01)<br>• [IND-102] Ryż brązowy 2x 250g – WZ: 120 op. (Cena jedn. netto: 4,00 zł/op., Regał A-01-02)<br>• [IND-103] Kasza jaglana 4x 100g – WZ: 200 op. (Cena jedn. netto: 3,20 zł/op., Regał A-01-03)<br>• [IND-104] Mąka tortowa typ 405 – WZ: 350 kg (Cena jedn. netto: 3,80 zł/kg, Regał A-01-04)<br>• [IND-105] Płatki owsiane górskie 500g – WZ: 250 op. (Cena jedn. netto: 2,90 zł/op., Regał A-02-01)<br>• [IND-106] Kasza manna błyskawiczna 400g – WZ: 180 op. (Cena jedn. netto: 2,60 zł/op., Regał A-02-02)<br>• [IND-107] Otręby pszenne granulowane 200g – WZ: 150 op. (Cena jedn. netto: 2,40 zł/op., Regał A-02-03)<br>⚠️ <strong>Uwaga kontrolna (niezgodności):</strong> W pozycji [IND-102] Ryż brązowy stwierdzono <strong>nieprawidłową ilość</strong> (na palecie dostarczono 110 op. zamiast 120 op.), a w pozycji [IND-105] Płatki owsiane wykryto <strong>uszkodzenie zbiorcze</strong> (18 op. ma rozerwane zgrzewy kartonu zbiorczego). Pozostałe pozycje bez zastrzeżeń.<br>🔎 <strong>Zadanie badawcze ucznia:</strong> Samodzielnie odszukaj i dobierz właściwy środek transportu, stawkę VAT, termin płatności oraz sposób zapłaty.</p>
+                        <p class="text-xs text-sky-300 pt-1">
+                            <strong>Zasada składowania w strefach A–D:</strong> W pierwszej kolejności wybierz <strong>stałe miejsce składowania</strong> przypisane do towaru. Gdy stałe miejsce jest już zajęte lub brakuje na nim miejsca, wybierz <strong>WOLNE miejsce</strong> (zielone na liście) i ustaw tryb <em>„Wolne miejsce (awaryjnie / brak stałego)”</em>.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-6">
+                        <div class="border-b border-slate-700 pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clipboard-check" aria-hidden="true" class="lucide lucide-clipboard-check text-blue-400"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg> Kontrola Przyjęcia &amp; Zbiorczy Dokument PZ - Grupa 1
+                                </h2>
+                                <p class="text-sm text-slate-400">Wybierz dostawcę, asortyment, strefę (A–D) oraz konkretne miejsce na regale (widzisz od razu, czy jest WOLNE czy ZAJĘTE).</p>
+                            </div>
+                            
+                        </div>
+
+                        <!-- Wybór dostawcy -->
+                        <div class="bg-slate-900 p-4 rounded-lg border border-slate-700 max-w-xl space-y-2">
+                            <label class="block text-xs font-bold text-slate-300 uppercase">Wybierz dostawcę (zgodnie z treścią zadania):</label>
+                            <select id="supplier-select" onchange="capturePZFormState()" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-xs text-white font-semibold">
+                                <option value="">-- Wybierz dostawcę --</option>
+                                
+                                    <option value="Młyny Polskie S.A.">Młyny Polskie S.A.</option>
+                                
+                                    <option value="Fabryka Słodyczy 'Łakocie' Sp. z o.o.">Fabryka Słodyczy 'Łakocie' Sp. z o.o.</option>
+                                
+                                    <option value="Przetwórstwo Spożywcze 'Rolnik' S.A.">Przetwórstwo Spożywcze 'Rolnik' S.A.</option>
+                                
+                                    <option value="Agrofirma 'Złote Ziarno' Sp. z o.o.">Agrofirma 'Złote Ziarno' Sp. z o.o.</option>
+                                
+                                    <option value="Cukrownia 'Polska-Kryształ' S.A.">Cukrownia 'Polska-Kryształ' S.A.</option>
+                                
+                                    <option value="Pomorskie Przetwórstwo Warzyw 'Vita'">Pomorskie Przetwórstwo Warzyw 'Vita'</option>
+                                
+                                    <option value="Zakłady Spożywcze 'GALA' Sp. z o.o.">Zakłady Spożywcze 'GALA' Sp. z o.o.</option>
+                                
+                                    <option value="Przetwórstwo Warzywne 'PAPRYK'">Przetwórstwo Warzywne 'PAPRYK'</option>
+                                
+                                    <option value="Inny Dostawca Krajowy Sp. z o.o.">Inny Dostawca Krajowy Sp. z o.o.</option>
+                                
+                                    <option value="ROBINS Sp. z o.o.">ROBINS Sp. z o.o.</option>
+                                
+                            </select>
+                        </div>
+
+                        
+                            <div class="space-y-4" id="pz-rows-wrapper">
+                                
+                    <div class="bg-slate-900 p-4 rounded-lg border border-slate-700 space-y-3 relative pz-row-container" id="pz-row-0">
+                        <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-800 pb-1">
+                            <span class="font-bold text-blue-300">Pozycja dostawy #1</span>
+                            
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                            <div class="md:col-span-4">
+                                <label class="block text-xs text-slate-400 mb-1">Asortyment i indeks:</label>
+                                <select class="pz-item-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-white font-bold" required="" onchange="onPZItemChange(0, this)">
+                                    <option value="">-- Wybierz asortyment z listy --</option>
+                                    
+                                        <option value="0" selected="">[IND-101] Mąka Pszenna typ 450 (kg) [Strefa A]</option>
+                                    
+                                        <option value="1">[IND-102] Ryż brązowy 2x 250g (op.) [Strefa A]</option>
+                                    
+                                        <option value="2">[IND-103] Kasza jaglana 4x 100g (op.) [Strefa A]</option>
+                                    
+                                        <option value="3">[IND-104] Mąka tortowa typ 405 (kg) [Strefa A]</option>
+                                    
+                                        <option value="4">[IND-105] Płatki owsiane górskie 500g (op.) [Strefa A]</option>
+                                    
+                                        <option value="5">[IND-106] Kasza manna błyskawiczna 400g (op.) [Strefa A]</option>
+                                    
+                                        <option value="6">[IND-107] Otręby pszenne granulowane 200g (op.) [Strefa A]</option>
+                                    
+                                        <option value="7">[IND-201] Czekolada mleczna z orzechami 200g XXL (szt.) [Strefa B]</option>
+                                    
+                                        <option value="8">[IND-202] Czekolada deserowa 73% 100g (szt.) [Strefa B]</option>
+                                    
+                                        <option value="9">[IND-203] Waferki czekoladowe w czekoladzie 180g (op.) [Strefa B]</option>
+                                    
+                                        <option value="10">[IND-204] Ciastka maślane kruche 250g (op.) [Strefa B]</option>
+                                    
+                                        <option value="11">[IND-205] Draże kakaowe w lukrze 150g (op.) [Strefa B]</option>
+                                    
+                                        <option value="12">[IND-206] Baton zbożowy z żurawiną 40g (szt.) [Strefa B]</option>
+                                    
+                                        <option value="13">[IND-301] Majonez Dekoracyjny 800ml (szt.) [Strefa C]</option>
+                                    
+                                        <option value="14">[IND-302] Ketchup łagodny 400ml (szt.) [Strefa C]</option>
+                                    
+                                        <option value="15">[IND-303] Musztarda sarepska słoik 200g (szt.) [Strefa C]</option>
+                                    
+                                        <option value="16">[IND-304] Sos czosnkowy ziołowy 350ml (szt.) [Strefa C]</option>
+                                    
+                                        <option value="17">[IND-305] Chrzan tarty z żurawiną 190g (słoik) [Strefa C]</option>
+                                    
+                                        <option value="18">[IND-306] Ocet jabłkowy niefiltrowany 500ml (szt.) [Strefa C]</option>
+                                    
+                                        <option value="19">[IND-401] Kasza Bulgur 4x 200g (op.) [Strefa A]</option>
+                                    
+                                        <option value="20">[IND-402] Ogórek konserwowy "Nasz Ogród" 0.8l (słoik) [Strefa C]</option>
+                                    
+                                        <option value="21">[IND-403] Oliwka w zalewie 400ml (słoik) [Strefa C]</option>
+                                    
+                                        <option value="22">[IND-404] Kasza kuskus błyskawiczny 500g (op.) [Strefa A]</option>
+                                    
+                                        <option value="23">[IND-405] Fasola biała Jaś 1kg (op.) [Strefa A]</option>
+                                    
+                                        <option value="24">[IND-406] Soczewica czerwona 400g (op.) [Strefa A]</option>
+                                    
+                                        <option value="25">[IND-407] Kapary w zalewie 100g (słoik) [Strefa C]</option>
+                                    
+                                        <option value="26">[IND-501] Kasza gryczana 1kg (op.) [Strefa A]</option>
+                                    
+                                        <option value="27">[IND-502] Mąka ryżowa "PaRyżAnka" 1kg (op.) [Strefa A]</option>
+                                    
+                                        <option value="28">[IND-503] Cukier biały "Polski Kryształ" 1kg (op.) [Strefa A]</option>
+                                    
+                                        <option value="29">[IND-504] Cukier trzcinowy nierafinowany 500g (op.) [Strefa A]</option>
+                                    
+                                        <option value="30">[IND-505] Cukier puder z wanilią 400g (op.) [Strefa A]</option>
+                                    
+                                        <option value="31">[IND-506] Miód wielokwiatowy płynny 400g (słoik) [Strefa A]</option>
+                                    
+                                        <option value="32">[IND-601] Ketchup pikantny 400ml (szt.) [Strefa C]</option>
+                                    
+                                        <option value="33">[IND-602] Pieczarka marynowana "Pieczara" 800ml (słoik) [Strefa C]</option>
+                                    
+                                        <option value="34">[IND-603] Buraczki wiórki konserwowe 540g (słoik) [Strefa C]</option>
+                                    
+                                        <option value="35">[IND-604] Kapusta kiszona beczkowa 900g (wiadro) [Strefa C]</option>
+                                    
+                                        <option value="36">[IND-605] Fasolka szparagowa cięta 500g (słoik) [Strefa C]</option>
+                                    
+                                        <option value="37">[IND-606] Groszek zielony konserwowy 400g (puszka) [Strefa C]</option>
+                                    
+                                        <option value="38">[IND-701] Galaretka wiśniowa "GALA" 120g (op.) [Strefa B]</option>
+                                    
+                                        <option value="39">[IND-702] Galaretka pomarańczowa "GALA" 120g (op.) [Strefa B]</option>
+                                    
+                                        <option value="40">[IND-703] Kisiel truskawkowy z kawałkami owoców 60g (op.) [Strefa B]</option>
+                                    
+                                        <option value="41">[IND-704] Budyń śmietankowy bez cukru 50g (op.) [Strefa B]</option>
+                                    
+                                        <option value="42">[IND-705] Żelki owocowe kwaśne 140g (op.) [Strefa B]</option>
+                                    
+                                        <option value="43">[IND-706] Pianki marshmallows waniliowe 150g (op.) [Strefa B]</option>
+                                    
+                                        <option value="44">[IND-707] Polewa czekoladowa deserowa 100g (op.) [Strefa B]</option>
+                                    
+                                        <option value="45">[IND-801] Papryka konserwowa "PAPRYK" 900ml (słoik) [Strefa C]</option>
+                                    
+                                        <option value="46">[IND-802] Sos do Spaghetti 800ml (słoik) [Strefa C]</option>
+                                    
+                                        <option value="47">[IND-803] Ajwar łagodny warzywny 540g (słoik) [Strefa C]</option>
+                                    
+                                        <option value="48">[IND-804] Passata pomidorowa przecierana 700ml (butelka) [Strefa C]</option>
+                                    
+                                        <option value="49">[IND-805] Czosnek marynowany w zalewie 250g (słoik) [Strefa C]</option>
+                                    
+                                        <option value="50">[IND-806] Fasolka po bretońsku w sosie pomidorowym 500g (puszka) [Strefa C]</option>
+                                    
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs text-slate-400 mb-1">Strefa (A–D):</label>
+                                <select class="pz-zone-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-sky-300 font-bold" onchange="onPZZoneChange(0, this)">
+                                    <option value="A" selected="">Strefa A</option>
+                                    <option value="B">Strefa B</option>
+                                    <option value="C">Strefa C</option>
+                                    <option value="D">Strefa D</option>
+                                    <option value="ALL">Wszystkie strefy</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-xs text-slate-400 mb-1">Wybór miejsca na regale:</label>
+                                <select class="pz-code-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-yellow-300 font-mono font-bold" required="" onchange="onPZSlotChange(0, this)">
+                                    <option value="A-01-01" selected="">A-01-01 (Strefa A) — 🟢 WOLNE</option><option value="A-01-02">A-01-02 (Strefa A) — 🟢 WOLNE</option><option value="A-01-03">A-01-03 (Strefa A) — 🟢 WOLNE</option><option value="A-01-04">A-01-04 (Strefa A) — 🟢 WOLNE</option><option value="A-02-01">A-02-01 (Strefa A) — 🟢 WOLNE</option><option value="A-02-02">A-02-02 (Strefa A) — 🟢 WOLNE</option><option value="A-02-03">A-02-03 (Strefa A) — 🟢 WOLNE</option><option value="A-02-04">A-02-04 (Strefa A) — 🟢 WOLNE</option><option value="A-03-01">A-03-01 (Strefa A) — 🟢 WOLNE</option><option value="A-03-02">A-03-02 (Strefa A) — 🟢 WOLNE</option><option value="A-03-03">A-03-03 (Strefa A) — 🟢 WOLNE</option><option value="A-03-04">A-03-04 (Strefa A) — 🟢 WOLNE</option><option value="A-04-01">A-04-01 (Strefa A) — 🟢 WOLNE</option><option value="A-04-02">A-04-02 (Strefa A) — 🟢 WOLNE</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-xs text-slate-400 mb-1">Zasada wyboru miejsca:</label>
+                                <select class="pz-mode-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-emerald-300 font-semibold" onchange="capturePZFormState(); refreshPZRowSlotInfo(0);">
+                                    <option value="STAŁE" selected="">Stałe miejsce składowania</option>
+                                    <option value="AWARYJNE_WOLNE">Wolne miejsce (awaryjnie / brak stałego)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="pz-slot-hint-0">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-950/90 border border-slate-700/80 rounded p-2">
+                                <div>
+                                    <span class="text-slate-400">Stałe miejsce towaru:</span>
+                                    <strong class="text-yellow-300 font-mono">Brak (wybierz strefę/miejsce)</strong>
+                                    <span class="mx-1 text-slate-600">|</span>
+                                    <span class="text-slate-400">Status wybranego regału:</span> <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-mono font-bold">WOLNE</span>
+                                </div>
+                                <div><span class="text-amber-300 font-semibold">⚡ Wybrano WOLNE miejsce (A-01-01) — pamiętaj o ustawieniu trybu „Wolne miejsce (awaryjnie / brak stałego)”.</span></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Ilość WZ:</label>
+                                <input type="number" oninput="capturePZFormState()" class="pz-wz-input w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-white font-bold" placeholder="WZ" value="" required="" min="0">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Ilość PZ:</label>
+                                <input type="number" oninput="capturePZFormState()" class="pz-pz-input w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-emerald-400 font-bold" placeholder="PZ" value="" required="" min="0">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Cena netto dostawcy:</label>
+                                <input type="number" step="0.01" oninput="capturePZFormState()" class="pz-price-input w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-amber-400 font-bold" placeholder="0.00" value="" required="" min="0">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Zgodność / Niezgodności przyjęcia:</label>
+                                <select onchange="capturePZFormState()" class="pz-qual-select w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-[11px] text-white">
+                                    <option value="Zgodna / Bez zastrzeżeń" selected="">Zgodna / Bez zastrzeżeń</option>
+                                    <option value="Uszkodzenie zbiorcze">Uszkodzenie zbiorcze</option>
+                                    <option value="Nieprawidłowa ilość">Nieprawidłowa ilość</option>
+                                    <option value="Nieprawidłowa ilość + Uszkodzenie zbiorcze">Nieprawidłowa ilość + Uszkodzenie zbiorcze</option>
+                                    <option value="Niezgodność etykiety / partii">Niezgodność etykiety / partii</option>
+                                    <option value="Brak terminu przydatności / zła data">Brak terminu przydatności / zła data</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                
+                            </div>
+                            <button type="button" onclick="addPZRow()" class="w-full bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs py-2 rounded font-semibold transition flex justify-center items-center gap-1 border border-slate-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus-circle" aria-hidden="true" class="lucide lucide-plus-circle w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg> + Dodaj kolejną pozycję dostawy PZ
+                            </button>
+                        
+
+                        <div class="pt-4 border-t border-slate-700 flex justify-end gap-3">
+                            <button type="button" id="btn-issue-pz" onclick="issueCollectivePZ()" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs px-5 py-2.5 rounded-lg font-semibold transition flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-check" aria-hidden="true" class="lucide lucide-file-check w-4 h-4"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="m9 15 2 2 4-4"></path></svg> Wystaw Zbiorczy Dokument PZ
+                                </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
     </div>
 
     <!-- Modal ustawień synchronizacji i ochrony hasłem -->
@@ -118,7 +362,7 @@
             <div class="flex items-start justify-between border-b border-slate-700 pb-3">
                 <div>
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" class="lucide lucide-shield-check w-5 h-5 text-emerald-400"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
                         Ustawienia i ochrona synchronizacji
                     </h3>
                     <p class="text-xs text-slate-400 mt-1">Zmiana adresu URL, trybu synchronizacji oraz wymuszenie odświeżenia wymagają podania poprawnego hasła.</p>
@@ -139,7 +383,7 @@
                     <div class="flex gap-2">
                         <input type="password" id="auth-sync-password-input" placeholder="Wpisz hasło" class="flex-1 bg-slate-800 border border-amber-500/60 rounded px-3 py-1.5 text-amber-300 font-mono font-bold tracking-wider text-sm">
                         <button type="button" onclick="verifyPasswordAndApply(false)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-bold transition flex items-center justify-center gap-1.5 shrink-0">
-                            <i data-lucide="unlock" class="w-4 h-4"></i> Odblokuj i zapisz zmiany
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="unlock" aria-hidden="true" class="lucide lucide-unlock w-4 h-4"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg> Odblokuj i zapisz zmiany
                         </button>
                     </div>
                 </div>
@@ -169,7 +413,7 @@
 
                 <div class="flex flex-wrap gap-2 pt-2">
                     <button type="button" onclick="verifyPasswordAndApply(true)" class="bg-sky-700 hover:bg-sky-600 text-white px-3 py-1.5 rounded font-semibold transition flex items-center gap-1.5">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Zapisz i wymuś synchronizację z chmury
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" aria-hidden="true" class="lucide lucide-refresh-cw w-3.5 h-3.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg> Zapisz i wymuś synchronizację z chmury
                     </button>
                 </div>
             </div>
@@ -187,7 +431,7 @@
             <div class="flex items-start justify-between border-b border-slate-700 pb-3">
                 <div>
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="key-round" class="w-5 h-5 text-red-400"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="key-round" aria-hidden="true" class="lucide lucide-key-round w-5 h-5 text-red-400"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
                         Reset (tylko dla nauczyciela)
                     </h3>
                     <p class="text-xs text-slate-400 mt-1">Wpisz hasło nauczyciela, aby uruchomić funkcję Reset.</p>
@@ -209,12 +453,12 @@
     </div>
 
     <!-- Modal PIN 0000 do wyświetlania kodu źródłowego -->
-    <div id="source-pin-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div id="source-pin-modal" class="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50 hidden">
         <div class="bg-slate-800 text-slate-100 border border-slate-600 p-6 rounded-xl max-w-md w-full space-y-4 shadow-2xl">
             <div class="flex items-start justify-between border-b border-slate-700 pb-3">
                 <div>
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="code-2" class="w-5 h-5 text-blue-400"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="code-2" aria-hidden="true" class="lucide lucide-code-2 w-5 h-5 text-blue-400"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>
                         Podgląd kodu źródłowego (PIN)
                     </h3>
                     <p class="text-xs text-slate-400 mt-1">Podaj kod PIN, aby wyświetlić kod źródłowy strony.</p>
@@ -240,7 +484,7 @@
         <div class="bg-slate-900 text-slate-100 border border-slate-600 p-6 rounded-xl max-w-4xl w-full space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-700 pb-3">
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="file-code" class="w-5 h-5 text-emerald-400"></i>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-code" aria-hidden="true" class="lucide lucide-file-code w-5 h-5 text-emerald-400"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 12.5 8 15l2 2.5"></path><path d="m14 12.5 2 2.5-2 2.5"></path></svg>
                     Kod źródłowy HTML
                 </h3>
                 <button type="button" onclick="closeSourceViewerModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
@@ -259,7 +503,7 @@
             <div id="print-modal-actions" class="flex justify-end gap-3 pt-4 border-t border-slate-200">
                 <button onclick="closePrintModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded text-sm font-semibold">Zamknij</button>
                 <button id="modal-print-btn" onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-sm font-semibold flex items-center gap-2">
-                    <i data-lucide="printer" class="w-4 h-4"></i> Drukuj / Zapisz jako PDF
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="printer" aria-hidden="true" class="lucide lucide-printer w-4 h-4"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg> Drukuj / Zapisz jako PDF
                 </button>
             </div>
         </div>
@@ -526,7 +770,7 @@
                 const occ = getSlotOccupancy(slot.code);
                 const free = occ.length === 0;
                 const isFixed = fixedCode && slot.code === fixedCode;
-                const occSummary = occ.map(o => `${o.name} (${o.qty} ${o.unit})`).join(", ");
+                const occSummary = occ.map(o => `${o.name}: ${o.qty} ${o.unit} @ ${(parseFloat(o.netPrice) || 0).toFixed(2)} zł netto`).join(", ");
                 const statusTag = free ? "🟢 WOLNE" : `🔴 ZAJĘTE [${occSummary}]`;
                 const fixedTag = isFixed ? " ★ STAŁE MIEJSCE" : "";
                 const label = `${slot.code} (Strefa ${slot.zone}) — ${statusTag}${fixedTag}`;
@@ -677,6 +921,8 @@
         let pendingEmailCode = '';
         let pendingEmailTarget = '';
         let isSyncing = false;
+        let isSubmittingPZ = false;
+        let isSubmittingFZ = false;
         let currentGroup = 1;
         let activeTab = 'pzyczenie';
         let op1Name = 'Jan Kowalski';
@@ -1471,6 +1717,15 @@
         }
 
         async function issueCollectivePZ() {
+            if (isSubmittingPZ) return;
+
+            const alreadyExists = pzHistory.find(p => Number(p.group) === Number(currentGroup));
+            if (alreadyExists) {
+                alert(`Przyjęcie dla Grupy ${currentGroup} zostało już zarejestrowane (${alreadyExists.pzNumber}). Nie można go zdublować.`);
+                render();
+                return;
+            }
+
             const supplierSelect = document.getElementById('supplier-select');
             const selectedSupplier = supplierSelect ? supplierSelect.value : "";
 
@@ -1573,17 +1828,33 @@ Czy chcesz potraktować to jako WOLNE MIEJSCE (awaryjnie / brak stałego)?`
                 date: new Date().toLocaleString()
             };
 
-            if (GAS_WEB_APP_URL) {
-                try {
-                    await postToCloud({ action: 'addPZ', pzRecord: pzRecord, inventoryItems: newInvItems });
-                } catch (e) {
-                    alert("Nie udało się zapisać PZ w Arkuszu Google: " + e.message);
-                    return;
+            isSubmittingPZ = true;
+            const pzBtn = document.getElementById('btn-issue-pz');
+            const prevBtnHtml = pzBtn ? pzBtn.innerHTML : '';
+            if (pzBtn) {
+                pzBtn.disabled = true;
+                pzBtn.innerHTML = 'Zapisywanie przyjęcia PZ... (proszę czekać)';
+            }
+
+            try {
+                if (GAS_WEB_APP_URL) {
+                    try {
+                        await postToCloud({ action: 'addPZ', pzRecord: pzRecord, inventoryItems: newInvItems });
+                    } catch (e) {
+                        alert("Nie udało się zapisać PZ w Arkuszu Google: " + e.message);
+                        return;
+                    }
+                } else {
+                    inventory.push(...newInvItems);
+                    pzHistory.push(pzRecord);
+                    saveLocalCache();
                 }
-            } else {
-                inventory.push(...newInvItems);
-                pzHistory.push(pzRecord);
-                saveLocalCache();
+            } finally {
+                isSubmittingPZ = false;
+                if (pzBtn) {
+                    pzBtn.disabled = false;
+                    pzBtn.innerHTML = prevBtnHtml;
+                }
             }
 
             savedPZFormState = { supplier: '', rows: [] };
@@ -1782,11 +2053,15 @@ Czy chcesz potraktować to jako WOLNE MIEJSCE (awaryjnie / brak stałego)?`
                                             ${free
                                                 ? `<span class="text-emerald-300 font-semibold">✓ Miejsce wolne — gotowe do przyjęcia / odłożenia</span>`
                                                 : occ.map(o => `
-                                                    <div class="bg-slate-900/80 rounded p-1.5 mt-1 border border-rose-500/20">
+                                                    <div class="bg-slate-900/80 rounded p-1.5 mt-1 border border-rose-500/20 space-y-0.5">
                                                         <div class="font-bold text-white truncate">${o.name}</div>
-                                                        <div class="flex justify-between text-[10px] font-mono text-rose-200 mt-0.5">
+                                                        <div class="flex justify-between text-[10px] font-mono text-rose-200">
                                                             <span>Stan: <strong>${o.qty} ${o.unit}</strong></span>
                                                             <span>${o.placementMode === 'AWARYJNE_WOLNE' ? 'AWARYJNE' : 'STAŁE'}</span>
+                                                        </div>
+                                                        <div class="flex justify-between text-[10px] font-mono text-amber-300 border-t border-slate-800 pt-0.5">
+                                                            <span>Cena netto zakupu:</span>
+                                                            <strong>${(parseFloat(o.netPrice) || 0).toFixed(2)} zł / ${o.unit}</strong>
                                                         </div>
                                                     </div>
                                                 `).join('')}
@@ -3527,8 +3802,18 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
         }
 
         async function savePurchaseInvoiceOnly() {
+            if (isSubmittingFZ) return;
             const fzRecord = collectValidatedFZForm(false);
             if (!fzRecord) return;
+
+            if (purchaseInvoiceHistory.some(f => f.fzNumber === fzRecord.fzNumber)) {
+                alert(`Faktura Zakupu o numerze ${fzRecord.fzNumber} została już przyjęta!`);
+                return;
+            }
+            isSubmittingFZ = true;
+            const btn = document.getElementById('btn-save-fz');
+            if (btn) btn.disabled = true;
+            try {
 
             purchaseInvoiceHistory.unshift(fzRecord);
             selectedFZForCompare = fzRecord.fzNumber;
@@ -3547,11 +3832,25 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             renderFakturyZakupu(document.getElementById('tab-content'));
             lucide.createIcons();
             alert(`✅ Przyjęto Fakturę Zakupu ${fzRecord.fzNumber} do rejestru. Możesz teraz porównać ją z PZ lub wrzucić pozycje na stan i wystawić PZ.`);
+            } finally {
+                isSubmittingFZ = false;
+                if (btn) btn.disabled = false;
+            }
         }
 
         async function acceptFZPutOnStockAndIssuePZ() {
+            if (isSubmittingFZ) return;
             const fzRecord = collectValidatedFZForm(true);
             if (!fzRecord) return;
+
+            if (purchaseInvoiceHistory.some(f => f.fzNumber === fzRecord.fzNumber && f.stocked)) {
+                alert(`Faktura Zakupu ${fzRecord.fzNumber} została już przyjęta na stan i ma wystawiony dokument PZ!`);
+                return;
+            }
+            isSubmittingFZ = true;
+            const btn = document.getElementById('btn-accept-fz-pz');
+            if (btn) btn.disabled = true;
+            try {
 
             const pzNum = `PZ/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
             const newInvItems = [];
@@ -3637,15 +3936,22 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             renderFakturyZakupu(document.getElementById('tab-content'));
             lucide.createIcons();
             printPZ(pzNum);
+            } finally {
+                isSubmittingFZ = false;
+                if (btn) btn.disabled = false;
+            }
         }
 
         async function pushExistingFZToStockAndPZ(fzNumber) {
+            if (isSubmittingFZ) return;
             const fz = purchaseInvoiceHistory.find(f => f.fzNumber === fzNumber);
             if (!fz) return;
             if (fz.stocked && fz.pzNumber) {
                 alert(`Ta faktura zakupu (${fz.fzNumber}) została już wprowadzona na stan i ma wystawiony dokument ${fz.pzNumber}.`);
                 return;
             }
+            isSubmittingFZ = true;
+            try {
 
             const pzNum = `PZ/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
             const newInvItems = [];
@@ -3723,6 +4029,9 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
             renderFakturyZakupu(document.getElementById('tab-content'));
             lucide.createIcons();
             printPZ(pzNum);
+            } finally {
+                isSubmittingFZ = false;
+            }
         }
 
         function renderFZvsPZComparisonHTML(fz, pz) {
@@ -3919,10 +4228,10 @@ Próbujesz pobrać ${qtyVal} ${stockItem.unit} towaru '${stockItem.name}', ale w
                             </button>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-700">
-                                <button type="button" onclick="savePurchaseInvoiceOnly()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs py-2.5 px-4 rounded-lg font-bold transition flex justify-center items-center gap-2">
+                                <button type="button" id="btn-save-fz" onclick="savePurchaseInvoiceOnly()" class="bg-sky-700 hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs py-2.5 px-4 rounded-lg font-bold transition flex justify-center items-center gap-2">
                                     <i data-lucide="save" class="w-4 h-4"></i> Przyjmij FZ (do porównania)
                                 </button>
-                                <button type="button" onclick="acceptFZPutOnStockAndIssuePZ()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-lg font-bold transition flex justify-center items-center gap-2">
+                                <button type="button" id="btn-accept-fz-pz" onclick="acceptFZPutOnStockAndIssuePZ()" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs py-2.5 px-4 rounded-lg font-bold transition flex justify-center items-center gap-2">
                                     <i data-lucide="package-plus" class="w-4 h-4"></i> Wrzuć na stan i wystaw PZ
                                 </button>
                             </div>
@@ -4721,5 +5030,6 @@ function doPost(e) {
         }, true);
 
     </script>
-</body>
-</html>
+
+
+</body></html>

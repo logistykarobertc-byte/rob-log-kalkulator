@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprawdzian: Auto-ID, GS1, Etykiety i WMS | Klasa 2 D • Technikum Logistyczne</title>
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --bg-card: #111827;
+            --bg-card-elevated: #1e293b;
+            --bg-input: #0f172a;
+            --border-color: #334155;
+            --border-focus: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-amber: #f59e0b;
+            --accent-amber-hover: #d97706;
+            --accent-amber-soft: rgba(245, 158, 11, 0.14);
+            --accent-emerald: #10b981;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.14);
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background-color: var(--bg-main);
+            background-image: 
+                radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.06) 0px, transparent 50%),
+                radial-gradient(at 85% 85%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+            flex: 1;
+        }
+
+        /* Top Header / WMS Bar */
+        .wms-header {
+            background: rgba(17, 24, 39, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 20px;
+        }
+
+        .wms-header-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-amber), #ea580c);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            color: #0b1120;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: var(--text-primary);
+        }
+
+        .brand-text span {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .hud-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hud-badge {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-badge.amber { border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber); }
+        .hud-badge.emerald { border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald); }
+
+        /* Stepper Navigation */
+        .stepper-wrapper {
+            margin: 20px 0 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-amber), var(--accent-emerald));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stepper-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .stepper-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .step-pill {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .step-pill.unlocked {
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-color: #475569;
+        }
+
+        .step-pill.active {
+            background: var(--accent-amber-soft);
+            border-color: var(--accent-amber);
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .step-pill.completed {
+            background: var(--accent-emerald-soft);
+            border-color: var(--accent-emerald);
+            color: var(--accent-emerald);
+        }
+
+        .step-pill strong {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Cards & Sections */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-amber { background: var(--accent-amber-soft); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .tag-emerald { background: var(--accent-emerald-soft); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .tag-blue { background: var(--accent-blue-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+        /* Theory Knowledge Box */
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .theory-box {
+            background: var(--bg-card-elevated);
+            border-left: 4px solid var(--accent-amber);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+        .theory-box.emerald { border-left-color: var(--accent-emerald); }
+        .theory-box.blue { border-left-color: var(--accent-blue); }
+
+        .theory-box h4 {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .theory-box p, .theory-box ul {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Barcode & 2D Code Visual Showcase */
+        .code-showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 16px;
+            margin: 18px 0 22px;
+        }
+
+        .code-visual-card {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .code-visual-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-visual-top h4 {
+            font-size: 15px;
+            color: var(--accent-amber);
+        }
+
+        .code-canvas-box {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 155px;
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+        }
+
+        .code-caption {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        /* Form Inputs & Selects */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 13px;
+            border-radius: var(--radius-md);
+            font-size: 14.5px;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+
+        input.correct, select.correct, textarea.correct {
+            border-color: var(--accent-emerald) !important;
+            background-color: rgba(16, 185, 129, 0.08) !important;
+        }
+
+        input.incorrect, select.incorrect, textarea.incorrect {
+            border-color: var(--accent-red) !important;
+            background-color: rgba(239, 68, 68, 0.08) !important;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-amber), #ea580c);
+            color: #0b1120;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-emerald), #059669);
+            color: #0b1120;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #273549;
+            border-color: #64748b;
+        }
+
+        .btn-hint {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-hint:hover {
+            background: rgba(59, 130, 246, 0.22);
+        }
+
+        /* Hint / Formula Drawer */
+        .formula-drawer {
+            display: none;
+            margin-top: 10px;
+            background: #0f172a;
+            border: 1px dashed #3b82f6;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            font-size: 13.5px;
+            color: #e2e8f0;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .formula-drawer.open {
+            display: block;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 14px 0;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-card-elevated);
+            color: var(--accent-amber);
+            font-weight: 700;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(30, 41, 59, 0.35);
+        }
+
+        /* Quiz Radio Options */
+        .quiz-question {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-question h4 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.15s;
+        }
+
+        .quiz-option:hover {
+            border-color: #64748b;
+        }
+
+        .quiz-option input[type="radio"] {
+            margin-top: 3px;
+            accent-color: var(--accent-amber);
+            width: 16px;
+            height: 16px;
+        }
+
+        .quiz-option.opt-correct {
+            background: var(--accent-emerald-soft);
+            border-color: var(--accent-emerald);
+            color: #a7f3d0;
+        }
+
+        .quiz-option.opt-wrong {
+            background: var(--accent-red-soft);
+            border-color: var(--accent-red);
+            color: #fecaca;
+        }
+
+        /* Calculation Task Item */
+        .calc-item {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .input-with-unit {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-unit input {
+            padding-right: 76px;
+            font-weight: 700;
+            text-align: right;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 16px;
+        }
+
+        .unit-badge {
+            position: absolute;
+            right: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* EAN-13 Digits Visual Box */
+        .ean-digits-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 12px 0;
+        }
+
+        .ean-cell {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 5px 8px;
+            text-align: center;
+            min-width: 36px;
+        }
+
+        .ean-cell .pos {
+            font-size: 10px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .ean-cell .dig {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--accent-amber);
+            font-family: monospace;
+        }
+
+        .ean-cell.check {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .ean-cell.check .dig {
+            color: var(--accent-emerald);
+        }
+
+        /* Scenario Data Box */
+        .data-panel {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .data-panel h3 {
+            font-size: 15px;
+            color: var(--accent-amber);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* WMS Module Tabs & Simulator UI */
+        .wms-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .wms-tab-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 9px 15px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .wms-tab-btn.active {
+            background: var(--accent-amber-soft);
+            border-color: var(--accent-amber);
+            color: var(--text-primary);
+        }
+
+        .wms-tab-btn.done {
+            border-color: var(--accent-emerald);
+            color: var(--accent-emerald);
+        }
+
+        .wms-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
+        .wms-panel-box {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .rubric-box {
+            margin-top: 10px;
+            background: rgba(15, 23, 42, 0.75);
+            border-left: 3px solid var(--accent-amber);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .pz-doc-preview {
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-top: 14px;
+            font-size: 13.5px;
+        }
+
+        /* Feedback Banners */
+        .feedback-banner {
+            display: none;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .feedback-banner.show { display: block; animation: fadeIn 0.25s ease; }
+        .feedback-banner.success {
+            background: var(--accent-emerald-soft);
+            border: 1px solid var(--accent-emerald);
+            color: #a7f3d0;
+        }
+        .feedback-banner.error {
+            background: var(--accent-red-soft);
+            border: 1px solid var(--accent-red);
+            color: #fecaca;
+        }
+
+        .step-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        /* Process Ordering List */
+        .order-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+        }
+
+        .order-row select {
+            width: 95px;
+            flex-shrink: 0;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* Certificate Screen */
+        .cert-box {
+            background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+            border: 2px solid var(--accent-amber);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cert-score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 6px solid var(--accent-emerald);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 18px auto;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .cert-score-circle .pct {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--accent-emerald);
+            line-height: 1;
+        }
+
+        .cert-score-circle .pts {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Modal for Teacher Key */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            max-width: 780px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(51, 65, 85, 0.5);
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 6mm;
+        }
+
+        .cert-box.a4-single-page {
+            width: 196mm !important;
+            min-height: 282mm !important;
+            max-height: 282mm !important;
+            margin: 0 auto !important;
+            padding: 10mm 14mm !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .container {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .wms-header, .stepper-wrapper, .no-print, #autoDispatchStatus, #copyFeedback, footer {
+                display: none !important;
+            }
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #fff !important;
+            }
+            .cert-box,
+            .cert-box.a4-single-page {
+                width: 196mm !important;
+                min-height: 280mm !important;
+                max-height: 280mm !important;
+                padding: 10mm 14mm !important;
+                margin: 0 auto !important;
+                border: 2px solid #111827 !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                color: #000 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+            .cert-box .text-secondary,
+            .cert-box .lbl,
+            .cert-box div,
+            .cert-box span,
+            .cert-box td,
+            .cert-box th {
+                color: #111827 !important;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="wms-header">
+        <div class="wms-header-inner">
+            <div class="brand">
+                <div class="brand-icon">WMS</div>
+                <div class="brand-text">
+                    <h1>Sprawdzian: Auto-ID, GS1, Etykiety i WMS</h1>
+                    <span>Procesy magazynowe • Klasa 2 D • Technikum Logistyczne</span>
+                </div>
+            </div>
+            <div class="hud-stats" id="hudStats">
+                <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
+                <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 34</div>
+                <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0/6 (-0,0 pkt)</div>
+                <div class="hud-badge" id="hudTimer">⏱ 00:00</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Stepper Navigation -->
+        <div class="stepper-wrapper hidden" id="stepperWrapper">
+            <div class="progress-meta">
+                <span id="progressLabel">Postęp sprawdzianu: Etap 1 z 5</span>
+                <span id="progressPercent">0% ukończono</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="stepper-grid" id="stepperGrid">
+                <div class="step-pill active unlocked" data-step="1" onclick="goToStep(1)">
+                    <strong>Krok 1</strong>
+                    <span>Znaki i etykiety</span>
+                </div>
+                <div class="step-pill unlocked" data-step="2" onclick="goToStep(2)">
+                    <strong>Krok 2</strong>
+                    <span>Test wiedzy ABCD</span>
+                </div>
+                <div class="step-pill unlocked" data-step="3" onclick="goToStep(3)">
+                    <strong>Krok 3</strong>
+                    <span>EAN-13 (Obliczenia)</span>
+                </div>
+                <div class="step-pill unlocked" data-step="4" onclick="goToStep(4)">
+                    <strong>Krok 4</strong>
+                    <span>Kolejność i otwarte</span>
+                </div>
+                <div class="step-pill unlocked" data-step="5" onclick="goToStep(5)">
+                    <strong>Krok 5</strong>
+                    <span>Symulator WMS (PZ)</span>
+                </div>
+                <div class="step-pill unlocked" data-step="6" onclick="goToStep(6)">
+                    <strong>Finał</strong>
+                    <span>Ocena i raport</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 0: WELCOME & STATION SELECTION ==================== -->
+        <section id="screen-0" class="card">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-amber">Sprawdzian Zaliczeniowy • 18 Wariantów</span>
+                    <h2 class="card-title" style="margin-top: 8px;">Sprawdzian z automatycznej identyfikacji, GS1, etykiet i systemu WMS</h2>
+                </div>
+            </div>
+
+            <p style="color: var(--text-secondary); margin-bottom: 18px;">
+                Sprawdzian obejmuje <strong>5 praktycznych części</strong> z tematów: <em>„System WMS”</em>, <em>„Znaki na opakowaniach. Etykiety logistyczne”</em>, <em>„Kod kreskowy, EPC, system RFID, standardy GS1”</em> oraz <em>„Narzędzia wykorzystywane do automatycznej identyfikacji produktów”</em>.
+                W Kroku 5 wykonasz pełną operację przyjęcia zewnętrznego (<strong>PZ</strong>) w module WMS po wcześniejszym założeniu kartoteki kontrahenta oraz dwóch towarów.
+            </p>
+
+            <div class="theory-grid">
+                <div class="theory-box">
+                    <h4>🎯 Indywidualny zestaw danych</h4>
+                    <p>Wybierz swój numer stanowiska (1–18). System wygeneruje unikalne 12-cyfrowe numery EAN-13 do obliczenia cyfry kontrolnej oraz dane dostawy do wprowadzenia w systemie WMS.</p>
+                </div>
+                <div class="theory-box emerald">
+                    <h4>💡 System oceniania i podpowiedzi</h4>
+                    <p>Maksymalnie zdobędziesz <strong>34 punkty</strong>. W zadaniach obliczeniowych i WMS dostępne są podpowiedzi — każde odsłonięcie podpowiedzi nalicza <strong>0,8 pkt karnego</strong> (odsłonięcie wszystkich podpowiedzi ogranicza ocenę maksymalnie do <strong>3-</strong>).</p>
+                </div>
+                <div class="theory-box blue">
+                    <h4>📊 Automatyczny raport i Google Sheets</h4>
+                    <p>Po ukończeniu sprawdzianu system automatycznie zapisze <strong>imię i nazwisko ucznia, datę i godzinę, wynik procentowy, ocenę szkolną</strong> oraz szczegóły odpowiedzi bezpośrednio w arkuszu Google i wygeneruje certyfikat PDF.</p>
+                </div>
+            </div>
+
+            <div style="max-width: 540px; margin: 24px auto 8px; background: var(--bg-card-elevated); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div class="form-group">
+                    <label for="studentName">Imię i Nazwisko ucznia *</label>
+                    <input type="text" id="studentName" placeholder="np. Anna Nowak" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="studentClass">Klasa / Grupa *</label>
+                    <input type="text" id="studentClass" value="2 D" placeholder="np. 2 D" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="stationSelect">Numer stanowiska / zestawu (1–18) *</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="stationSelect">
+                            <option value="">-- Wybierz swój numer z dziennika / stanowiska --</option>
+                        </select>
+                        <button type="button" class="btn btn-secondary" onclick="randomStation()" title="Losuj numer stanowiska">🎲 Losuj</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentEmail">Twój adres e-mail (do potwierdzenia i PDF) *</label>
+                    <input type="email" id="studentEmail" placeholder="np. anna.nowak@szkola.pl" autocomplete="email">
+                </div>
+
+                <div id="startError" class="feedback-banner error" style="margin-bottom: 14px;"></div>
+
+                <button type="button" class="btn btn-primary" style="width: 100%; font-size: 16px;" onclick="startWorkshop()">
+                    Rozpocznij sprawdzian →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 1: SIGNS ON PACKAGING & GS1 LOGISTIC LABEL ==================== -->
+        <section id="screen-1" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 1 z 5 • Znaki na opakowaniach i etykiety logistyczne</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Rozpoznawanie znaków na opakowaniach oraz identyfikatorów GS1</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 6 pkt</span>
+            </div>
+
+            <div class="theory-grid">
+                <div class="theory-box">
+                    <h4>📦 Podział znaków na opakowaniach</h4>
+                    <p><strong>Zasadnicze</strong> (nazwa towaru, masa/ilość), <strong>informacyjne</strong> (skład, data ważności, znak CE, recykling), <strong>niebezpieczeństwa</strong> (substancje groźne) oraz <strong>manipulacyjne</strong> (sposób obchodzenia się w transporcie i magazynie, np. <em>Ostrożnie kruche</em>, <em>Chronić przed wilgocią</em>).</p>
+                </div>
+                <div class="theory-box emerald">
+                    <h4>🏷 Etykieta logistyczna GS1</h4>
+                    <p>Składa się z 3 sekcji (górnej – dane firmy, środkowej – informacje tekstowe i IZ, dolnej – kody kreskowe <strong>GS1-128</strong>). Jedynym obowiązkowym elementem każdej etykiety logistycznej GS1 jest numer <strong>SSCC</strong> (IZ 00).</p>
+                </div>
+            </div>
+
+            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--accent-amber);">Zadanie 1. Przyporządkuj oznaczenia opakowań oraz identyfikatory GS1 do właściwej kategorii (6 pkt)</h3>
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
+                Wybierz z listy właściwą kategorię lub znaczenie dla każdego z 6 opisów:
+            </p>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 58%;">Opis znaku / elementu etykiety lub klucza GS1</th>
+                            <th style="width: 42%;">Właściwa klasyfikacja</th>
+                        </tr>
+                    </thead>
+                    <tbody id="step1TableBody">
+                        <!-- Rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="feedback-1" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep1()">
+                    ✔ Sprawdź i potwierdź Krok 1
+                </button>
+                <button type="button" class="btn btn-success" id="next-1" onclick="goToStep(2)">
+                    Przejdź do Kroku 2 (Test ABCD i grafiki kodów) →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 2: ABCD MULTIPLE CHOICE TEST + BARCODE/2D GRAPHICS ==================== -->
+        <section id="screen-2" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 2 z 5 • Grafiki kodów i Test wiedzy ABCD</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Rozpoznawanie kodów na grafikach oraz test jednokrotnego wyboru ABCD</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 8 pkt</span>
+            </div>
+
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">
+                Przyjrzyj się poniższym grafikom, a następnie zaznacz po jednej poprawnej odpowiedzi (<strong>A–D</strong>) w każdym z 8 pytań.
+            </p>
+
+            <!-- Visual Showcase: 2D Matrix Code ("ABCD") & EAN-13 Barcode -->
+            <div class="code-showcase-grid">
+                <div class="code-visual-card">
+                    <div class="code-visual-top">
+                        <h4>🟦 Rys. 1 (grafika po lewej)</h4>
+                    </div>
+                    <div class="code-canvas-box">
+                        <img src="data:image/png;base64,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fu0j3Px07dnz794u5kj+19H3JHh++tjZnNg3dl/LfwE827b8RPl5WPrfjeT5KysrKyviWzRzDRZkIv+1/t3vfhcRv/zlLyPif/7nf5bo78vrCb6D9773vRHx0Y9+tF3xt7/9bbvWIYcc0lr48Y9/3FYPzsdj9aMf/ai1+aEPfSgiDjrooDG+MGfR/s9+9rNGSfTqIx/5SGvh//7v/yLizTffHGsTr+Lrr7/eWv74xz/eRpHpiXZ+8YtftDn0CvnJT34yIj74wQ+OrfCZRzIH2X7/+99HxGuvvTbGqu95z3tazw888MB2DudzXXr+m9/8pvUQnqUP73//+9sY87rNKGiN+eR99uxwp7ibXNGtedTYn/70p4j49a9/HRE///nPxzjOvMNdY4zcTb6FHXrooa01Rkc7HKcPtM+3uL/mHXifZ4BXnts9e/6ZW+7CH/7wh7G7mSk709ZwOOfp47v0h75xvxgp95RPuYPcheyJY9QvvvhidLu6tOb5+d///d/WDlfx086/FM7hU1rIjF/EV1ZWVra3iK/7lT6+FmXPAoT14IMPRsRTTz214Bq1+LWONcr+Mlb+E044ISKuvvrqiNi+fXtEbNu2ra1OW7ZsaS3cfvvt7fiGDRsaMd12222NdE477bSIOOOMMxrv+Oqsgc8880xrzSS7cePG1jIjveGGGyLi+OOPby1zFa5Im5dddllE/PVf/3VEHHDAAWOr3K9+9auI2Lp1a0Q8+uijrWXOue666yLi1FNPHVtFs08qez99p1iT77zzzoh44YUXGtUee+yxEXHBBRdExFFHHRURt9xyS1uZue6RRx7Z7i/95FN48OSTT46ISy65pFGVSYEZYIz//u//HhE//elP2yy555/4xCciYtOmTRHxmc98JiLe9773tfFCHGsVPffWW2+1GXv44YfbVbynyZPAvebecQ7PD5TH8wPNffe7321Meumll7YR3XXXXRHxve99rz0h3B16wjnnnntue/3whz+8x791+E3zH//xHxHxxhtvtLFnn537YOKzl5lP4Wie2zPPPDMinnjiiYh4/vnnW/+vuuqqiDj44IPHuBKm41/B1772tXb+WWed1Z7Je+65JyJeeeWV9u/0pJNOar8hoGzuFP9+jzvuuPbUwX1FfGVlZWV7mfgG8317/asTqxCeCNbbu+++u/11313iMx3gcaAFvDO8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" alt="Kod 2D" style="max-width: 100%; max-height: 140px; height: auto; display: block; image-rendering: pixelated;">
+                    </div>
+                </div>
+
+                <div class="code-visual-card">
+                    <div class="code-visual-top">
+                        <h4>📊 Rys. 2 (grafika po prawej)</h4>
+                    </div>
+                    <div class="code-canvas-box">
+                        <svg width="230" height="128" viewBox="0 0 230 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kod kreskowy">
+                            <rect x="8" y="6" width="214" height="114" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" rx="4"/>
+                            <rect x="34" y="14" width="2" height="86" fill="#0f172a"/>
+                            <rect x="38" y="14" width="2" height="86" fill="#0f172a"/>
+                            <rect x="44" y="14" width="3" height="74" fill="#0f172a"/>
+                            <rect x="50" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="56" y="14" width="4" height="74" fill="#0f172a"/>
+                            <rect x="63" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="68" y="14" width="3" height="74" fill="#0f172a"/>
+                            <rect x="75" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="80" y="14" width="4" height="74" fill="#0f172a"/>
+                            <rect x="87" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="92" y="14" width="3" height="74" fill="#0f172a"/>
+                            <rect x="99" y="14" width="4" height="74" fill="#0f172a"/>
+                            <rect x="106" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="113" y="14" width="2" height="86" fill="#0f172a"/>
+                            <rect x="117" y="14" width="2" height="86" fill="#0f172a"/>
+                            <rect x="123" y="14" width="4" height="74" fill="#0f172a"/>
+                            <rect x="130" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="135" y="14" width="3" height="74" fill="#0f172a"/>
+                            <rect x="142" y="14" width="4" height="74" fill="#0f172a"/>
+                            <rect x="149" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="154" y="14" width="3" height="74" fill="#0f172a"/>
+                            <rect x="160" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="165" y="14" width="4" height="74" fill="#0f172a"/>
+                            <rect x="172" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="177" y="14" width="3" height="74" fill="#0f172a"/>
+                            <rect x="184" y="14" width="2" height="74" fill="#0f172a"/>
+                            <rect x="190" y="14" width="2" height="86" fill="#0f172a"/>
+                            <rect x="194" y="14" width="2" height="86" fill="#0f172a"/>
+                            <text x="20" y="102" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#0f172a">5</text>
+                            <text x="76" y="102" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#0f172a">901234</text>
+                            <text x="156" y="102" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#0f172a">567892</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quizContainer">
+                <!-- Rendered by JS -->
+            </div>
+
+            <div id="feedback-2" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep2()">
+                    ✔ Zatwierdź odpowiedzi testu ABCD
+                </button>
+                <button type="button" class="btn btn-success" id="next-2" onclick="goToStep(3)">
+                    Przejdź do Kroku 3 (Obliczenia EAN-13) →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 3: EAN-13 CHECK DIGIT CALCULATIONS ==================== -->
+        <section id="screen-3" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 3 z 5 • Standard GS1 — Kod kreskowy EAN-13</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Obliczanie cyfry kontrolnej oraz pełnego numeru EAN-13</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 6 pkt</span>
+            </div>
+
+            <div class="data-panel">
+                <h3>🔢 Zadanie obliczeniowe dla Stanowiska #<span class="station-num-label">1</span> (2 przykłady po 12 cyfr)</h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary);">
+                    Poniżej znajdują się <strong>dwa 12-cyfrowe numery bazowe EAN-13</strong> przypisane do Twojego stanowiska. 
+                    Dla każdego przykładu oblicz: <strong>sumę ważoną</strong> pierwszych 12 cyfr, <strong>cyfrę kontrolną (13. cyfrę)</strong> oraz zapisz <strong>pełny 13-cyfrowy kod EAN-13</strong>.
+                </p>
+            </div>
+
+            <div id="step3TasksContainer">
+                <!-- Rendered by JS -->
+            </div>
+
+            <div id="feedback-3" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep3()">
+                    ✔ Sprawdź obliczenia EAN-13 i potwierdź Krok 3
+                </button>
+                <button type="button" class="btn btn-success" id="next-3" onclick="goToStep(4)">
+                    Przejdź do Kroku 4 (Kolejność i pytania otwarte) →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 4: ORDERING & IMPROVED OPEN QUESTIONS ==================== -->
+        <section id="screen-4" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-blue">Krok 4 z 5 • Kolejność procesów i pytania otwarte</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Uporządkowanie procedur Auto-ID / WMS oraz poprawione pytania otwarte</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 6 pkt</span>
+            </div>
+
+            <!-- Part 4A: Ordering -->
+            <div class="data-panel" style="border-color: rgba(59, 130, 246, 0.4);">
+                <h3 style="color: #60a5fa;">🔄 Zadanie 4A. Ustal prawidłową kolejność czynności przyjęcia towaru w systemie WMS z użyciem Auto-ID (2 pkt)</h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
+                    Przypisz numery etapów od <strong>1 do 5</strong> zgodnie z logicznym przebiegiem procesu przyjęcia dostawy do magazynu wyposażonego w system WMS i kolektory danych:
+                </p>
+                <div id="processOrderContainer">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Part 4B: Improved Open Question 1 -->
+            <div class="wms-panel-box">
+                <h3 style="font-size: 15.5px; color: var(--accent-amber); margin-bottom: 8px;">✍ Zadanie 4B (Poprawione). Porównanie RFID i kodów kreskowych 1D w logistyce magazynowej (2 pkt)</h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                    Napisz zwięzłą, pełną odpowiedź zawierającą <strong>trzy konkretne elementy</strong>:
+                </p>
+                <ul style="font-size: 13px; color: var(--text-secondary); margin: 0 0 10px 18px;">
+                    <li><strong>1. Zaleta RFID:</strong> np. odczyt bez konieczności bezpośredniej widoczności optycznej (<em>line-of-sight</em>) lub jednoczesny odczyt wielu tagów na palecie,</li>
+                    <li><strong>2. Druga zaleta RFID lub zastosowanie:</strong> np. możliwość zapisu/aktualizacji danych w pamięci tagu lub szybsza inwentaryzacja/bramka magazynowa,</li>
+                    <li><strong>3. Ograniczenie/wada RFID:</strong> np. zakłócenia fal radiowych przez <strong>metal lub ciecze/wodę</strong> albo wyższy koszt tagów i infrastruktury.</li>
+                </ul>
+                <textarea id="openQ1" rows="4" placeholder="Przykład poprawnej odpowiedzi: Technologia RFID umożliwia odczyt wielu etykiet jednocześnie bez bezpośredniej widoczności optycznej i pozwala na zapis danych, jednak fale radiowe mogą być zakłócane przez metal lub ciecze, a system jest droższy od kodów 1D."></textarea>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                    <span id="openQ1Counter">Liczba znaków: 0 / min. 45</span>
+                    <span>Kryteria: zaleta RFID + czynnik zakłócający / koszt</span>
+                </div>
+                <div class="rubric-box">
+                    <strong>Punktacja 4B:</strong> <strong>2 pkt</strong> — podano co najmniej jedną zaletę RFID (np. brak widoczności optycznej / odczyt wielu tagów / zapis danych) oraz czynnik ograniczający (metal, ciecze/woda lub koszt); <strong>1 pkt</strong> — odpowiedź ogólna lub niepełna (brak zalety albo brak ograniczenia).
+                </div>
+            </div>
+
+            <!-- Part 4C: Improved Open Question 2 -->
+            <div class="wms-panel-box">
+                <h3 style="font-size: 15.5px; color: var(--accent-amber); margin-bottom: 8px;">✍ Zadanie 4C (Poprawione). Dobór drukarki (TT vs DT) oraz różnica między kodem EPC a numerem GTIN (2 pkt)</h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                    Odpowiedz na <strong>dwa pytania w jednym ujęciu</strong>:
+                </p>
+                <ul style="font-size: 13px; color: var(--text-secondary); margin: 0 0 10px 18px;">
+                    <li><strong>1. Drukarka termotransferowa (TT) vs termiczna (DT):</strong> kiedy w magazynie wybieramy drukarkę <strong>TT</strong> (z kalką/taśmą barwiącą) zamiast <strong>DT</strong>?</li>
+                    <li><strong>2. EPC vs GTIN:</strong> czym różni się identyfikacja <strong>EPC</strong> od numeru <strong>GTIN</strong> (rodzaj produktu vs konkretny egzemplarz/jednostka)?</li>
+                </ul>
+                <textarea id="openQ2" rows="4" placeholder="Przykład poprawnej odpowiedzi: Drukarkę termotransferową (TT) stosujemy, gdy etykieta musi być trwała i odporna na wilgoć, światło lub ścieranie. GTIN identyfikuje typ/rodzaj produktu, a EPC pozwala zidentyfikować konkretny egzemplarz lub paletę."></textarea>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                    <span id="openQ2Counter">Liczba znaków: 0 / min. 45</span>
+                    <span>Kryteria: trwałość etykiety TT + różnica GTIN vs EPC</span>
+                </div>
+                <div class="rubric-box">
+                    <strong>Punktacja 4C:</strong> <strong>2 pkt</strong> — poprawnie wskazano trwałość/odporność etykiety z drukarki TT oraz rozróżniono GTIN (typ produktu) i EPC (konkretny egzemplarz/jednostka); <strong>1 pkt</strong> — poprawnie wyjaśniono tylko jeden z dwóch elementów.
+                </div>
+            </div>
+
+            <div id="step4ModelAnswers" class="formula-drawer" style="border-color: var(--accent-emerald);">
+                <strong style="color: var(--accent-emerald);">✅ Wzorcowe odpowiedzi do porównania:</strong>
+                <p style="margin-top: 6px; font-size: 13px;">
+                    <strong>4B (RFID vs 1D):</strong> Przewagi RFID: odczyt bez bezpośredniej widoczności optycznej (nawet przez folię/karton), jednoczesny odczyt wielu tagów naraz (np. na bramce RFID) oraz możliwość zapisu/aktualizacji danych. Ograniczenia/wady: tłumienie lub zakłócenia fal radiowych przez <strong>metal i ciecze</strong> oraz wyższy koszt wdrożenia niż kodów 1D.<br>
+                    <strong>4C (TT vs DT oraz EPC vs GTIN):</strong> Drukarkę <strong>termotransferową (TT)</strong> (z taśmą barwiącą/kalką) stosujemy, gdy etykieta musi być trwała i odporna na wilgoć, światło, temperaturę lub ścieranie (np. długotrwałe składowanie, transport). Numer <strong>GTIN</strong> identyfikuje <em>rodzaj/typ produktu handlowego</em>, natomiast <strong>EPC</strong> (Electronic Product Code) identyfikuje <em>konkretny, pojedynczy egzemplarz</em> towaru lub konkretną jednostkę.
+                </p>
+            </div>
+
+            <div id="feedback-4" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep4()">
+                    ✔ Sprawdź i potwierdź Krok 4
+                </button>
+                <button type="button" class="btn btn-success" id="next-4" onclick="goToStep(5)">
+                    Przejdź do Kroku 5 (Symulator Systemu WMS — PZ) →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 5: INTERACTIVE WMS SIMULATOR (CONTRACTOR + 2 ITEMS + PZ) ==================== -->
+        <section id="screen-5" class="card hidden">
+            <div class="card-header">
+                <div>
+                    <span class="tag tag-emerald">Krok 5 z 5 • Zadanie praktyczne w Systemie WMS</span>
+                    <h2 class="card-title" style="margin-top: 6px;">Moduł WMS: Kartoteka kontrahenta, kartoteka towarowa oraz dokument PZ</h2>
+                </div>
+                <span class="tag tag-amber">Maks. 8 pkt</span>
+            </div>
+
+            <div class="data-panel">
+                <h3>🖥 Polecenie operacyjne WMS dla Stanowiska #<span class="station-num-label">1</span></h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px;">
+                    Do magazynu przyjechała dostawa od nowego dostawcy. Wykonaj kolejno <strong>3 operacje w systemie WMS</strong> dokładnie według poniższej specyfikacji dostawy (AWIZO / WZ dostawcy):
+                </p>
+                <div id="wmsScenarioBox" style="background: rgba(11, 17, 32, 0.75); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; font-size: 13.5px;">
+                    <!-- Rendered dynamically -->
+                </div>
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_wms_guide')">💡 Podpowiedź: Instrukcja krok po kroku w systemie WMS</button>
+                    <div class="formula-drawer" id="hint_wms_guide">
+                        1. W zakładce <strong>1. Kartoteka Kontrahentów</strong> wpisz dane dostawcy (Nazwa, NIP, Miasto, Kod GLN) i kliknij <em>„Zapisz kontrahenta w bazie WMS”</em>.<br>
+                        2. W zakładce <strong>2. Kartoteka Towarowa</strong> dodaj oba indeksy towarowe (SKU, Nazwa, kod EAN-13, Jednostka miary, Strefa składowania), klikając <em>„Dodaj towar do kartoteki WMS”</em> dla każdego z nich.<br>
+                        3. W zakładce <strong>3. Dokument PZ (Przyjęcie Zewnętrzne)</strong> wybierz dodanego kontrahenta, wpisz numer dokumentu PZ i datę, dodaj obie pozycje z ilościami i cenami netto z awiza, a następnie kliknij <em>„Zatwierdź i zaksięguj dokument PZ”</em>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- WMS Sub-navigation Tabs -->
+            <div class="wms-tabs">
+                <button type="button" class="wms-tab-btn active" id="wmsTabBtn1" onclick="switchWmsTab(1)">
+                    1️⃣ Kartoteka Kontrahentów <span id="wmsBadge1"></span>
+                </button>
+                <button type="button" class="wms-tab-btn" id="wmsTabBtn2" onclick="switchWmsTab(2)">
+                    2️⃣ Kartoteka Towarowa (2 towary) <span id="wmsBadge2"></span>
+                </button>
+                <button type="button" class="wms-tab-btn" id="wmsTabBtn3" onclick="switchWmsTab(3)">
+                    3️⃣ Dokument Przyjęcia Zewnętrznego (PZ) <span id="wmsBadge3"></span>
+                </button>
+            </div>
+
+            <!-- WMS TAB 1: CONTRACTOR -->
+            <div id="wmsPanel1" class="wms-panel-box">
+                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Dodawanie nowego kontrahenta (Dostawcy) do bazy WMS</h4>
+                <div class="wms-grid-2">
+                    <div class="form-group">
+                        <label for="wmsContrName">Nazwa skrócona kontrahenta *</label>
+                        <input type="text" id="wmsContrName" placeholder="Wpisz nazwę dostawcy z polecenia">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsContrNip">NIP (10 cyfr, bez kresek) *</label>
+                        <input type="text" id="wmsContrNip" placeholder="np. 5250001122" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsContrCity">Miejscowość siedziby *</label>
+                        <input type="text" id="wmsContrCity" placeholder="np. Poznań">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsContrGln">Numer lokalizacyjny GS1 GLN (13 cyfr) *</label>
+                        <input type="text" id="wmsContrGln" placeholder="np. 5901234000016" maxlength="13">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="saveWmsContractor()">💾 Zapisz kontrahenta w bazie WMS</button>
+                <div id="wmsContrFeedback" class="feedback-banner"></div>
+
+                <div class="table-responsive" style="margin-top: 14px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nazwa kontrahenta</th>
+                                <th>NIP</th>
+                                <th>Miejscowość</th>
+                                <th>Klucz GS1 GLN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wmsContractorsTable">
+                            <tr><td colspan="5" style="color: var(--text-muted); text-align: center;">Brak dodanych kontrahentów w bieżącej sesji.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- WMS TAB 2: PRODUCTS CATALOG -->
+            <div id="wmsPanel2" class="wms-panel-box hidden">
+                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Zakładanie kartotek towarowych (dodaj 2 towary z awiza)</h4>
+                <div class="wms-grid-2">
+                    <div class="form-group">
+                        <label for="wmsProdSku">Indeks / Kod SKU *</label>
+                        <input type="text" id="wmsProdSku" placeholder="np. SKU-101">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsProdName">Nazwa towaru *</label>
+                        <input type="text" id="wmsProdName" placeholder="Dokładna nazwa towaru">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsProdEan">Kod kreskowy EAN-13 / GTIN (13 cyfr) *</label>
+                        <input type="text" id="wmsProdEan" placeholder="13-cyfrowy kod EAN-13" maxlength="13">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsProdUnit">Jednostka miary (j.m.) *</label>
+                        <select id="wmsProdUnit">
+                            <option value="">-- Wybierz j.m. --</option>
+                            <option value="szt.">szt. (sztuka)</option>
+                            <option value="krt.">krt. (karton zbiorczy)</option>
+                            <option value="pal.">pal. (paleta EURO)</option>
+                            <option value="op.">op. (opakowanie)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsProdZone">Strefa składowania w magazynie *</label>
+                        <select id="wmsProdZone">
+                            <option value="">-- Wybierz strefę --</option>
+                            <option value="Strefa A (Regały wysokiego składowania)">Strefa A (Regały wysokiego składowania)</option>
+                            <option value="Strefa B (Kompletacja drobnicowa)">Strefa B (Kompletacja drobnicowa)</option>
+                            <option value="Strefa C (Chłodnia +2°C do +6°C)">Strefa C (Chłodnia +2°C do +6°C)</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="addWmsProduct()">➕ Dodaj towar do kartoteki WMS</button>
+                <div id="wmsProdFeedback" class="feedback-banner"></div>
+
+                <div class="table-responsive" style="margin-top: 14px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Nazwa towaru</th>
+                                <th>EAN-13 (GTIN)</th>
+                                <th>J.m.</th>
+                                <th>Strefa składowania</th>
+                                <th>Stan mag.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wmsProductsTable">
+                            <tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Kartoteka towarowa jest pusta — dodaj 2 towary.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- WMS TAB 3: PZ DOCUMENT -->
+            <div id="wmsPanel3" class="wms-panel-box hidden">
+                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Wystawienie dokumentu PZ (Przyjęcie Zewnętrzne)</h4>
+                <div class="wms-grid-2">
+                    <div class="form-group">
+                        <label for="wmsPzNumber">Numer dokumentu PZ *</label>
+                        <input type="text" id="wmsPzNumber" placeholder="np. PZ/2026/001">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsPzDate">Data wystawienia / przyjęcia *</label>
+                        <input type="date" id="wmsPzDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsPzContractor">Dostawca (z kartoteki kontrahentów) *</label>
+                        <select id="wmsPzContractor">
+                            <option value="">-- Najpierw zapisz kontrahenta w zakładce 1 --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsPzWzRef">Numer dokumentu źródłowego dostawcy (WZ) *</label>
+                        <input type="text" id="wmsPzWzRef" placeholder="np. WZ/503/2026">
+                    </div>
+                </div>
+
+                <h5 style="font-size: 13.5px; color: var(--text-secondary); margin: 14px 0 8px;">Pozycje przyjmowane na magazyn (dodaj oba towary z dostawy):</h5>
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="wmsPzItemSelect">Towar z kartoteki</label>
+                        <select id="wmsPzItemSelect">
+                            <option value="">-- Najpierw dodaj towary w zakładce 2 --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="wmsPzItemQty">Ilość przyjęta</label>
+                        <input type="number" id="wmsPzItemQty" placeholder="0" min="1">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="wmsPzItemPrice">Cena jedn. netto (zł)</label>
+                        <input type="text" id="wmsPzItemPrice" placeholder="0,00" inputmode="decimal">
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="addPzLineItem()">➕ Dodaj pozycję</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Lp.</th>
+                                <th>SKU i Nazwa towaru</th>
+                                <th>Kod EAN-13</th>
+                                <th>Ilość</th>
+                                <th>Cena netto</th>
+                                <th>Wartość netto</th>
+                                <th>Akcja</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wmsPzLinesTable">
+                            <tr><td colspan="7" style="color: var(--text-muted); text-align: center;">Brak pozycji na dokumencie PZ.</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" style="text-align: right; font-weight: 700;">RAZEM WARTOŚĆ DOSTAWY NETTO (PZ):</td>
+                                <td colspan="2" style="font-weight: 800; color: var(--accent-emerald);" id="wmsPzTotalCell">0,00 zł</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-success" onclick="postWmsPzDocument()">✅ Zatwierdź i zaksięguj dokument PZ</button>
+                </div>
+                <div id="wmsPzFeedback" class="feedback-banner"></div>
+                <div id="wmsPzReceiptBox" class="pz-doc-preview hidden"></div>
+            </div>
+
+            <div id="feedback-5" class="feedback-banner"></div>
+
+            <div class="step-footer">
+                <button type="button" class="btn btn-primary" onclick="validateStep5()">
+                    ✔ Zweryfikuj cały Krok 5 (WMS) i zakończ zadania
+                </button>
+                <button type="button" class="btn btn-success" id="next-5" onclick="finishWorkshop()">
+                    🏆 Zakończ sprawdzian i wygeneruj raport →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 6: CERTIFICATE & GOOGLE SHEETS REPORT ==================== -->
+        <section id="screen-6" class="card hidden">
+            <div class="cert-box a4-single-page">
+                <span class="tag tag-emerald">Sprawdzian Ukończony Pomyślnie</span>
+                <h2 style="font-size: 24px; margin-top: 10px; color: var(--text-primary);">Raport Zaliczeniowy — Auto-ID, GS1, Etykiety i WMS</h2>
+                <p style="color: var(--text-secondary); font-size: 13.5px; margin-top: 4px;">
+                    Procesy magazynowe • Technikum Logistyczne
+                </p>
+
+                <div style="margin: 14px auto; max-width: 560px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px;">
+                    <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Uczeń / Uczennica</div>
+                    <div style="font-size: 21px; font-weight: 800; color: var(--accent-amber); margin: 3px 0;" id="certStudentName">—</div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">
+                        Klasa: <strong style="color: var(--text-primary);" id="certStudentClass">—</strong> &nbsp;|&nbsp;
+                        Stanowisko: <strong style="color: var(--text-primary);" id="certStation">—</strong> &nbsp;|&nbsp;
+                        Czas pracy: <strong style="color: var(--text-primary);" id="certTime">—</strong>
+                    </div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 4px;">
+                        Data i godzina zakończenia: <strong style="color: var(--accent-emerald);" id="certDateTime">—</strong>
+                    </div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px;">
+                        <span>E-mail ucznia:</span>
+                        <input type="email" id="certStudentEmailInput" style="width: 220px; padding: 4px 8px; font-size: 12px; display: inline-block;" placeholder="twoj.email@domena.pl">
+                        <span>→ Odbiorca: <strong style="color: var(--accent-amber);">logistyka.robert.c@gmail.com</strong></span>
+                    </div>
+                    <span id="certStudentEmail" class="hidden">—</span>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                        Arkusz ocen: <a href="https://docs.google.com/spreadsheets/d/1oxAbgIFAY9iBgT7SYYXD_ds3kzcskJV26SGtS3R4jlw/edit?usp=sharing" target="_blank" style="color: #34d399; text-decoration: underline;">Arkusz Google (OCENY AUTO-ID / WMS)</a>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; align-items: center; gap: 22px; flex-wrap: wrap; margin: 8px 0;">
+                    <div class="cert-score-circle" style="margin: 0;">
+                        <span class="pct" id="certPercent">0%</span>
+                        <span class="pts" id="certPoints">0 / 34 pkt</span>
+                    </div>
+                    <div style="background: rgba(245, 158, 11, 0.12); border: 2px solid var(--accent-amber); border-radius: 14px; padding: 14px 22px; text-align: center;">
+                        <div style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Ocena szkolna</div>
+                        <div style="font-size: 36px; font-weight: 900; color: var(--accent-amber); line-height: 1.1;" id="certGradeBadge">—</div>
+                        <div style="font-size: 12px; color: var(--text-primary); margin-top: 2px;" id="certGradeFull">—</div>
+                    </div>
+                </div>
+
+                <div style="max-width: 620px; margin: 10px auto 14px; text-align: left;">
+                    <h4 style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 6px;">Wyniki szczegółowe z poszczególnych części sprawdzianu:</h4>
+                    <div class="table-responsive" style="margin: 6px 0;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Część sprawdzianu</th>
+                                    <th>Zdobyte punkty</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="certBreakdownBody">
+                                <!-- Filled dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="max-width: 660px; margin: 12px auto 14px; text-align: left; background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px 14px;">
+                    <h4 style="font-size: 13.5px; color: var(--accent-amber); margin-bottom: 8px;">📝 Pełny zapis odpowiedzi ucznia (cały sprawdzian):</h4>
+                    <div id="certFullExamAnswers" style="font-size: 12px; color: var(--text-secondary); max-height: 260px; overflow-y: auto; line-height: 1.45;"></div>
+                </div>
+
+                <div style="max-width: 620px; margin: 0 auto 10px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.35); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; color: #fecaca;" id="hintPenaltySummaryBox">
+                    Odsłonięte podpowiedzi: 0 / 6 • Punkty karne: -0,00 pkt
+                </div>
+                <div style="max-width: 620px; margin: 0 auto 12px; background: var(--bg-input); border: 1px dashed var(--border-color); padding: 9px; border-radius: var(--radius-sm); font-family: monospace; font-size: 11.5px; color: var(--accent-emerald);" id="verificationCodeBox">
+                    KOD WERYFIKACYJNY: —
+                </div>
+
+                <div id="autoDispatchStatus" class="feedback-banner" style="max-width: 640px; margin: 0 auto 14px; text-align: left;"></div>
+                <div class="no-print" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-success" onclick="triggerPdfAndEmailDispatch(true)">
+                        📄 Pobierz PDF i wyślij do Arkusza Google
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="copyResultSummary()">
+                        📋 Kopiuj raport (wiersz CSV / tekst)
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">
+                        🖨 Drukuj / Zapisz jako PDF
+                    </button>
+                </div>
+                <div id="copyFeedback" style="font-size: 13px; color: var(--accent-emerald); margin-top: 8px; font-weight: 600;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <span>Sprawdzian elektroniczny: Procesy magazynowe (Klasa 2 D) • Auto-ID, GS1, Etykiety, EAN-13, WMS (18 wariantów)</span>
+        &nbsp;•&nbsp;
+        <a href="javascript:void(0)" onclick="openTeacherModal()" style="color: var(--text-secondary); text-decoration: underline;">Panel Nauczyciela (Klucz odpowiedzi)</a>
+    </footer>
+
+    <!-- Teacher Answer Key Modal -->
+    <div class="modal-backdrop" id="teacherModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 style="font-size: 18px; color: var(--accent-amber);">🔐 Klucz odpowiedzi dla Nauczyciela</h3>
+                <button type="button" class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTeacherModal()">✕ Zamknij</button>
+            </div>
+
+            <div id="teacherPinGate">
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">
+                    Podaj kod PIN nauczyciela (domyślny kod: <strong>1234</strong>), aby wyświetlić klucz odpowiedzi dla wybranego stanowiska (1–18).
+                </p>
+                <div style="display: flex; gap: 10px; max-width: 320px;">
+                    <input type="password" id="teacherPinInput" placeholder="PIN (1234)" maxlength="6">
+                    <button type="button" class="btn btn-primary" onclick="unlockTeacherKey()">Odblokuj</button>
+                </div>
+                <div id="teacherPinError" style="color: var(--accent-red); font-size: 13px; margin-top: 8px;"></div>
+            </div>
+
+            <div id="teacherKeyContent" class="hidden">
+                <div class="form-group" style="max-width: 280px;">
+                    <label for="teacherStationPicker">Podgląd klucza dla stanowiska:</label>
+                    <select id="teacherStationPicker" onchange="renderTeacherKeyTable()"></select>
+                </div>
+                <div id="teacherKeyDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. GLOBAL STATE & DETERMINISTIC VARIANT GENERATOR (STATIONS 1..18)
+           ========================================================================== */
+        const APP_STATE = {
+            studentName: '',
+            studentClass: '2 TL',
+            studentEmail: '',
+            teacherEmail: 'logistyka.robert.c@gmail.com',
+            sheetId: '1oxAbgIFAY9iBgT7SYYXD_ds3kzcskJV26SGtS3R4jlw',
+            sheetUrl: 'https://docs.google.com/spreadsheets/d/1oxAbgIFAY9iBgT7SYYXD_ds3kzcskJV26SGtS3R4jlw/edit?usp=sharing',
+            sheetTab: 'OCENY AUTO-ID WMS',
+            stationsTab: 'Rejestr Stanowisk',
+            webappUrl: 'https://script.google.com/macros/s/AKfycbxXcdQ3SPq9Z_OWeDRy1cVqtLNiuHiLwNGbHJN_tb3E8v74p5D4uyEYlp10qAsZQc5S/exec',
+            takenStations: new Set(),
+            station: 1,
+            currentStep: 0,
+            maxUnlockedStep: 6,
+            completedSteps: { 1: false, 2: false, 3: false, 4: false, 5: false },
+            scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+            maxScores: { 1: 6, 2: 8, 3: 6, 4: 6, 5: 8 },
+            revealedHints: new Set(),
+            totalHintsCount: 6,
+            penaltyPerHint: 0.8,
+            timeLimitSeconds: 38 * 60,
+            remainingSeconds: 38 * 60,
+            autoSubmittedByTimeout: false,
+            startTime: null,
+            timerInterval: null,
+            elapsedSeconds: 0,
+            variantData: null,
+            wmsState: {
+                contractor: null,
+                products: [],
+                pzLines: [],
+                pzPosted: false,
+                pzDoc: null
+            }
+        };
+
+        function initStationSelectors() {
+            const sel = document.getElementById('stationSelect');
+            const teacherSel = document.getElementById('teacherStationPicker');
+            for (let i = 1; i <= 18; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `Stanowisko nr ${i} (Zestaw #${i})`;
+                sel.appendChild(opt);
+
+                const tOpt = document.createElement('option');
+                tOpt.value = i;
+                tOpt.textContent = `Stanowisko nr ${i}`;
+                teacherSel.appendChild(tOpt);
+            }
+        }
+
+        function refreshStationSelectAvailability() {
+            const sel = document.getElementById('stationSelect');
+            if (!sel) return;
+            for (let i = 0; i < sel.options.length; i++) {
+                const opt = sel.options[i];
+                const num = Number(opt.value);
+                if (!num) continue;
+                const isTaken = APP_STATE.takenStations.has(num);
+                opt.disabled = isTaken;
+                opt.textContent = isTaken
+                    ? `Stanowisko nr ${num} (Zestaw #${num}) — ZAJĘTE w rejestrze`
+                    : `Stanowisko nr ${num} (Zestaw #${num})`;
+            }
+            if (sel.value && APP_STATE.takenStations.has(Number(sel.value))) {
+                sel.value = '';
+            }
+        }
+
+        function randomStation() {
+            const available = [];
+            for (let i = 1; i <= 18; i++) {
+                if (!APP_STATE.takenStations.has(i)) available.push(i);
+            }
+            const errBox = document.getElementById('startError');
+            if (available.length === 0) {
+                errBox.textContent = '⚠ Wszystkie stanowiska (1–18) są już oznaczone jako ZAJĘTE w rejestrze!';
+                errBox.classList.add('show');
+                return;
+            }
+            errBox.classList.remove('show');
+            const rnd = available[Math.floor(Math.random() * available.length)];
+            document.getElementById('stationSelect').value = rnd;
+        }
+
+        function parseTakenStationsFromPayload(data) {
+            if (!data) return;
+            const list = Array.isArray(data.zajeteStanowiska)
+                ? data.zajeteStanowiska
+                : (Array.isArray(data.takenStations) ? data.takenStations : []);
+            list.forEach(item => {
+                const match = String(item).match(/(\d+)/);
+                if (match) {
+                    const n = Number(match[1]);
+                    if (n >= 1 && n <= 18) APP_STATE.takenStations.add(n);
+                }
+            });
+            refreshStationSelectAvailability();
+        }
+
+        function computeEan13CheckDigit(first12) {
+            const digits = String(first12).replace(/\D/g, '').slice(0, 12);
+            let sum = 0;
+            for (let i = 0; i < 12; i++) {
+                const d = Number(digits[i]);
+                const weight = (i % 2 === 0) ? 1 : 3;
+                sum += d * weight;
+            }
+            const remainder = sum % 10;
+            const checkDigit = remainder === 0 ? 0 : (10 - remainder);
+            return {
+                first12: digits,
+                weightedSum: sum,
+                checkDigit,
+                full13: digits + String(checkDigit)
+            };
+        }
+
+        function generateVariantData(stationNum) {
+            const s = Number(stationNum);
+
+            const base1 = `590${String(120 + s * 7).padStart(3, '0')}${String(4100 + s * 13).padStart(6, '0')}`;
+            const base2 = `590${String(340 + s * 11).padStart(3, '0')}${String(7205 + s * 19).padStart(6, '0')}`;
+
+            const ean1 = computeEan13CheckDigit(base1);
+            const ean2 = computeEan13CheckDigit(base2);
+
+            const suppliers = [
+                { name: 'POL-PAK Sp. z o.o.', city: 'Poznań', nip: '7792401101' },
+                { name: 'LOGI-TECH S.A.', city: 'Wrocław', nip: '8971802202' },
+                { name: 'EURO-CARGO Sp. z o.o.', city: 'Łódź', nip: '7252103303' },
+                { name: 'TRANS-BUD Sp. j.', city: 'Gdańsk', nip: '5833104404' },
+                { name: 'MAG-SYSTEM Sp. z o.o.', city: 'Katowice', nip: '6342805505' },
+                { name: 'BALTIC-SUPPLY Sp. z o.o.', city: 'Szczecin', nip: '8522606606' }
+            ];
+            const supBase = suppliers[(s - 1) % suppliers.length];
+            const glnBase12 = `59099${String(100 + s).padStart(3, '0')}${String(2000 + s).padStart(4, '0')}`;
+            const glnObj = computeEan13CheckDigit(glnBase12);
+
+            const prod1EanObj = computeEan13CheckDigit(`590111${String(100000 + s * 17).slice(-6)}`);
+            const prod2EanObj = computeEan13CheckDigit(`590222${String(200000 + s * 23).slice(-6)}`);
+
+            const qty1 = 20 + s * 2;
+            const price1 = 15 + (s % 6) * 2.5;
+            const qty2 = 10 + s;
+            const price2 = 40 + (s % 5) * 5;
+
+            return {
+                station: s,
+                ean: {
+                    ex1: ean1,
+                    ex2: ean2
+                },
+                wms: {
+                    contractor: {
+                        name: supBase.name,
+                        nip: supBase.nip,
+                        city: supBase.city,
+                        gln: glnObj.full13
+                    },
+                    product1: {
+                        sku: `SKU-${100 + s}`,
+                        name: 'Czytnik kodów 2D przemysłowy',
+                        ean: prod1EanObj.full13,
+                        unit: 'szt.',
+                        zone: 'Strefa B (Kompletacja drobnicowa)',
+                        qty: qty1,
+                        price: round2(price1)
+                    },
+                    product2: {
+                        sku: `SKU-${200 + s}`,
+                        name: 'Folia stretch maszynowa 23 mic',
+                        ean: prod2EanObj.full13,
+                        unit: 'krt.',
+                        zone: 'Strefa A (Regały wysokiego składowania)',
+                        qty: qty2,
+                        price: round2(price2)
+                    },
+                    pzNumber: `PZ/2026/${String(s).padStart(3, '0')}`,
+                    wzRef: `WZ/${500 + s * 3}/2026`,
+                    totalNet: round2(qty1 * price1 + qty2 * price2)
+                }
+            };
+        }
+
+        function round2(num) {
+            return Math.round((num + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatPL(num) {
+            return Number(num).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function parseUserNumber(str) {
+            if (!str || typeof str !== 'string') return NaN;
+            const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        function isCloseEnough(userVal, expectedVal, tolerance = 0.05) {
+            if (isNaN(userVal)) return false;
+            return Math.abs(userVal - expectedVal) <= tolerance;
+        }
+
+        function getHintPenaltyPoints() {
+            return round2(APP_STATE.revealedHints.size * APP_STATE.penaltyPerHint);
+        }
+
+        function getEffectiveScoreSummary() {
+            const rawPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
+            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
+            const penaltyPts = getHintPenaltyPoints();
+            const netPts = Math.max(0, round2(rawPts - penaltyPts));
+            let effectivePct = Math.round((netPts / maxPts) * 100);
+
+            const allHintsRevealed = APP_STATE.revealedHints.size >= APP_STATE.totalHintsCount;
+            if (allHintsRevealed && effectivePct > 62) {
+                effectivePct = 62;
+            }
+
+            let grade = computeGradeFromPct(effectivePct);
+            const gradeOrder = ['1', '2-', '2', '2+', '3-', '3', '3+', '4-', '4', '4+', '5-', '5', '5+', '6'];
+            if (allHintsRevealed) {
+                const maxAllowedIdx = gradeOrder.indexOf('3-');
+                if (gradeOrder.indexOf(grade) > maxAllowedIdx) {
+                    grade = '3-';
+                }
+            }
+
+            return {
+                rawPts,
+                maxPts,
+                penaltyPts,
+                netPts,
+                effectivePct,
+                grade,
+                hintsUsed: APP_STATE.revealedHints.size,
+                totalHints: APP_STATE.totalHintsCount,
+                allHintsRevealed
+            };
+        }
+
+        function toggleFormula(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const willOpen = !el.classList.contains('open');
+            el.classList.toggle('open');
+            if (willOpen && !APP_STATE.revealedHints.has(id)) {
+                APP_STATE.revealedHints.add(id);
+                updateHUD();
+            }
+        }
+
+        /* ==========================================================================
+           2. WORKSHOP START & NAVIGATION
+           ========================================================================== */
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function startWorkshop() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            const classInput = document.getElementById('studentClass').value.trim() || '2 TL';
+            const stationVal = document.getElementById('stationSelect').value;
+            const emailInput = document.getElementById('studentEmail').value.trim();
+            const errBox = document.getElementById('startError');
+
+            if (nameInput.length < 3) {
+                errBox.textContent = '⚠ Wpisz swoje pełne Imię i Nazwisko (minimum 3 znaki).';
+                errBox.classList.add('show');
+                return;
+            }
+            if (!stationVal) {
+                errBox.textContent = '⚠ Wybierz swój numer stanowiska (od 1 do 18) lub kliknij „Losuj”.';
+                errBox.classList.add('show');
+                return;
+            }
+            if (APP_STATE.takenStations.has(Number(stationVal))) {
+                errBox.textContent = `⚠ Stanowisko nr ${stationVal} jest już zajęte w rejestrze. Wybierz wolny numer lub kliknij „Losuj”.`;
+                errBox.classList.add('show');
+                return;
+            }
+            if (!isValidEmail(emailInput)) {
+                errBox.textContent = '⚠ Podaj poprawny adres e-mail ucznia (np. imie.nazwisko@domena.pl).';
+                errBox.classList.add('show');
+                return;
+            }
+
+            errBox.classList.remove('show');
+            APP_STATE.studentName = nameInput;
+            APP_STATE.studentClass = classInput;
+            APP_STATE.studentEmail = emailInput;
+            APP_STATE.station = Number(stationVal);
+            APP_STATE.variantData = generateVariantData(APP_STATE.station);
+            APP_STATE.maxUnlockedStep = 6;
+
+            document.getElementById('hudStation').textContent = `St. #${APP_STATE.station} • ${APP_STATE.studentName} (${APP_STATE.studentClass})`;
+            document.querySelectorAll('.station-num-label').forEach(el => el.textContent = APP_STATE.station);
+
+            buildStep1UI();
+            buildStep2UI();
+            buildStep3UI();
+            buildStep4UI();
+            buildStep5UI();
+
+            document.getElementById('screen-0').classList.add('hidden');
+            document.getElementById('stepperWrapper').classList.remove('hidden');
+
+            startTimer();
+            goToStep(1);
+        }
+
+        function scoreAllStepsForFinalReport() {
+            if (!APP_STATE.variantData) {
+                APP_STATE.variantData = generateVariantData(APP_STATE.station || 1);
+            }
+            if (!APP_STATE.completedSteps[1]) {
+                let pts1 = 0;
+                STEP1_ITEMS.forEach(item => {
+                    const sel = document.getElementById(item.id);
+                    if (sel && sel.value === item.answer) pts1++;
+                });
+                APP_STATE.scores[1] = pts1;
+            }
+            if (!APP_STATE.completedSteps[2]) {
+                let pts2 = 0;
+                QUIZ_QUESTIONS.forEach((item, qIdx) => {
+                    const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                    if (selected && Number(selected.value) === item.correct) pts2++;
+                });
+                APP_STATE.scores[2] = pts2;
+            }
+            if (!APP_STATE.completedSteps[3]) {
+                const eanData = APP_STATE.variantData.ean;
+                const checks = [
+                    { id: 'ean_ex1_sum', expected: eanData.ex1.weightedSum, type: 'num' },
+                    { id: 'ean_ex1_ck', expected: eanData.ex1.checkDigit, type: 'num' },
+                    { id: 'ean_ex1_full', expected: eanData.ex1.full13, type: 'str' },
+                    { id: 'ean_ex2_sum', expected: eanData.ex2.weightedSum, type: 'num' },
+                    { id: 'ean_ex2_ck', expected: eanData.ex2.checkDigit, type: 'num' },
+                    { id: 'ean_ex2_full', expected: eanData.ex2.full13, type: 'str' }
+                ];
+                let pts3 = 0;
+                checks.forEach(c => {
+                    const inp = document.getElementById(c.id);
+                    if (!inp) return;
+                    const raw = inp.value.trim().replace(/\s+/g, '');
+                    if (!raw) return;
+                    if (c.type === 'num' && Number(raw) === Number(c.expected)) pts3++;
+                    else if (c.type === 'str' && raw === String(c.expected)) pts3++;
+                });
+                APP_STATE.scores[3] = pts3;
+            }
+            if (!APP_STATE.completedSteps[4]) {
+                let pts4 = 0;
+                const selects = document.querySelectorAll('#processOrderContainer select');
+                let allOrdCorrect = selects.length > 0;
+                selects.forEach(sel => {
+                    if (sel.value !== sel.dataset.correct) allOrdCorrect = false;
+                });
+                if (allOrdCorrect) pts4 += 2;
+                const t1 = (document.getElementById('openQ1')?.value || '').trim().toLowerCase();
+                if (t1.length >= 10) {
+                    const hasAdv = /widoczno|wiele|jednocze|zapis|bramk|szyb|bezprzewod|dalek/.test(t1);
+                    const hasLim = /metal|ciecz|wod|koszt|droż|zakłóc|tłum/.test(t1);
+                    pts4 += (hasAdv && hasLim) ? 2 : 1;
+                }
+                const t2 = (document.getElementById('openQ2')?.value || '').trim().toLowerCase();
+                if (t2.length >= 10) {
+                    const hasTt = /trwa|wilgo|kalk|taśm|ciepł|światł|ścier|odporn|długotrwa/.test(t2);
+                    const hasEpc = /egzemplarz|sztuk|palet|seryjn|konkretn|rodzaj|typ/.test(t2);
+                    pts4 += (hasTt && hasEpc) ? 2 : 1;
+                }
+                APP_STATE.scores[4] = pts4;
+            }
+            if (!APP_STATE.completedSteps[5]) {
+                const expected = APP_STATE.variantData.wms;
+                const c = APP_STATE.wmsState.contractor;
+                const prods = APP_STATE.wmsState.products;
+                const pz = APP_STATE.wmsState.pzDoc;
+                let pts5 = 0;
+                if (c) {
+                    pts5 += (c.nip === expected.contractor.nip && c.gln === expected.contractor.gln) ? 2 : 1;
+                }
+                if (prods && prods.length > 0) {
+                    const p1Match = prods.find(p => p.sku.toUpperCase() === expected.product1.sku && p.ean === expected.product1.ean);
+                    const p2Match = prods.find(p => p.sku.toUpperCase() === expected.product2.sku && p.ean === expected.product2.ean);
+                    if (p1Match && p2Match) pts5 += 3;
+                    else if (p1Match || p2Match) pts5 += 2;
+                    else pts5 += 1;
+                }
+                if (pz) {
+                    const pzNumOk = pz.pzNum.toUpperCase() === expected.pzNumber.toUpperCase();
+                    const wzOk = pz.wzRef.toUpperCase() === expected.wzRef.toUpperCase();
+                    const totalOk = isCloseEnough(pz.totalNet, expected.totalNet, 0.1);
+                    if (pzNumOk && wzOk && totalOk) pts5 += 3;
+                    else if (totalOk || pzNumOk) pts5 += 2;
+                    else pts5 += 1;
+                }
+                APP_STATE.scores[5] = pts5;
+            }
+        }
+
+        function handleTimeExpired() {
+            if (APP_STATE.timerInterval) {
+                clearInterval(APP_STATE.timerInterval);
+                APP_STATE.timerInterval = null;
+            }
+            APP_STATE.autoSubmittedByTimeout = true;
+            APP_STATE.remainingSeconds = 0;
+            APP_STATE.elapsedSeconds = APP_STATE.timeLimitSeconds;
+            document.getElementById('hudTimer').textContent = '⏱ 00:00';
+            APP_STATE.maxUnlockedStep = 6;
+            scoreAllStepsForFinalReport();
+            finishWorkshop();
+        }
+
+        function startTimer() {
+            APP_STATE.startTime = Date.now();
+            APP_STATE.remainingSeconds = APP_STATE.timeLimitSeconds;
+            const initMins = String(Math.floor(APP_STATE.remainingSeconds / 60)).padStart(2, '0');
+            const initSecs = String(APP_STATE.remainingSeconds % 60).padStart(2, '0');
+            document.getElementById('hudTimer').textContent = `⏱ ${initMins}:${initSecs}`;
+
+            APP_STATE.timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - APP_STATE.startTime) / 1000);
+                APP_STATE.elapsedSeconds = Math.min(APP_STATE.timeLimitSeconds, elapsed);
+                APP_STATE.remainingSeconds = Math.max(0, APP_STATE.timeLimitSeconds - elapsed);
+
+                const mins = String(Math.floor(APP_STATE.remainingSeconds / 60)).padStart(2, '0');
+                const secs = String(APP_STATE.remainingSeconds % 60).padStart(2, '0');
+                const timerBadge = document.getElementById('hudTimer');
+                timerBadge.textContent = `⏱ ${mins}:${secs}`;
+                if (APP_STATE.remainingSeconds <= 180) {
+                    timerBadge.style.borderColor = 'rgba(239, 68, 68, 0.7)';
+                    timerBadge.style.color = '#fca5a5';
+                }
+
+                if (APP_STATE.remainingSeconds <= 0) {
+                    handleTimeExpired();
+                }
+            }, 1000);
+        }
+
+        function goToStep(stepNum) {
+            if (stepNum > APP_STATE.maxUnlockedStep) return;
+
+            APP_STATE.currentStep = stepNum;
+            for (let i = 1; i <= 6; i++) {
+                const sec = document.getElementById(`screen-${i}`);
+                if (sec) sec.classList.toggle('hidden', i !== stepNum);
+            }
+
+            document.querySelectorAll('.step-pill').forEach(pill => {
+                const pStep = Number(pill.dataset.step);
+                pill.classList.remove('active', 'unlocked', 'completed');
+                if (pStep <= APP_STATE.maxUnlockedStep) pill.classList.add('unlocked');
+                if (APP_STATE.completedSteps[pStep]) pill.classList.add('completed');
+                if (pStep === stepNum) pill.classList.add('active');
+            });
+
+            updateHUD();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHUD() {
+            const s = getEffectiveScoreSummary();
+            const scoreBadge = document.getElementById('hudScore');
+            if (APP_STATE.currentStep >= 6) {
+                scoreBadge.textContent = `Punkty: ${s.netPts} / ${s.maxPts} • Ocena: ${s.grade}`;
+            } else {
+                scoreBadge.textContent = `Wynik: po zakończeniu (max ${s.maxPts} pkt)`;
+            }
+            const penEl = document.getElementById('hudHintsPenalty');
+            if (penEl) {
+                penEl.textContent = `Podpowiedzi: ${s.hintsUsed}/${s.totalHints} (-${formatPL(s.penaltyPts)} pkt)`;
+            }
+
+            const completedCount = Object.values(APP_STATE.completedSteps).filter(Boolean).length;
+            const pct = Math.round((completedCount / 5) * 100);
+            document.getElementById('progressFill').style.width = `${pct}%`;
+            document.getElementById('progressPercent').textContent = `${pct}% ukończono`;
+            document.getElementById('progressLabel').textContent = APP_STATE.currentStep <= 5
+                ? `Postęp sprawdzianu: Krok ${APP_STATE.currentStep} z 5`
+                : 'Postęp sprawdzianu: Zakończono wszystkie części!';
+        }
+
+        /* ==========================================================================
+           3. STEP 1: PACKAGING SIGNS & GS1 IDENTIFIERS CLASSIFICATION
+           ========================================================================== */
+        const STEP1_ITEMS = [
+            { id: 's1_1', text: 'Symbol kieliszka oraz napis „Ostrożnie kruche” umieszczony czarną barwą na kartonie transportowym', answer: 'manipulacyjny' },
+            { id: 's1_2', text: '18-cyfrowy numer SSCC (IZ 00) – jedyny obowiązkowy klucz na etykiecie logistycznej GS1', answer: 'sscc' },
+            { id: 's1_3', text: 'Znak CE oraz piktogram trójkąta recyklingu (np. PAP 21 / PETE 1) na opakowaniu jednostkowym', answer: 'informacyjny' },
+            { id: 's1_4', text: 'Klucz GS1 GLN (Global Location Number) identyfikujący firmę, magazyn lub rampę załadunkową', answer: 'gln' },
+            { id: 's1_5', text: 'Znak „Chronić przed wilgocią” (parasol z kroplami deszczu) oraz „Góra, nie przewracać” (dwie strzałki w górę)', answer: 'manipulacyjny' },
+            { id: 's1_6', text: 'Zarejestrowany znak towarowy oznaczony symbolem ® (Registered Trade Mark) oraz napis „Wyprodukowano dla...”', answer: 'zasadniczy_marka' }
+        ];
+
+        function buildStep1UI() {
+            const tbody = document.getElementById('step1TableBody');
+            tbody.innerHTML = '';
+            STEP1_ITEMS.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${idx + 1}.</strong> ${item.text}</td>
+                    <td>
+                        <select id="${item.id}">
+                            <option value="">-- Wybierz kategorię --</option>
+                            <option value="manipulacyjny">Znak manipulacyjny</option>
+                            <option value="informacyjny">Znak informacyjny / ekologiczny</option>
+                            <option value="zasadniczy_marka">Znak zasadniczy / znak towarowy (marka)</option>
+                            <option value="sscc">Identyfikator jednostki logistycznej (palety) SSCC</option>
+                            <option value="gln">Identyfikator lokalizacji / przedsiębiorstwa GLN</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function validateStep1() {
+            let pts = 0;
+            let allSelected = true;
+
+            STEP1_ITEMS.forEach(item => {
+                const sel = document.getElementById(item.id);
+                sel.classList.remove('correct', 'incorrect');
+                if (!sel.value) {
+                    allSelected = false;
+                } else if (sel.value === item.answer) {
+                    pts++;
+                }
+            });
+
+            const fb = document.getElementById('feedback-1');
+            APP_STATE.scores[1] = pts;
+            APP_STATE.completedSteps[1] = true;
+            APP_STATE.maxUnlockedStep = 6;
+            document.getElementById('next-1').disabled = false;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = allSelected
+                ? `✅ Odpowiedzi z Kroku 1 zapisane. Możesz przejść do Kroku 2.`
+                : `ℹ Zapisano bieżący stan Kroku 1 (część pozycji nie była zaznaczona). Możesz przejść dalej bez zaznaczania wszystkich odpowiedzi.`;
+            updateHUD();
+        }
+
+        /* ==========================================================================
+           4. STEP 2: ABCD MULTIPLE CHOICE QUIZ (INCLUDES GRAPHIC CODE CHOICE)
+           ========================================================================== */
+        const QUIZ_QUESTIONS = [
+            {
+                q: '1a. Na Rys. 1 (grafika po lewej stronie) przedstawiono kod:',
+                options: [
+                    'jednowymiarowy',
+                    'Barcode EAN',
+                    'dwuwymiarowy',
+                    'nie istnieje taki kod'
+                ],
+                correct: 2
+            },
+            {
+                q: '1b. Rys. 2 (grafika po prawej stronie) przedstawia kod:',
+                options: [
+                    'EAN 8',
+                    'EAN 13',
+                    'EAN 28',
+                    'EAN 128'
+                ],
+                correct: 1
+            },
+            {
+                q: '2. Który prefiks krajowy GS1 w kodzie kreskowym EAN-13 przypisany jest do organizacji GS1 Polska?',
+                options: [
+                    'Prefiks 400–440;,
+                    'Prefiks 520;,
+                    'Prefiks 590;,
+                    'Prefiks 000–019;'
+                ],
+                correct: 3
+            },
+            {
+                q: '3. Z ilu bitów składa się standardowy Elektroniczny Kod Produktu (EPC) i jaka jest jego główna przewaga nad numerem GTIN?',
+                options: [
+                    'Z 64 bitów; zastępuje wyłącznie dokument faktury VAT',
+                    'Z 96 bitów (Header, EPC Manager, Object Class, Serial Number); pozwala jednoznacznie zidentyfikować konkretną sztukę lub paletę',
+                    'Z 13 bitów; służy wyłącznie do oznaczania daty przydatności do spożycia',
+                    'Z 128 bitów; działa wyłącznie po podłączeniu przewodowym do kasy fiskalnej'
+                ],
+                correct: 1
+            },
+            {
+                q: '4. Który klucz identyfikacyjny systemu GS1 służy do oznaczania opakowań i nośników zwrotnych wielokrotnego użytku (np. skrzynek, pojemników KLT)?',
+                options: [
+                    'GTIN (Global Trade Item Number)',
+                    'SSCC (Serial Shipping Container Code)',
+                    'GRAI (Global Returnable Asset Identifier)',
+                    'GIAI (Global Individual Asset Identifier)'
+                ],
+                correct: 2
+            },
+            {
+                q: '5. Które rodzaje tagów (znaczników) RFID nie posiadają własnego źródła zasilania i pobierają energię z pola elektromagnetycznego czytnika?',
+                options: [
+                    'Tagi aktywne',
+                    'Tagi pasywne',
+                    'Tagi półpasywne (bateryjnie wspomagane)',
+                    'Tagi optyczne 2D'
+                ],
+                correct: 1
+            },
+            {
+                q: '6. Za pomocą jakiego urządzenia w magazynie realizuje się automatyczny odczyt towarów na palecie przejeżdżającej wózkiem widłowym bez konieczności zatrzymywania i skanowania ręcznego?',
+                options: [
+                    'Drukarki etykiet termicznych (DT)',
+                    'Czytnika bramkowego (portalowego) RFID',
+                    'Ręcznego skanera laserowego 1D',
+                    'Wagi paletowej z legalizacją'
+                ],
+                correct: 1
+            },
+            {
+                q: '7. Za jaką operację w magazynie odpowiada bezpośrednio system informatyczny klasy WMS (Warehouse Management System)?',
+                options: [
+                    'Wyłącznie za naliczanie wynagrodzeń w dziale kadr i płac',
+                    'Za zarządzanie lokalizacjami składowania, przyjęciami (PZ), kompletacją, wydaniami (WZ) oraz współpracę z terminalami mobilnymi Auto-ID',
+                    'Wyłącznie za projektowanie opakowań jednostkowych w dziale marketingu',
+                    'Za obsługę kas fiskalnych w sklepach detalicznych'
+                ],
+                correct: 1
+            }
+        ];
+
+        function buildStep2UI() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            QUIZ_QUESTIONS.forEach((item, qIdx) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-question';
+                let optsHtml = '';
+                item.options.forEach((optText, oIdx) => {
+                    const letter = ['A', 'B', 'C', 'D'][oIdx];
+                    optsHtml += `
+                        <label class="quiz-option" id="qopt_${qIdx}_${oIdx}">
+                            <input type="radio" name="quiz_${qIdx}" value="${oIdx}">
+                            <span><strong>${letter}.</strong> ${optText}</span>
+                        </label>
+                    `;
+                });
+                div.innerHTML = `<h4>${item.q}</h4><div class="quiz-options">${optsHtml}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function validateStep2() {
+            let pts = 0;
+            let unanswered = 0;
+
+            QUIZ_QUESTIONS.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                if (!selected) unanswered++;
+            });
+
+            QUIZ_QUESTIONS.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                item.options.forEach((_, oIdx) => {
+                    const lbl = document.getElementById(`qopt_${qIdx}_${oIdx}`);
+                    if (lbl) lbl.classList.remove('opt-correct', 'opt-wrong');
+                });
+                if (selected && Number(selected.value) === item.correct) pts++;
+            });
+
+            APP_STATE.scores[2] = pts;
+            APP_STATE.completedSteps[2] = true;
+            APP_STATE.maxUnlockedStep = 6;
+            document.getElementById('next-2').disabled = false;
+
+            const fb = document.getElementById('feedback-2');
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = unanswered > 0
+                ? `ℹ Zapisano odpowiedzi testu ABCD (pytań bez zaznaczenia: <strong>${unanswered}</strong>). Możesz przejść dalej.`
+                : `✅ Odpowiedzi testu ABCD zostały zapisane. Możesz przejść do Kroku 3.`;
+            updateHUD();
+        }
+
+        /* ==========================================================================
+           5. STEP 3: EAN-13 CHECK DIGIT CALCULATIONS (2 EXAMPLES x 12 DIGITS)
+           ========================================================================== */
+        function renderDigitsStrip(first12) {
+            let html = '<div class="ean-digits-strip">';
+            for (let i = 0; i < 12; i++) {
+                const weight = (i % 2 === 0) ? '×1' : '×3';
+                html += `
+                    <div class="ean-cell">
+                        <span class="pos">poz.${i + 1} (${weight})</span>
+                        <span class="dig">${first12[i]}</span>
+                    </div>
+                `;
+            }
+            html += `
+                <div class="ean-cell check">
+                    <span class="pos">poz.13 (CK)</span>
+                    <span class="dig">?</span>
+                </div>
+            </div>`;
+            return html;
+        }
+
+        function buildStep3UI() {
+            const eanData = APP_STATE.variantData.ean;
+            const examples = [
+                { key: 'ex1', title: 'Przykład 1 (Produkt jednostkowy)', data: eanData.ex1 },
+                { key: 'ex2', title: 'Przykład 2 (Opakowanie zbiorcze)', data: eanData.ex2 }
+            ];
+
+            const container = document.getElementById('step3TasksContainer');
+            container.innerHTML = '';
+
+            examples.forEach((ex, idx) => {
+                const d = ex.data;
+                const box = document.createElement('div');
+                box.className = 'calc-item';
+                box.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <h4 style="font-size: 16px; color: var(--accent-amber);">${ex.title} — Pierwsze 12 cyfr: <code style="font-size: 18px; color: #fff; background: #0f172a; padding: 3px 8px; border-radius: 6px;">${d.first12}</code></h4>
+                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_ean_${idx + 1}')">💡 Podpowiedź: Algorytm obliczania cyfry kontrolnej EAN-13</button>
+                    </div>
+
+                    ${renderDigitsStrip(d.first12)}
+
+                    <div class="formula-drawer" id="hint_ean_${idx + 1}">
+                        <strong>Algorytm obliczania cyfry kontrolnej EAN-13 (GS1):</strong><br>
+                        1. Cyfry na <strong>pozycjach nieparzystych</strong> (1, 3, 5, 7, 9, 11) mnożymy przez <strong>1</strong>.<br>
+                        2. Cyfry na <strong>pozycjach parzystych</strong> (2, 4, 6, 8, 10, 12) mnożymy przez <strong>3</strong>.<br>
+                        3. Dodajemy wszystkie 12 iloczynów, uzyskując <strong>sumę ważoną</strong>.<br>
+                        4. Sumę zaokrąglamy w górę do najbliższej pełnej dziesiątki i odejmujemy od niej sumę (jeśli suma dzieli się przez 10 bez reszty, cyfra kontrolna = <strong>0</strong>).
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="ean_${ex.key}_sum">1. Suma ważona (12 cyfr) [1 pkt]</label>
+                            <div class="input-with-unit">
+                                <input type="text" id="ean_${ex.key}_sum" placeholder="np. 83" inputmode="numeric">
+                                <span class="unit-badge">suma</span>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="ean_${ex.key}_ck">2. Obliczona cyfra kontrolna [1 pkt]</label>
+                            <div class="input-with-unit">
+                                <input type="text" id="ean_${ex.key}_ck" placeholder="0–9" maxlength="1" inputmode="numeric">
+                                <span class="unit-badge">13. cyfra</span>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="ean_${ex.key}_full">3. Pełny kod EAN-13 (13 cyfr) [1 pkt]</label>
+                            <div class="input-with-unit">
+                                <input type="text" id="ean_${ex.key}_full" placeholder="13 cyfr razem" maxlength="13" inputmode="numeric">
+                                <span class="unit-badge">EAN-13</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        function validateStep3() {
+            const eanData = APP_STATE.variantData.ean;
+            const checks = [
+                { id: 'ean_ex1_sum', expected: eanData.ex1.weightedSum, type: 'num' },
+                { id: 'ean_ex1_ck', expected: eanData.ex1.checkDigit, type: 'num' },
+                { id: 'ean_ex1_full', expected: eanData.ex1.full13, type: 'str' },
+                { id: 'ean_ex2_sum', expected: eanData.ex2.weightedSum, type: 'num' },
+                { id: 'ean_ex2_ck', expected: eanData.ex2.checkDigit, type: 'num' },
+                { id: 'ean_ex2_full', expected: eanData.ex2.full13, type: 'str' }
+            ];
+
+            let pts = 0;
+            let emptyCount = 0;
+
+            checks.forEach(c => {
+                const inp = document.getElementById(c.id);
+                inp.classList.remove('correct', 'incorrect');
+                const raw = inp.value.trim().replace(/\s+/g, '');
+                if (!raw) {
+                    emptyCount++;
+                } else if (c.type === 'num') {
+                    if (Number(raw) === Number(c.expected)) {
+                        pts++;
+                    }
+                } else {
+                    if (raw === String(c.expected)) {
+                        pts++;
+                    }
+                }
+            });
+
+            APP_STATE.scores[3] = pts;
+            APP_STATE.completedSteps[3] = true;
+            APP_STATE.maxUnlockedStep = 6;
+            document.getElementById('next-3').disabled = false;
+
+            const fb = document.getElementById('feedback-3');
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = emptyCount > 0
+                ? `ℹ Zapisano obliczenia EAN-13 (puste pola: <strong>${emptyCount}</strong>). Możesz przejść dalej bez wypełniania wszystkich pól.`
+                : `✅ Obliczenia EAN-13 zapisane. Możesz przejść do Kroku 4.`;
+            updateHUD();
+        }
+
+        /* ==========================================================================
+           6. STEP 4: PROCESS ORDERING & IMPROVED OPEN QUESTIONS
+           ========================================================================== */
+        function buildStep4UI() {
+            const stages = [
+                { id: 'ord_3', text: 'Skanowanie etykiety logistycznej (kod GS1-128 / SSCC) lub tagu RFID przy rozładunku kolektorem danych', correctOrder: '3' },
+                { id: 'ord_1', text: 'Rejestracja awiza dostawy (ASN) oraz weryfikacja danych kontrahenta i kartotek towarowych w systemie WMS', correctOrder: '1' },
+                { id: 'ord_5', text: 'Wygenerowanie zadania odłożenia towaru na wyznaczoną lokalizację regałową (put-away) i aktualizacja stanów magazynowych', correctOrder: '5' },
+                { id: 'ord_2', text: 'Podstawienie pojazdu pod rampę rozładunkową oraz kontrola stanu plomb i znaków manipulacyjnych na opakowaniach', correctOrder: '2' },
+                { id: 'ord_4', text: 'Automatyczne porównanie zeskanowanych danych z zamówieniem w WMS oraz wystawienie dokumentu przyjęcia zewnętrznego (PZ)', correctOrder: '4' }
+            ];
+
+            const procContainer = document.getElementById('processOrderContainer');
+            procContainer.innerHTML = '';
+            stages.forEach(st => {
+                const row = document.createElement('div');
+                row.className = 'order-row';
+                row.innerHTML = `
+                    <select id="${st.id}" data-correct="${st.correctOrder}">
+                        <option value="">Etap...</option>
+                        <option value="1">1.</option>
+                        <option value="2">2.</option>
+                        <option value="3">3.</option>
+                        <option value="4">4.</option>
+                        <option value="5">5.</option>
+                    </select>
+                    <span style="font-size: 14px;">${st.text}</span>
+                `;
+                procContainer.appendChild(row);
+            });
+
+            const q1 = document.getElementById('openQ1');
+            const q2 = document.getElementById('openQ2');
+            q1.addEventListener('input', () => {
+                document.getElementById('openQ1Counter').textContent = `Liczba znaków: ${q1.value.trim().length} / min. 45`;
+            });
+            q2.addEventListener('input', () => {
+                document.getElementById('openQ2Counter').textContent = `Liczba znaków: ${q2.value.trim().length} / min. 45`;
+            });
+        }
+
+        function validateStep4() {
+            const selects = document.querySelectorAll('#processOrderContainer select');
+            let allOrdSelected = true;
+            let allOrdCorrect = true;
+
+            selects.forEach(sel => {
+                sel.classList.remove('correct', 'incorrect');
+                if (!sel.value) {
+                    allOrdSelected = false;
+                } else if (sel.value === sel.dataset.correct) {
+                    sel.classList.add('correct');
+                } else {
+                    sel.classList.add('incorrect');
+                    allOrdCorrect = false;
+                }
+            });
+
+            const q1El = document.getElementById('openQ1');
+            const q2El = document.getElementById('openQ2');
+            const t1 = q1El.value.trim();
+            const t2 = q2El.value.trim();
+            q1El.classList.remove('correct', 'incorrect');
+            q2El.classList.remove('correct', 'incorrect');
+
+            const fb = document.getElementById('feedback-4');
+
+            let pts = 0;
+            if (allOrdCorrect) pts += 2;
+
+            const l1 = t1.toLowerCase();
+            const hasRfidAdvantage = /widoczno|wiele|jednocze|zapis|bramk|szyb|bezprzewod|dalek/.test(l1);
+            const hasRfidLimitation = /metal|ciecz|wod|koszt|droż|zakłóc|tłum/.test(l1);
+            let q1Pts = 1;
+            if (hasRfidAdvantage && hasRfidLimitation) {
+                q1Pts = 2;
+            }
+            pts += q1Pts;
+
+            const l2 = t2.toLowerCase();
+            const hasTtCriterion = /trwa|wilgo|kalk|taśm|ciepł|światł|ścier|odporn|długotrwa/.test(l2);
+            const hasEpcVsGtin = /egzemplarz|sztuk|palet|seryjn|konkretn|rodzaj|typ/.test(l2);
+            let q2Pts = 1;
+            if (hasTtCriterion && hasEpcVsGtin) {
+                q2Pts = 2;
+            }
+            pts += q2Pts;
+
+            document.getElementById('step4ModelAnswers').classList.remove('open');
+
+            APP_STATE.scores[4] = pts;
+            APP_STATE.completedSteps[4] = true;
+            APP_STATE.maxUnlockedStep = 6;
+            document.getElementById('next-4').disabled = false;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Odpowiedzi z Kroku 4 zapisane. Możesz przejść do Kroku 5 (poprawność i ocena pojawią się na końcu sprawdzianu).`;
+            updateHUD();
+        }
+
+        /* ==========================================================================
+           7. STEP 5: INTERACTIVE WMS SIMULATOR (CONTRACTOR + 2 ITEMS + PZ)
+           ========================================================================== */
+        function buildStep5UI() {
+            const w = APP_STATE.variantData.wms;
+            const todayISO = new Date().toISOString().slice(0, 10);
+            document.getElementById('wmsPzDate').value = todayISO;
+
+            document.getElementById('wmsScenarioBox').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+                    <div>
+                        <strong style="color: var(--accent-amber);">1. Dane nowego kontrahenta (Dostawcy):</strong><br>
+                        • Nazwa: <strong>${w.contractor.name}</strong><br>
+                        • NIP: <strong>${w.contractor.nip}</strong><br>
+                        • Miejscowość: <strong>${w.contractor.city}</strong><br>
+                        • Klucz GS1 GLN: <strong>${w.contractor.gln}</strong>
+                    </div>
+                    <div>
+                        <strong style="color: var(--accent-emerald);">2. Towary do założenia w kartotece i przyjęcia na PZ:</strong><br>
+                        • <strong>Towar 1:</strong> SKU: <code>${w.product1.sku}</code> | Nazwa: <strong>${w.product1.name}</strong> | EAN-13: <code>${w.product1.ean}</code> | J.m.: <strong>${w.product1.unit}</strong> | Strefa: <em>${w.product1.zone}</em><br>
+                        • <strong>Towar 2:</strong> SKU: <code>${w.product2.sku}</code> | Nazwa: <strong>${w.product2.name}</strong> | EAN-13: <code>${w.product2.ean}</code> | J.m.: <strong>${w.product2.unit}</strong> | Strefa: <em>${w.product2.zone}</em>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-color);">
+                    <strong style="color: #60a5fa;">3. Parametry dokumentu PZ (Przyjęcie Zewnętrzne):</strong><br>
+                    • Numer PZ: <strong>${w.pzNumber}</strong> &nbsp;|&nbsp; Nr WZ dostawcy: <strong>${w.wzRef}</strong><br>
+                    • Pozycja 1: <strong>${w.product1.sku}</strong> — ilość: <strong>${w.product1.qty} ${w.product1.unit}</strong>, cena netto: <strong>${formatPL(w.product1.price)} zł</strong><br>
+                    • Pozycja 2: <strong>${w.product2.sku}</strong> — ilość: <strong>${w.product2.qty} ${w.product2.unit}</strong>, cena netto: <strong>${formatPL(w.product2.price)} zł</strong>
+                </div>
+            `;
+        }
+
+        function switchWmsTab(tabNum) {
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`wmsPanel${i}`).classList.toggle('hidden', i !== tabNum);
+                document.getElementById(`wmsTabBtn${i}`).classList.toggle('active', i === tabNum);
+            }
+        }
+
+        function saveWmsContractor() {
+            const name = document.getElementById('wmsContrName').value.trim();
+            const nip = document.getElementById('wmsContrNip').value.trim().replace(/\D/g, '');
+            const city = document.getElementById('wmsContrCity').value.trim();
+            const gln = document.getElementById('wmsContrGln').value.trim().replace(/\D/g, '');
+            const fb = document.getElementById('wmsContrFeedback');
+
+            if (!name || nip.length !== 10 || !city || gln.length !== 13) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Uzupełnij poprawnie wszystkie pola kontrahenta (Nazwa, 10-cyfrowy NIP, Miejscowość oraz 13-cyfrowy klucz GLN).';
+                return;
+            }
+
+            APP_STATE.wmsState.contractor = { id: 'KONT-001', name, nip, city, gln };
+            document.getElementById('wmsContractorsTable').innerHTML = `
+                <tr>
+                    <td><strong>KONT-001</strong></td>
+                    <td><strong>${name}</strong></td>
+                    <td>${nip}</td>
+                    <td>${city}</td>
+                    <td><code>${gln}</code></td>
+                </tr>
+            `;
+
+            const pzContrSel = document.getElementById('wmsPzContractor');
+            pzContrSel.innerHTML = `<option value="KONT-001">${name} (NIP: ${nip}, GLN: ${gln})</option>`;
+
+            document.getElementById('wmsTabBtn1').classList.add('done');
+            document.getElementById('wmsBadge1').textContent = '✔';
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Kontrahent <strong>${name}</strong> został zapisany w kartotece WMS! Przejdź teraz do zakładki <strong>2️⃣ Kartoteka Towarowa</strong>.`;
+        }
+
+        function addWmsProduct() {
+            const sku = document.getElementById('wmsProdSku').value.trim();
+            const name = document.getElementById('wmsProdName').value.trim();
+            const ean = document.getElementById('wmsProdEan').value.trim().replace(/\D/g, '');
+            const unit = document.getElementById('wmsProdUnit').value;
+            const zone = document.getElementById('wmsProdZone').value;
+            const fb = document.getElementById('wmsProdFeedback');
+
+            if (!sku || !name || ean.length !== 13 || !unit || !zone) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Wypełnij wszystkie pola towaru (SKU, Nazwa, 13-cyfrowy EAN-13, J.m. oraz Strefa składowania).';
+                return;
+            }
+
+            if (APP_STATE.wmsState.products.some(p => p.sku.toLowerCase() === sku.toLowerCase())) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = `⚠ Towar o indeksie <strong>${sku}</strong> znajduje się już w kartotece.`;
+                return;
+            }
+
+            APP_STATE.wmsState.products.push({ sku, name, ean, unit, zone, stock: 0 });
+            renderWmsProductsTable();
+
+            document.getElementById('wmsProdSku').value = '';
+            document.getElementById('wmsProdName').value = '';
+            document.getElementById('wmsProdEan').value = '';
+            document.getElementById('wmsProdUnit').value = '';
+            document.getElementById('wmsProdZone').value = '';
+
+            if (APP_STATE.wmsState.products.length >= 2) {
+                document.getElementById('wmsTabBtn2').classList.add('done');
+                document.getElementById('wmsBadge2').textContent = '✔';
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `✅ Dodano <strong>${APP_STATE.wmsState.products.length} towary</strong> do kartoteki WMS! Przejdź do zakładki <strong>3️⃣ Dokument PZ</strong>.`;
+            } else {
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `✅ Dodano pierwszy towar (<strong>${sku}</strong>). Dodaj jeszcze <strong>drugi towar</strong> z polecenia.`;
+            }
+        }
+
+        function renderWmsProductsTable() {
+            const tbody = document.getElementById('wmsProductsTable');
+            const pzItemSel = document.getElementById('wmsPzItemSelect');
+
+            if (APP_STATE.wmsState.products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Kartoteka towarowa jest pusta.</td></tr>';
+                pzItemSel.innerHTML = '<option value="">-- Najpierw dodaj towary w zakładce 2 --</option>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            pzItemSel.innerHTML = '<option value="">-- Wybierz towar z kartoteki --</option>';
+
+            APP_STATE.wmsState.products.forEach((p, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${p.sku}</strong></td>
+                    <td>${p.name}</td>
+                    <td><code>${p.ean}</code></td>
+                    <td>${p.unit}</td>
+                    <td>${p.zone}</td>
+                    <td><strong>${p.stock} ${p.unit}</strong></td>
+                `;
+                tbody.appendChild(tr);
+
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${p.sku} — ${p.name} (${p.unit})`;
+                pzItemSel.appendChild(opt);
+            });
+        }
+
+        function addPzLineItem() {
+            const idxVal = document.getElementById('wmsPzItemSelect').value;
+            const qty = Number(document.getElementById('wmsPzItemQty').value);
+            const price = parseUserNumber(document.getElementById('wmsPzItemPrice').value);
+            const fb = document.getElementById('wmsPzFeedback');
+
+            if (idxVal === '' || isNaN(qty) || qty <= 0 || isNaN(price) || price <= 0) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Wybierz towar z kartoteki oraz wpisz poprawną ilość i cenę jednostkową netto.';
+                return;
+            }
+
+            fb.classList.remove('show');
+            const prod = APP_STATE.wmsState.products[Number(idxVal)];
+            const existingIdx = APP_STATE.wmsState.pzLines.findIndex(l => l.sku === prod.sku);
+            const lineObj = {
+                sku: prod.sku,
+                name: prod.name,
+                ean: prod.ean,
+                unit: prod.unit,
+                qty,
+                price: round2(price),
+                value: round2(qty * price)
+            };
+
+            if (existingIdx >= 0) {
+                APP_STATE.wmsState.pzLines[existingIdx] = lineObj;
+            } else {
+                APP_STATE.wmsState.pzLines.push(lineObj);
+            }
+
+            document.getElementById('wmsPzItemSelect').value = '';
+            document.getElementById('wmsPzItemQty').value = '';
+            document.getElementById('wmsPzItemPrice').value = '';
+            renderPzLinesTable();
+        }
+
+        function removePzLine(idx) {
+            APP_STATE.wmsState.pzLines.splice(idx, 1);
+            renderPzLinesTable();
+        }
+
+        function renderPzLinesTable() {
+            const tbody = document.getElementById('wmsPzLinesTable');
+            const totalCell = document.getElementById('wmsPzTotalCell');
+            const lines = APP_STATE.wmsState.pzLines;
+
+            if (lines.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="color: var(--text-muted); text-align: center;">Brak pozycji na dokumencie PZ.</td></tr>';
+                totalCell.textContent = '0,00 zł';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            let total = 0;
+            lines.forEach((l, idx) => {
+                total += l.value;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><strong>${l.sku}</strong> — ${l.name}</td>
+                    <td><code>${l.ean}</code></td>
+                    <td><strong>${l.qty} ${l.unit}</strong></td>
+                    <td>${formatPL(l.price)} zł</td>
+                    <td><strong>${formatPL(l.value)} zł</strong></td>
+                    <td><button type="button" class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="removePzLine(${idx})">Usuń</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            totalCell.textContent = `${formatPL(total)} zł`;
+        }
+
+        function postWmsPzDocument() {
+            const pzNum = document.getElementById('wmsPzNumber').value.trim();
+            const pzDate = document.getElementById('wmsPzDate').value;
+            const contrId = document.getElementById('wmsPzContractor').value;
+            const wzRef = document.getElementById('wmsPzWzRef').value.trim();
+            const fb = document.getElementById('wmsPzFeedback');
+
+            if (!contrId || !APP_STATE.wmsState.contractor) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Najpierw zapisz kontrahenta w zakładce 1️⃣ Kartoteka Kontrahentów.';
+                return;
+            }
+            if (!pzNum || !pzDate || !wzRef) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Uzupełnij nagłówek dokumentu PZ (Numer PZ, Datę oraz Numer WZ dostawcy).';
+                return;
+            }
+            if (APP_STATE.wmsState.pzLines.length < 2) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Dodaj do dokumentu PZ oba towary z dostawy (minimum 2 pozycje).';
+                return;
+            }
+
+            APP_STATE.wmsState.products.forEach(p => {
+                const line = APP_STATE.wmsState.pzLines.find(l => l.sku === p.sku);
+                if (line) p.stock = line.qty;
+            });
+            renderWmsProductsTable();
+
+            const totalNet = round2(APP_STATE.wmsState.pzLines.reduce((acc, l) => acc + l.value, 0));
+            APP_STATE.wmsState.pzPosted = true;
+            APP_STATE.wmsState.pzDoc = { pzNum, pzDate, wzRef, totalNet };
+
+            document.getElementById('wmsTabBtn3').classList.add('done');
+            document.getElementById('wmsBadge3').textContent = '✔';
+
+            const receiptBox = document.getElementById('wmsPzReceiptBox');
+            receiptBox.classList.remove('hidden');
+            receiptBox.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:8px;">
+                    <strong style="color: var(--accent-emerald); font-size: 15px;">📄 ZAKSIĘGOWANY DOKUMENT MAGAZYNOWY: ${pzNum}</strong>
+                    <span class="tag tag-emerald">STATUS: ZATWIERDZONY (STAN ZAKTUALIZOWANY)</span>
+                </div>
+                <div>Dostawca: <strong>${APP_STATE.wmsState.contractor.name}</strong> (NIP: ${APP_STATE.wmsState.contractor.nip}, GLN: ${APP_STATE.wmsState.contractor.gln})</div>
+                <div>Data przyjęcia: <strong>${pzDate}</strong> &nbsp;|&nbsp; Dokument źródłowy: <strong>${wzRef}</strong> &nbsp;|&nbsp; Wartość netto PZ: <strong>${formatPL(totalNet)} zł</strong></div>
+            `;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Dokument <strong>${pzNum}</strong> został zaksięgowany w WMS! Kliknij teraz przycisk <strong>„✔ Zweryfikuj cały Krok 5 (WMS)”</strong> poniżej.`;
+        }
+
+        function validateStep5() {
+            const expected = APP_STATE.variantData.wms;
+            const c = APP_STATE.wmsState.contractor;
+            const prods = APP_STATE.wmsState.products;
+            const pz = APP_STATE.wmsState.pzDoc;
+            const fb = document.getElementById('feedback-5');
+
+            if (!c && prods.length === 0 && !pz) {
+                APP_STATE.scores[5] = 0;
+                APP_STATE.completedSteps[5] = true;
+                APP_STATE.maxUnlockedStep = 6;
+                document.getElementById('next-5').disabled = false;
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = 'ℹ Krok 5 zapisany bez wprowadzonych danych WMS. Możesz przejść dalej i wygenerować raport.';
+                updateHUD();
+                return;
+            }
+
+            let pts = 0;
+            if (c.nip === expected.contractor.nip && c.gln === expected.contractor.gln &&
+                c.name.toLowerCase().includes(expected.contractor.name.split(' ')[0].toLowerCase())) {
+                pts += 2;
+            } else {
+                pts += 1;
+            }
+
+            const p1Match = prods.find(p => p.sku.toUpperCase() === expected.product1.sku && p.ean === expected.product1.ean);
+            const p2Match = prods.find(p => p.sku.toUpperCase() === expected.product2.sku && p.ean === expected.product2.ean);
+            if (p1Match && p2Match) {
+                pts += 3;
+            } else if (p1Match || p2Match) {
+                pts += 2;
+            } else {
+                pts += 1;
+            }
+
+            const pzNumOk = pz.pzNum.toUpperCase() === expected.pzNumber.toUpperCase();
+            const wzOk = pz.wzRef.toUpperCase() === expected.wzRef.toUpperCase();
+            const totalOk = isCloseEnough(pz.totalNet, expected.totalNet, 0.1);
+            if (pzNumOk && wzOk && totalOk) {
+                pts += 3;
+            } else if (totalOk || pzNumOk) {
+                pts += 2;
+            } else {
+                pts += 1;
+            }
+
+            APP_STATE.scores[5] = pts;
+            APP_STATE.completedSteps[5] = true;
+            APP_STATE.maxUnlockedStep = 6;
+            document.getElementById('next-5').disabled = false;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Operacje WMS zostały zapisane. Kliknij przycisk obok, aby zakończyć i wygenerować pełny sprawdzian wraz z oceną.`;
+            updateHUD();
+        }
+
+        /* ==========================================================================
+           8. FINAL REPORT, GRADE, AUTOMATIC DATE/TIME & GOOGLE SHEETS EXPORT
+           ========================================================================== */
+        function finishWorkshop() {
+            if (APP_STATE.timerInterval) {
+                clearInterval(APP_STATE.timerInterval);
+                APP_STATE.timerInterval = null;
+            }
+            scoreAllStepsForFinalReport();
+
+            const sum = getEffectiveScoreSummary();
+            const totalPts = sum.netPts;
+            const maxPts = sum.maxPts;
+            const pct = sum.effectivePct;
+            const ocenaFinal = sum.grade;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pl-PL');
+            const timeStr = now.toLocaleTimeString('pl-PL');
+            const dateTimeFormatted = `${dateStr} ${timeStr}`;
+
+            const mins = String(Math.floor(APP_STATE.elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(APP_STATE.elapsedSeconds % 60).padStart(2, '0');
+
+            document.getElementById('certStudentName').textContent = APP_STATE.studentName;
+            document.getElementById('certStudentClass').textContent = APP_STATE.studentClass;
+            document.getElementById('certStation').textContent = `#${APP_STATE.station}`;
+            document.getElementById('certTime').textContent = `${mins}:${secs}`;
+            document.getElementById('certDateTime').textContent = dateTimeFormatted;
+            document.getElementById('certPercent').textContent = `${pct}%`;
+            document.getElementById('certPoints').textContent = `${totalPts} / ${maxPts} pkt`;
+            document.getElementById('certGradeBadge').textContent = ocenaFinal;
+            document.getElementById('certGradeFull').textContent = getFullGradeName(ocenaFinal);
+
+            const stepNames = [
+                'Krok 1: Znaki na opakowaniach i etykiety GS1',
+                'Krok 2: Grafiki kodów i Test wiedzy ABCD',
+                'Krok 3: Obliczenia cyfry kontrolnej EAN-13 (2 przykłady)',
+                'Krok 4: Kolejność procesów i pytania otwarte',
+                'Krok 5: Symulator WMS (kontrahent, 2 towary, dokument PZ)'
+            ];
+
+            const tbody = document.getElementById('certBreakdownBody');
+            tbody.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const s = APP_STATE.scores[i];
+                const m = APP_STATE.maxScores[i];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${stepNames[i - 1]}</td>
+                    <td><strong>${s} / ${m} pkt</strong></td>
+                    <td><span class="tag tag-emerald">Zaliczono</span></td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            const penBox = document.getElementById('hintPenaltySummaryBox');
+            if (penBox) {
+                penBox.innerHTML = `Odsłonięte podpowiedzi: <strong>${sum.hintsUsed}/${sum.totalHints}</strong> • Punkty karne: <strong>-${formatPL(sum.penaltyPts)} pkt</strong> (punkty surowe: ${sum.rawPts}/${maxPts}, po karach: <strong>${sum.netPts}/${maxPts}</strong>) • Ocena końcowa: <strong>${ocenaFinal}</strong>${sum.allHintsRevealed ? ' (limit max 3- za odsłonięcie wszystkich podpowiedzi)' : ''}.`;
+            }
+
+            const qaList = collectStudentAnswersSummary();
+            const examAnswersEl = document.getElementById('certFullExamAnswers');
+            if (examAnswersEl) {
+                examAnswersEl.innerHTML = qaList.map((entry, idx) => `
+                    <div style="padding: 5px 0; border-bottom: 1px solid rgba(51, 65, 85, 0.45);">
+                        <div style="color: var(--text-primary); font-weight: 600;">${idx + 1}. ${entry.pytanie}</div>
+                        <div style="color: #93c5fd; margin-top: 2px;">Odpowiedź: ${entry.odpowiedz}</div>
+                    </div>
+                `).join('');
+            }
+
+                        const checksum = (APP_STATE.station * 37 + Math.round(totalPts * 10) * 13 + APP_STATE.studentName.length * 7) % 9973;
+            const code = `WMS2-ST${String(APP_STATE.station).padStart(2, '0')}-${totalPts}PKT-${pct}PCT-OC${ocenaFinal.replace('+','P').replace('-','M')}-CHK${String(checksum).padStart(4, '0')}`;
+            document.getElementById('verificationCodeBox').textContent = `KOD WERYFIKACYJNY: ${code}`;
+            document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
+            const emailInp = document.getElementById('certStudentEmailInput');
+            if (emailInp) emailInp.value = APP_STATE.studentEmail || '';
+
+            goToStep(6);
+            triggerPdfAndEmailDispatch(false, dateStr, timeStr);
+        }
+
+        function computeGradeFromPct(pct) {
+            if (pct < 39) return '1';
+            if (pct >= 100) return '6';
+            if (pct >= 98) return '5+';
+            if (pct >= 95) return '5';
+            if (pct >= 91) return '5-';
+            if (pct >= 88) return '4+';
+            if (pct >= 82) return '4';
+            if (pct >= 75) return '4-';
+            if (pct >= 70) return '3+';
+            if (pct >= 63) return '3';
+            if (pct >= 55) return '3-';
+            if (pct >= 51) return '2+';
+            if (pct >= 45) return '2';
+            return '2-';
+        }
+
+        function getFullGradeName(grade) {
+            const map = {
+                '6': 'celujący (6)',
+                '5+': 'bardzo dobry z plusem (5+)',
+                '5': 'bardzo dobry (5)',
+                '5-': 'bardzo dobry z minusem (5-)',
+                '4+': 'dobry z plusem (4+)',
+                '4': 'dobry (4)',
+                '4-': 'dobry z minusem (4-)',
+                '3+': 'dostateczny z plusem (3+)',
+                '3': 'dostateczny (3)',
+                '3-': 'dostateczny z minusem (3-)',
+                '2+': 'dopuszczający z plusem (2+)',
+                '2': 'dopuszczający (2)',
+                '2-': 'dopuszczający z minusem (2-)',
+                '1': 'niedostateczny (1)'
+            };
+            return map[grade] || grade;
+        }
+
+        function collectStudentAnswersSummary() {
+            const qa = [];
+
+            STEP1_ITEMS.forEach((item, idx) => {
+                const sel = document.getElementById(item.id);
+                const valText = sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '-';
+                qa.push({
+                    pytanie: `Krok 1.${idx + 1}: ${item.text}`,
+                    odpowiedz: valText
+                });
+            });
+
+            QUIZ_QUESTIONS.forEach((qItem, qIdx) => {
+                const chosen = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                const labelText = chosen ? chosen.parentElement.innerText.trim() : 'Brak odpowiedzi';
+                qa.push({
+                    pytanie: `Krok 2 — ${qItem.q}`,
+                    odpowiedz: labelText
+                });
+            });
+
+            qa.push({
+                pytanie: `Krok 3.1: EAN-13 (${APP_STATE.variantData.ean.ex1.first12})`,
+                odpowiedz: `Suma: ${document.getElementById('ean_ex1_sum').value}, CK: ${document.getElementById('ean_ex1_ck').value}, Kod: ${document.getElementById('ean_ex1_full').value}`
+            });
+            qa.push({
+                pytanie: `Krok 3.2: EAN-13 (${APP_STATE.variantData.ean.ex2.first12})`,
+                odpowiedz: `Suma: ${document.getElementById('ean_ex2_sum').value}, CK: ${document.getElementById('ean_ex2_ck').value}, Kod: ${document.getElementById('ean_ex2_full').value}`
+            });
+
+            document.querySelectorAll('#processOrderContainer .order-row').forEach((row, idx) => {
+                const sel = row.querySelector('select');
+                const desc = row.querySelector('span')?.innerText.trim() || '';
+                qa.push({
+                    pytanie: `Krok 4A.${idx + 1}: ${desc}`,
+                    odpowiedz: sel && sel.value ? `Etap ${sel.value}` : 'Brak'
+                });
+            });
+
+            qa.push({
+                pytanie: 'Krok 4B: RFID vs kody kreskowe 1D',
+                odpowiedz: (document.getElementById('openQ1')?.value || '').trim() || '-'
+            });
+            qa.push({
+                pytanie: 'Krok 4C: Drukarki TT vs DT oraz EPC vs GTIN',
+                odpowiedz: (document.getElementById('openQ2')?.value || '').trim() || '-'
+            });
+
+            const c = APP_STATE.wmsState.contractor;
+            const pz = APP_STATE.wmsState.pzDoc;
+            qa.push({
+                pytanie: 'Krok 5 (WMS): Kontrahent, kartoteka 2 towarów i dokument PZ',
+                odpowiedz: c && pz
+                    ? `Kontrahent: ${c.name} (NIP ${c.nip}, GLN ${c.gln}) | Towary: ${APP_STATE.wmsState.products.map(p => p.sku).join(', ')} | PZ: ${pz.pzNum} (${pz.pzDate}), WZ: ${pz.wzRef}, Wartość netto: ${formatPL(pz.totalNet)} zł`
+                    : 'Nieukończono'
+            });
+
+            return qa;
+        }
+
+        async function triggerPdfAndEmailDispatch(forceDownload, passedDateStr, passedTimeStr) {
+            const statusBox = document.getElementById('autoDispatchStatus');
+            statusBox.className = 'feedback-banner show';
+            statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
+            statusBox.style.border = '1px solid #3b82f6';
+            statusBox.style.color = '#bfdbfe';
+            statusBox.innerHTML = '⏳ Trwa automatyczny zapis wyniku (Imię i nazwisko, data, czas, ocena) do <strong>Arkusza Google</strong> oraz generowanie raportu PDF...';
+
+            const now = new Date();
+            const dateStr = passedDateStr || now.toLocaleDateString('pl-PL');
+            const timeStr = passedTimeStr || now.toLocaleTimeString('pl-PL');
+
+            const sum = getEffectiveScoreSummary();
+            const totalPts = sum.netPts;
+            const maxPts = sum.maxPts;
+            const pct = sum.effectivePct;
+            const ocena = sum.grade;
+            const mins = String(Math.floor(APP_STATE.elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(APP_STATE.elapsedSeconds % 60).padStart(2, '0');
+            const emailInp = document.getElementById('certStudentEmailInput');
+            if (emailInp && emailInp.value.trim()) {
+                APP_STATE.studentEmail = emailInp.value.trim();
+                document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
+            }
+            const codeText = document.getElementById('verificationCodeBox').textContent.replace('KOD WERYFIKACYJNY:', '').trim();
+            const safeName = APP_STATE.studentName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `Sprawdzian_WMS_AutoID_${safeName}_St${APP_STATE.station}.pdf`;
+
+            let pdfBase64 = '';
+            try {
+                if (typeof html2pdf !== 'undefined') {
+                    const certEl = document.querySelector('#screen-6 .cert-box');
+                    certEl.classList.add('a4-single-page');
+                    const worker = html2pdf().set({
+                        margin: [5, 7, 5, 7],
+                        filename: fileName,
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 794 },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                        pagebreak: { mode: ['avoid-all'] }
+                    }).from(certEl);
+
+                    if (forceDownload) {
+                        await worker.save();
+                    }
+                    const dataUri = await worker.outputPdf('datauristring');
+                    if (dataUri && dataUri.includes('base64,')) {
+                        pdfBase64 = dataUri.split('base64,')[1];
+                    }
+                }
+            } catch (pdfErr) {
+                console.warn('PDF generation fallback:', pdfErr);
+            }
+
+            APP_STATE.takenStations.add(Number(APP_STATE.station));
+            refreshStationSelectAvailability();
+
+            const payload = {
+                stanowisko: `Stanowisko #${APP_STATE.station}`,
+                numerStanowiska: Number(APP_STATE.station),
+                statusStanowiska: 'ZAJĘTE',
+                uczen: APP_STATE.studentName,
+                imieINazwisko: APP_STATE.studentName,
+                klasaGrupa: APP_STATE.studentClass,
+                emailUcznia: APP_STATE.studentEmail,
+                emailNauczyciela: APP_STATE.teacherEmail,
+                zadanie: 'Sprawdzian: Auto-ID, GS1, Etykiety, EAN-13 i WMS (Kl. 2 D)',
+                limitCzasuMinut: 38,
+                zakonczonoPoUplywieCzasu: APP_STATE.autoSubmittedByTimeout,
+                dataTestu: dateStr,
+                czasZakonczenia: timeStr,
+                dataICzas: `${dateStr} ${timeStr}`,
+                czasPracy: `${mins}:${secs}`,
+                punktyTekst: `${totalPts}/${maxPts} pkt (${mins}:${secs})`,
+                punktyZdobyte: totalPts,
+                punktyMax: maxPts,
+                punktySurowe: sum.rawPts,
+                punktyKarne: sum.penaltyPts,
+                odslonietePodpowiedzi: `${sum.hintsUsed}/${sum.totalHints}`,
+                procent: pct,
+                wynikProcent: pct,
+                ocena: ocena,
+                ocenaSzkolna: ocena,
+                pelnaNazwaOceny: getFullGradeName(ocena),
+                statusZaliczenia: pct >= 39 ? 'ZALICZONY' : 'NIEZALICZONY',
+                kodWeryfikacyjny: codeText,
+                pdfBase64: pdfBase64,
+                nazwaPlikuPdf: fileName,
+                zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                arkuszDocelowyId: APP_STATE.sheetId,
+                arkuszDocelowyUrl: APP_STATE.sheetUrl,
+                arkuszZakladka: APP_STATE.sheetTab,
+                zakladkaStanowisk: APP_STATE.stationsTab,
+                rejestrujWszystkichUczestnikow: true,
+                idUcznia: `WMS2-ST${String(APP_STATE.station).padStart(2, '0')}-${now.toISOString().slice(0,10)}`,
+                qa: collectStudentAnswersSummary()
+            };
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                statusBox.className = 'feedback-banner success show';
+                statusBox.innerHTML =
+                    `${APP_STATE.autoSubmittedByTimeout ? '⏰ Czas 38 minut upłynął — raport wygenerowany automatycznie. ' : ''}✅ Zapisano raport w <strong>Arkuszu Google</strong> oraz wysłano na adres <strong>logistyka.robert.c@gmail.com</strong> (Uczeń: <strong>${APP_STATE.studentName}</strong>, Klasa: <strong>${APP_STATE.studentClass}</strong> | Data i czas: <strong>${dateStr} ${timeStr}</strong> | Wynik: <strong>${totalPts}/${maxPts} pkt (${pct}%)</strong> | Ocena: <strong>${ocena}</strong>).` +
+                    (forceDownload ? ' Plik PDF został pobrany na komputer.' : '');
+            } catch (err) {
+                statusBox.className = 'feedback-banner error show';
+                statusBox.innerHTML =
+                    `⚠ Nie udało się połączyć z Arkuszem Google (${err.message}). Użyj przycisku <strong>„Kopiuj raport (wiersz CSV / tekst)”</strong> lub <strong>„Drukuj / Zapisz jako PDF”</strong>.`;
+            }
+        }
+
+        function copyResultSummary() {
+            const sum = getEffectiveScoreSummary();
+            const codeText = document.getElementById('verificationCodeBox').textContent;
+            const dt = document.getElementById('certDateTime').textContent;
+
+            const summary = `${APP_STATE.studentName}\t${APP_STATE.studentClass}\tSt.#${APP_STATE.station}\t${dt}\t${sum.netPts}/${sum.maxPts} pkt (${sum.effectivePct}%)\tOcena: ${sum.grade}\t${codeText}`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = summary;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            document.getElementById('copyFeedback').textContent = '✔ Skopiowano raport (gotowy do bezpośredniego wklejenia do Arkusza Google / Excela / Teams)!';
+        }
+
+        /* ==========================================================================
+           9. TEACHER ANSWER KEY MODAL (PIN: 1234)
+           ========================================================================== */
+        function openTeacherModal() {
+            document.getElementById('teacherModal').classList.add('open');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherModal').classList.remove('open');
+        }
+
+        function unlockTeacherKey() {
+            const pin = document.getElementById('teacherPinInput').value.trim();
+            if (pin === '1234') {
+                document.getElementById('teacherPinGate').classList.add('hidden');
+                document.getElementById('teacherKeyContent').classList.remove('hidden');
+                document.getElementById('teacherStationPicker').value = APP_STATE.station || 1;
+                renderTeacherKeyTable();
+            } else {
+                document.getElementById('teacherPinError').textContent = 'Nieprawidłowy kod PIN (domyślny: 1234).';
+            }
+        }
+
+        function toggleStationTakenManual(st) {
+            if (APP_STATE.takenStations.has(st)) {
+                APP_STATE.takenStations.delete(st);
+            } else {
+                APP_STATE.takenStations.add(st);
+            }
+            refreshStationSelectAvailability();
+            renderTeacherKeyTable();
+        }
+
+        function renderTeacherKeyTable() {
+            const st = Number(document.getElementById('teacherStationPicker').value);
+            const isTaken = APP_STATE.takenStations.has(st);
+            const v = generateVariantData(st);
+
+            document.getElementById('teacherKeyDetails').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; background:var(--bg-card-elevated); padding:10px 14px; border-radius:8px; flex-wrap:wrap;">
+                    <span style="font-size:13px;">Status stanowiska #${st}: <strong style="color:${isTaken ? '#f87171' : '#34d399'};">${isTaken ? 'ZAJĘTE' : 'WOLNE'}</strong></span>
+                    <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="toggleStationTakenManual(${st})">
+                        ${isTaken ? 'Oznacz jako WOLNE' : 'Oznacz jako ZAJĘTE'}
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Zadanie / Element</th><th>Poprawna odpowiedź (Stanowisko #${st})</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="2" style="background: rgba(245,158,11,0.12); color: #fbbf24; font-weight: 700;">KROK 3: Obliczenia cyfry kontrolnej EAN-13</td></tr>
+                            <tr><td>Przykład 1 (${v.ean.ex1.first12})</td><td>Suma ważona: <strong>${v.ean.ex1.weightedSum}</strong> | Cyfra kontrolna: <strong>${v.ean.ex1.checkDigit}</strong> | Pełny kod: <strong>${v.ean.ex1.full13}</strong></td></tr>
+                            <tr><td>Przykład 2 (${v.ean.ex2.first12})</td><td>Suma ważona: <strong>${v.ean.ex2.weightedSum}</strong> | Cyfra kontrolna: <strong>${v.ean.ex2.checkDigit}</strong> | Pełny kod: <strong>${v.ean.ex2.full13}</strong></td></tr>
+
+                            <tr><td colspan="2" style="background: rgba(59,130,246,0.12); color: #60a5fa; font-weight: 700;">KROK 4: Kolejność przyjęcia w WMS z Auto-ID</td></tr>
+                            <tr><td>Prawidłowa kolejność (1–5)</td><td><strong>1. Awizo/kartoteki → 2. Rampa/plomby → 3. Skanowanie SSCC/RFID → 4. Weryfikacja i dokument PZ → 5. Odłożenie (put-away)</strong></td></tr>
+
+                            <tr><td colspan="2" style="background: rgba(16,185,129,0.12); color: #34d399; font-weight: 700;">KROK 5: Dane do wprowadzenia w systemie WMS</td></tr>
+                            <tr><td>Kontrahent</td><td><strong>${v.wms.contractor.name}</strong> | NIP: <strong>${v.wms.contractor.nip}</strong> | GLN: <strong>${v.wms.contractor.gln}</strong></td></tr>
+                            <tr><td>Towar 1</td><td><strong>${v.wms.product1.sku}</strong> | EAN: <strong>${v.wms.product1.ean}</strong> | Ilość: <strong>${v.wms.product1.qty} ${v.wms.product1.unit}</strong> × <strong>${formatPL(v.wms.product1.price)} zł</strong></td></tr>
+                            <tr><td>Towar 2</td><td><strong>${v.wms.product2.sku}</strong> | EAN: <strong>${v.wms.product2.ean}</strong> | Ilość: <strong>${v.wms.product2.qty} ${v.wms.product2.unit}</strong> × <strong>${formatPL(v.wms.product2.price)} zł</strong></td></tr>
+                            <tr><td>Dokument PZ</td><td>Nr: <strong>${v.wms.pzNumber}</strong> | WZ: <strong>${v.wms.wzRef}</strong> | Razem netto: <strong>${formatPL(v.wms.totalNet)} zł</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function syncTakenStationsFromWebApp() {
+            try {
+                const resp = await fetch(`${APP_STATE.webappUrl}?action=getTakenStations`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    parseTakenStationsFromPayload(data);
+                }
+            } catch (_) {
+                // Offline / local mode fallback
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initStationSelectors();
+            syncTakenStationsFromWebApp();
+        });
+    </script>
+</body>
+</html>

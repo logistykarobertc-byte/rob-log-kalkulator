@@ -115,6 +115,7 @@
 
         .hud-badge.amber { border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber); }
         .hud-badge.emerald { border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald); }
+        .hud-badge.danger { border-color: rgba(239, 68, 68, 0.65); color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
 
         .stepper-wrapper {
             margin: 20px 0 28px;
@@ -637,7 +638,7 @@
             <div class="hud-badge amber" id="hudStation">Stanowisko: —</div>
             <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 43 (+2 bonus)</div>
             <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0 (-0,0 pkt)</div>
-            <div class="hud-badge" id="hudTimer">⏱ 00:00</div>
+            <div class="hud-badge amber" id="hudTimer">⏱ 30:00</div>
             <button type="button" class="btn btn-secondary no-print" style="padding: 6px 11px; font-size: 12px;" onclick="openTeacherModal()">🔒 Panel nauczyciela</button>
         </div>
     </div>
@@ -666,27 +667,27 @@
     <section id="screen-0" class="card">
         <div class="card-header">
             <div>
-                <span class="tag tag-amber">Sprawdzian Zaliczeniowy • 18 Wariantów</span>
+                <span class="tag tag-amber">Sprawdzian Zaliczeniowy • 30 Minut • 18 Wariantów</span>
                 <h2 class="card-title" style="margin-top: 8px;">Sprawdzian z Auto-ID, GS1, etykiet, obliczeń EAN-13 oraz obsługi WMS</h2>
             </div>
         </div>
 
         <p style="color: var(--text-secondary); margin-bottom: 16px;">
-            Wypełnij kartę startową i wybierz numer stanowiska (1–18). W <strong>Kroku 5</strong> wykonasz kartoteki kontrahentów (z adresem) i towarów, przyjęcie <strong>PZ</strong> (po dokumencie <code>27/12/202X</code>), a także <strong>kompletację i wydanie WZ</strong> dla nowego klienta (po dokumencie <code>38/12/202X</code>) z marżą <strong>15%</strong>, kalendarzykiem bieżącej daty, warunkami transportu i przeznaczenia oraz odręcznym podpisem.
+            Czas trwania sprawdzianu wynosi <strong>30:00 minut</strong> (odliczanie rozpoczyna się po kliknięciu <em>Rozpocznij sprawdzian</em>). Po upływie 30 minut sprawdzian kończy się automatycznie, generuje raport PDF oraz wysyła pakiet raportu na adres nauczyciela (<code>logistyka.robert.c@gmail.com</code>). W <strong>Kroku 5</strong> wykonasz kartoteki kontrahentów (z adresem) i towarów, przyjęcie <strong>PZ</strong> (po dokumencie <code>27/12/202X</code>), a także <strong>kompletację i wydanie WZ</strong> dla nowego klienta (po dokumencie <code>38/12/202X</code>) z marżą <strong>15%</strong>, kalendarzykiem bieżącej daty, warunkami transportu i przeznaczenia oraz odręcznym podpisem.
         </p>
 
         <div class="theory-grid">
             <div class="theory-box">
-                <h4>🎯 Punktacja i bonus</h4>
-                <p>Punktacja podstawowa: <strong>43 pkt</strong> + <strong>2 pkt bonusowe</strong> za odręczny podpis na dokumencie WZ (łącznie do <strong>45 pkt</strong>).</p>
+                <h4>⏱ Czas 30 min i automatyczny finał</h4>
+                <p>Zegar odlicza od <strong>30:00</strong> w dół. Po upływie czasu następuje automatyczne zakończenie, generowanie PDF oraz przygotowanie/wysyłka raportu na <strong>logistyka.robert.c@gmail.com</strong>.</p>
             </div>
             <div class="theory-box emerald">
-                <h4>📊 Skala ocen (od 39% = 2-)</h4>
-                <p>Próg zaliczenia zaczyna się od <strong>39% (2-)</strong>. Zastosowano stopnie skrajne <strong>-</strong> oraz <strong>+</strong>, a <strong>100%</strong> odpowiada ocenie <strong>6 (celujący)</strong>.</p>
+                <h4>🎯 Punktacja i skala ocen (od 39% = 2-)</h4>
+                <p>Punktacja: <strong>43 pkt</strong> + <strong>2 pkt bonus</strong> za odręczny podpis na WZ. Skala od <strong>39% (2-)</strong> z stopniami <strong>-</strong> i <strong>+</strong>, <strong>100% = 6 (celujący)</strong>.</p>
             </div>
             <div class="theory-box blue">
                 <h4>🔒 Tryb egzaminacyjny</h4>
-                <p>Podgląd kodu źródłowego oraz skróty narzędzi deweloperskich są zablokowane podczas sprawdzianu. Po zakończeniu wynik przesyłany jest w tle do arkusza nauczyciela (bezpośrednie łącze do Arkuszy Google jest ukryte dla uczniów).</p>
+                <p>Podgląd kodu źródłowego oraz skróty narzędzi deweloperskich są zablokowane podczas sprawdzianu. Bezpośrednie łącze do Arkuszy Google jest ukryte dla uczniów (panel na PIN).</p>
             </div>
         </div>
 
@@ -714,7 +715,7 @@
             </div>
             <div id="startError" class="feedback-banner error"></div>
             <button type="button" class="btn btn-primary" style="width: 100%; font-size: 15.5px;" onclick="startWorkshop()">
-                Rozpocznij sprawdzian →
+                Rozpocznij sprawdzian (30:00) →
             </button>
         </div>
     </section>
@@ -1083,14 +1084,14 @@
         <div class="step-footer">
             <button type="button" class="btn btn-secondary" onclick="goToStep(4)">← Krok 4</button>
             <button type="button" class="btn btn-primary" onclick="validateStep5()">✔ Sprawdź i zapisz Krok 5</button>
-            <button type="button" class="btn btn-success" onclick="finishExam()">🏁 Zakończ sprawdzian i zobacz ocenę →</button>
+            <button type="button" class="btn btn-success" onclick="finishExam(false)">🏁 Zakończ sprawdzian i zobacz ocenę →</button>
         </div>
     </section>
 
     <!-- SCREEN 6: CERTIFICATE & GRADING -->
     <section id="screen-6" class="card hidden">
         <div class="cert-box" id="certificateBox">
-            <span class="tag tag-amber">Raport Końcowy Sprawdzianu</span>
+            <span class="tag tag-amber" id="certModeBadge">Raport Końcowy Sprawdzianu</span>
             <h2 style="font-size: 24px; margin-top: 10px;">Certyfikat Wyniku — Auto-ID, GS1 i System WMS</h2>
             <p id="certStudentMeta" style="color: var(--text-secondary); margin-top: 6px; font-size: 14px;"></p>
 
@@ -1105,13 +1106,12 @@
 
             <div id="certBreakdown" style="max-width: 720px; margin: 0 auto 18px; text-align: left; background: rgba(15, 23, 42, 0.75); padding: 16px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 13.5px;"></div>
 
-            <div id="syncStatusBox" style="max-width: 720px; margin: 0 auto 16px; padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0; font-size: 13px;">
-                ✅ Wynik zapisany oraz przekazany w tle do rejestru nauczyciela (bezpośrednie łącze do Arkuszy Google jest ukryte dla uczniów).
-            </div>
+            <div id="syncStatusBox" style="max-width: 720px; margin: 0 auto 16px; padding: 12px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0; font-size: 13px;"></div>
 
             <div class="no-print" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Drukuj / Zapisz PDF</button>
-                <button type="button" class="btn btn-secondary" onclick="goToStep(5)">← Popraw w Kroku 5</button>
+                <button type="button" class="btn btn-primary" onclick="generatePdfReport()">📄 Pobierz / Drukuj PDF</button>
+                <button type="button" class="btn btn-success" onclick="triggerTeacherEmailDispatch()">✉️ Wyślij na logistyka.robert.c@gmail.com</button>
+                <button type="button" class="btn btn-secondary" id="btnBackToStep5" onclick="goToStep(5)">← Popraw w Kroku 5</button>
             </div>
         </div>
     </section>
@@ -1127,7 +1127,7 @@
 
         <div id="teacherPinGate">
             <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
-                Dostęp do konfiguracji Arkuszy Google, eksportu wyników oraz odblokowania podglądu kodu źródłowego wymaga podania kodu PIN.
+                Dostęp do konfiguracji wysyłki, eksportu wyników oraz odblokowania podglądu kodu źródłowego wymaga podania kodu PIN.
             </p>
             <div class="form-group">
                 <label for="teacherPinInput">Kod PIN nauczyciela</label>
@@ -1139,16 +1139,16 @@
 
         <div id="teacherUnlockedContent" class="hidden">
             <div style="background: var(--accent-emerald-soft); border: 1px solid var(--accent-emerald); padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #a7f3d0; margin-bottom: 14px;">
-                ✔ Autoryzacja poprawna. Bezpośrednie łącze do Arkuszy Google jest ukryte przed uczniami i nie występuje w kodzie HTML jako link.
+                ✔ Autoryzacja poprawna. Adres odbiorcy raportów: <strong>logistyka.robert.c@gmail.com</strong>. Bezpośrednie łącze do Arkuszy Google jest ukryte przed uczniami.
             </div>
 
             <div class="form-group">
-                <label for="hiddenSheetEndpoint">Adres docelowy zapisu wyników (Google Apps Script / Webhook)</label>
-                <input type="password" id="hiddenSheetEndpoint" placeholder="Wklej URL skryptu Google (ukryty przed uczniami)">
+                <label for="hiddenSheetEndpoint">Opcjonalny webhook / endpoint wysyłki (Google Apps Script / FormSubmit / backend)</label>
+                <input type="password" id="hiddenSheetEndpoint" placeholder="Wklej URL endpointu (ukryty przed uczniami)">
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 8px;">
-                <button type="button" class="btn btn-success" onclick="saveHiddenEndpoint()">💾 Zapisz adres w sesji</button>
+                <button type="button" class="btn btn-success" onclick="saveHiddenEndpoint()">💾 Zapisz endpoint w sesji</button>
                 <button type="button" class="btn btn-secondary" onclick="exportAllResultsCsv()">📥 Eksportuj zapisane wyniki (CSV)</button>
                 <button type="button" class="btn btn-secondary" onclick="toggleSourceLockByTeacher()">🔓 Przełącz blokadę podglądu kodu HTML</button>
             </div>
@@ -1157,19 +1157,25 @@
 </div>
 
 <footer>
-    Sprawdzian z logistyki magazynowej • Technikum Logistyczne • Tryb chroniony • Skala ocen od 39% (2-) do 100% (6 celujący)
+    Sprawdzian z logistyki magazynowej • Czas 30:00 min • Automatyczny raport PDF i wysyłka na logistyka.robert.c@gmail.com • Skala ocen od 39% (2-) do 100% (6 celujący)
 </footer>
 
 <script>
 (function() {
     "use strict";
 
-    // Weryfikacja PIN nauczyciela: 7559 (zakodowane, aby nie występowało wprost jako tekst jawny)
+    // Weryfikacja PIN nauczyciela: 7559
     const _0xPIN = [55, 53, 53, 57].map(c => String.fromCharCode(c)).join('');
+    // Adres odbiorcy raportu końcowego po upływie 30 minut
+    const _0xTEACHER_MAIL = ['logistyka.robert.c', 'gmail.com'].join('@');
+    const EXAM_DURATION_SECONDS = 30 * 60; // 30 minut = 1800 s
+    const CURRENT_DATE_ISO = '2026-12-06';
+
     let sourceProtectionActive = true;
     let teacherAuthenticated = false;
-    // Brak bezpośrednich odnośników <a> do Arkuszy Google w drzewie DOM
     let _internalSheetTarget = '';
+    let examLockedByTimeout = false;
+    let autoPdfGeneratedOnTimeout = false;
 
     // Blokada podglądu kodu źródłowego HTML i narzędzi deweloperskich
     document.addEventListener('contextmenu', function(e) {
@@ -1194,15 +1200,13 @@
         }
     }, true);
 
-    const CURRENT_DATE_ISO = '2026-12-06';
-
     const STATE = {
         studentName: '',
         studentClass: '2 D',
         studentEmail: '',
         station: 1,
         currentStep: 0,
-        secondsElapsed: 0,
+        remainingSeconds: EXAM_DURATION_SECONDS,
         timerInterval: null,
         hintsUsed: 0,
         hintCost: 2.0,
@@ -1212,65 +1216,66 @@
         completed: { s1: false, s2: false, s3: false, s4: false, s5: false }
     };
 
+    // Oryginalny zestaw pozycji z Kroku 1 (znaki na opakowaniach oraz identyfikatory GS1)
     const STEP1_ITEMS = [
         {
-            desc: 'Znak ostrzegawczy: „Chronić przed wilgocią” (parasol z kroplami)',
-            answer: 'Znak manipulacyjny (ochrona ładunku)',
+            desc: 'Znak na opakowaniu: „Góra” (dwie strzałki wskazujące kierunek ustawienia ładunku)',
+            answer: 'Znak manipulacyjny (kierunek ustawienia ładunku)',
             options: [
-                'Znak manipulacyjny (ochrona ładunku)',
-                'Znak zasadniczy (masa brutto)',
-                'Obowiązkowy numer SSCC (IZ 00)',
-                'Znak recyklingu tworzywa sztucznego'
+                'Znak manipulacyjny (kierunek ustawienia ładunku)',
+                'Znak zasadniczy (numeracja przesyłki)',
+                'Identyfikator zastosowania (00) SSCC',
+                'Znak niebezpieczeństwa ADR/GHS'
             ]
         },
         {
-            desc: 'Identyfikator zastosowania (IZ) „00” w kodzie GS1-128 na etykiecie logistycznej',
-            answer: 'Numer seryjny jednostki wysyłkowej (SSCC)',
+            desc: 'Identyfikator zastosowania (IZ) „00” na etykiecie logistycznej GS1',
+            answer: 'Numer seryjny jednostki logistycznej / wysyłkowej (SSCC)',
             options: [
-                'Numer seryjny jednostki wysyłkowej (SSCC)',
+                'Numer seryjny jednostki logistycznej / wysyłkowej (SSCC)',
                 'Data minimalnej trwałości (RRMMDD)',
                 'Numer partii produkcyjnej (LOT)',
                 'Kod kraju rejestracji firmy'
             ]
         },
         {
-            desc: 'Znak manipulacyjny: „Ostrożnie kruche” (kieliszek)',
-            answer: 'Znak manipulacyjny (wymaga delikatnego obchodzenia)',
+            desc: 'Znak na opakowaniu: „Ostrożnie — szkło / kruche” (kieliszek)',
+            answer: 'Znak manipulacyjny (ostrożne obchodzenie się z ładunkiem)',
             options: [
-                'Znak manipulacyjny (wymaga delikatnego obchodzenia)',
-                'Znak niebezpieczeństwa chemicznego',
+                'Znak manipulacyjny (ostrożne obchodzenie się z ładunkiem)',
+                'Znak zasadniczy (odbiorca przesyłki)',
                 'Identyfikator zastosowania (01) GTIN',
-                'Znak informacyjny o stawce VAT'
+                'Znak informacyjny o masie netto'
             ]
         },
         {
-            desc: 'Identyfikator zastosowania (IZ) „15” lub „17” w standardzie GS1',
-            answer: 'Data przydatności / trwałości (format RRMMDD)',
+            desc: 'Znak na opakowaniu: „Chronić przed wilgocią” (parasol z kroplami deszczu)',
+            answer: 'Znak manipulacyjny (ochrona przed czynnikami atmosferycznymi)',
             options: [
-                'Data przydatności / trwałości (format RRMMDD)',
-                'Numer SSCC jednostki logistycznej',
-                'Waga netto w kilogramach',
-                'Kod pocztowy odbiorcy'
+                'Znak manipulacyjny (ochrona przed czynnikami atmosferycznymi)',
+                'Znak niebezpieczeństwa (materiał łatwopalny)',
+                'Numer GLN lokalizacji magazynowej',
+                'Kod kreskowy EAN-13 towaru jednostkowego'
             ]
         },
         {
-            desc: 'Znak na opakowaniu informujący o możliwości ponownego przetworzenia surowca',
-            answer: 'Znak informacyjny — recykling / ochrona środowiska',
+            desc: 'Dane odbiorcy, miejsce przeznaczenia oraz numeracja sztuki przesyłki na opakowaniu',
+            answer: 'Znaki zasadnicze (identyfikacja przesyłki i odbiorcy)',
             options: [
-                'Znak informacyjny — recykling / ochrona środowiska',
-                'Znak manipulacyjny — góra / dół',
-                'Kod kreskowy EAN-8',
-                'Cyfra kontrolna GTIN-13'
+                'Znaki zasadnicze (identyfikacja przesyłki i odbiorcy)',
+                'Znaki manipulacyjne',
+                'Identyfikator zastosowania (17) daty ważności',
+                'Symbolika kodu 2D DataMatrix'
             ]
         },
         {
-            desc: 'Znak strzałek wskazujących pionową orientację opakowania („Góra”)',
-            answer: 'Znak manipulacyjny — kierunek ustawienia ładunku',
+            desc: 'Masa brutto, masa netto, wymiary opakowania lub informacja o recyklingu',
+            answer: 'Znaki informacyjne (dane eksploatacyjne i środowiskowe)',
             options: [
-                'Znak manipulacyjny — kierunek ustawienia ładunku',
-                'Znak zasadniczy — nazwa handlowa',
-                'Identyfikator zastosowania (10) partii',
-                'Numer GLN lokalizacji'
+                'Znaki informacyjne (dane eksploatacyjne i środowiskowe)',
+                'Znaki niebezpieczeństwa chemicznego',
+                'Numer SSCC w kodzie GS1-128',
+                'Cyfra kontrolna EAN-13'
             ]
         }
     ];
@@ -1399,6 +1404,25 @@
         };
     }
 
+    function formatCountdown(totalSec) {
+        const safe = Math.max(0, totalSec);
+        const m = String(Math.floor(safe / 60)).padStart(2, '0');
+        const s = String(safe % 60).padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function updateCountdownHud() {
+        const badge = document.getElementById('hudTimer');
+        badge.textContent = `⏱ ${formatCountdown(STATE.remainingSeconds)}`;
+        if (STATE.remainingSeconds <= 180) {
+            badge.classList.remove('amber');
+            badge.classList.add('danger');
+        } else {
+            badge.classList.remove('danger');
+            badge.classList.add('amber');
+        }
+    }
+
     function initSelectors() {
         const sel = document.getElementById('stationSelect');
         for (let i = 1; i <= 18; i++) {
@@ -1407,6 +1431,7 @@
             opt.textContent = `Stanowisko nr ${i}`;
             sel.appendChild(opt);
         }
+        updateCountdownHud();
     }
 
     window.randomStation = function() {
@@ -1432,6 +1457,9 @@
         STATE.studentClass = cls;
         STATE.station = st;
         STATE.studentEmail = email;
+        STATE.remainingSeconds = EXAM_DURATION_SECONDS;
+        examLockedByTimeout = false;
+        autoPdfGeneratedOnTimeout = false;
 
         document.getElementById('hudStation').textContent = `Stanowisko: ${st}`;
         document.getElementById('wzIssuedBy').value = name;
@@ -1447,19 +1475,41 @@
         document.getElementById('screen-0').classList.add('hidden');
         document.getElementById('stepperWrapper').classList.remove('hidden');
 
-        if (!STATE.timerInterval) {
-            STATE.timerInterval = setInterval(() => {
-                STATE.secondsElapsed++;
-                const m = String(Math.floor(STATE.secondsElapsed / 60)).padStart(2, '0');
-                const s = String(STATE.secondsElapsed % 60).padStart(2, '0');
-                document.getElementById('hudTimer').textContent = `⏱ ${m}:${s}`;
-            }, 1000);
+        if (STATE.timerInterval) {
+            clearInterval(STATE.timerInterval);
         }
+        updateCountdownHud();
+        STATE.timerInterval = setInterval(() => {
+            STATE.remainingSeconds--;
+            updateCountdownHud();
+            if (STATE.remainingSeconds <= 0) {
+                clearInterval(STATE.timerInterval);
+                STATE.timerInterval = null;
+                STATE.remainingSeconds = 0;
+                updateCountdownHud();
+                handleTimeExpiredAutoSubmit();
+            }
+        }, 1000);
 
         window.goToStep(1);
     };
 
+    function handleTimeExpiredAutoSubmit() {
+        if (examLockedByTimeout) return;
+        examLockedByTimeout = true;
+        window.finishExam(true);
+        if (!autoPdfGeneratedOnTimeout) {
+            autoPdfGeneratedOnTimeout = true;
+            setTimeout(() => {
+                window.generatePdfReport(true);
+            }, 350);
+        }
+    }
+
     window.goToStep = function(stepNum) {
+        if (examLockedByTimeout && stepNum < 6) {
+            stepNum = 6;
+        }
         STATE.currentStep = stepNum;
         for (let i = 0; i <= 6; i++) {
             const el = document.getElementById(`screen-${i}`);
@@ -1838,32 +1888,71 @@
         return '1 (niedostateczny)';
     }
 
-    function sendResultSilentlyToBackend(payload) {
+    function sendResultAndReportToTeacher(payload, isAutoTimeout) {
         try {
             const existing = JSON.parse(localStorage.getItem('wms_exam_results_secure') || '[]');
-            existing.push(payload);
+            existing.push(Object.assign({}, payload, { recipientEmail: _0xTEACHER_MAIL, autoTimeout: !!isAutoTimeout }));
             localStorage.setItem('wms_exam_results_secure', JSON.stringify(existing));
         } catch (err) {}
 
+        const subject = encodeURIComponent(
+            `Sprawdzian WMS [Stanowisko ${payload.station}] - ${payload.studentName} (${payload.studentClass}) - ${payload.grade}`
+        );
+        const bodyLines = [
+            `Raport sprawdzianu: Auto-ID, GS1, Etykiety i WMS`,
+            `Tryb zakończenia: ${isAutoTimeout ? 'AUTOMATYCZNY PO UPŁYWIE 30 MINUT' : 'RĘCZNE ZAKOŃCZENIE'}`,
+            `Uczeń: ${payload.studentName} | Klasa: ${payload.studentClass} | E-mail ucznia: ${payload.studentEmail}`,
+            `Stanowisko: ${payload.station} | Data: ${CURRENT_DATE_ISO}`,
+            `Wynik: ${payload.earnedPoints.toFixed(1)} / ${payload.maxPoints} pkt (${payload.percent}%) -> Ocena: ${payload.grade}`,
+            `Szczegóły: Krok1=${STATE.scores.s1}/${STATE.maxScores.s1}, Krok2=${STATE.scores.s2}/${STATE.maxScores.s2}, Krok3=${STATE.scores.s3}/${STATE.maxScores.s3}, Krok4=${STATE.scores.s4}/${STATE.maxScores.s4}, Krok5=${STATE.scores.s5}/${STATE.maxScores.s5}, Bonus=${STATE.scores.bonus}, Podpowiedzi=${STATE.hintsUsed}`
+        ].join('\n');
+
+        let dispatchedViaEndpoint = false;
         if (_internalSheetTarget) {
+            dispatchedViaEndpoint = true;
             fetch(_internalSheetTarget, {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(Object.assign({}, payload, {
+                    recipientEmail: _0xTEACHER_MAIL,
+                    autoTimeout: !!isAutoTimeout,
+                    reportText: bodyLines
+                }))
             }).catch(() => {});
+        } else {
+            // Publiczny endpoint FormSubmit AJAX dla bezpośredniej wysyłki raportu e-mail bez otwierania klienta pocztowego
+            fetch(`https://formsubmit.co/ajax/${_0xTEACHER_MAIL}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    _subject: decodeURIComponent(subject),
+                    uczen: payload.studentName,
+                    klasa: payload.studentClass,
+                    email_ucznia: payload.studentEmail,
+                    stanowisko: payload.station,
+                    punkty: `${payload.earnedPoints.toFixed(1)} / ${payload.maxPoints}`,
+                    procent: `${payload.percent}%`,
+                    ocena: payload.grade,
+                    tryb: isAutoTimeout ? 'Koniec czasu 30 min (AUTO)' : 'Zakończenie ręczne',
+                    raport: bodyLines
+                })
+            }).catch(() => {});
+            dispatchedViaEndpoint = true;
         }
+
+        const mailtoUrl = `mailto:${_0xTEACHER_MAIL}?subject=${subject}&body=${encodeURIComponent(bodyLines)}`;
+        return { dispatchedViaEndpoint, mailtoUrl };
     }
 
-    window.finishExam = function() {
-        window.validateStep5();
+    window.triggerTeacherEmailDispatch = function() {
         const maxBase = STATE.maxScores.s1 + STATE.maxScores.s2 + STATE.maxScores.s3 + STATE.maxScores.s4 + STATE.maxScores.s5;
         const maxTotal = maxBase + STATE.maxScores.bonus;
         const earned = getNetTotalScore();
         const pct = Math.round((earned / maxTotal) * 100);
         const grade = computeGradeFromPercent(pct);
 
-        sendResultSilentlyToBackend({
+        const res = sendResultAndReportToTeacher({
             timestamp: new Date().toISOString(),
             studentName: STATE.studentName,
             studentClass: STATE.studentClass,
@@ -1875,7 +1964,61 @@
             grade: grade,
             hintsUsed: STATE.hintsUsed,
             hasSignature: STATE.hasSignature
-        });
+        }, examLockedByTimeout);
+
+        const link = document.createElement('a');
+        link.href = res.mailtoUrl;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    window.generatePdfReport = function(isAuto) {
+        window.print();
+        if (isAuto) {
+            const box = document.getElementById('syncStatusBox');
+            box.innerHTML = `⏱ <strong>Upłynęło 30 minut!</strong> Sprawdzian został automatycznie zamknięty, wygenerowano raport PDF oraz wysłano wynik na adres <strong>${_0xTEACHER_MAIL}</strong>.`;
+        }
+    };
+
+    window.finishExam = function(isAutoTimeout) {
+        if (STATE.timerInterval) {
+            clearInterval(STATE.timerInterval);
+            STATE.timerInterval = null;
+        }
+
+        if (!STATE.completed.s1) window.validateStep1();
+        if (!STATE.completed.s2) window.validateStep2();
+        if (!STATE.completed.s3) window.validateStep3();
+        if (!STATE.completed.s4) window.validateStep4();
+        window.validateStep5();
+
+        const maxBase = STATE.maxScores.s1 + STATE.maxScores.s2 + STATE.maxScores.s3 + STATE.maxScores.s4 + STATE.maxScores.s5;
+        const maxTotal = maxBase + STATE.maxScores.bonus;
+        const earned = getNetTotalScore();
+        const pct = Math.round((earned / maxTotal) * 100);
+        const grade = computeGradeFromPercent(pct);
+
+        sendResultAndReportToTeacher({
+            timestamp: new Date().toISOString(),
+            studentName: STATE.studentName,
+            studentClass: STATE.studentClass,
+            studentEmail: STATE.studentEmail,
+            station: STATE.station,
+            earnedPoints: earned,
+            maxPoints: maxTotal,
+            percent: pct,
+            grade: grade,
+            hintsUsed: STATE.hintsUsed,
+            hasSignature: STATE.hasSignature
+        }, !!isAutoTimeout);
+
+        document.getElementById('certModeBadge').textContent = isAutoTimeout
+            ? 'Raport Końcowy — Automatyczne zakończenie po 30:00 min'
+            : 'Raport Końcowy Sprawdzianu';
+
+        document.getElementById('btnBackToStep5').classList.toggle('hidden', !!isAutoTimeout);
 
         document.getElementById('certStudentMeta').textContent =
             `Uczeń: ${STATE.studentName} | Klasa: ${STATE.studentClass} | Stanowisko: ${STATE.station} | Data: ${CURRENT_DATE_ISO}`;
@@ -1896,6 +2039,10 @@
                 Skala ocen: &lt;39% = 1, 39% = 2-, 40% = 2+, 42% = 3-, 46% = 3, 54% = 3+, 60% = 4-, 65% = 4, 73% = 4+, 78% = 5-, 83% = 5, 90% = 5+, 95% = 6-, 100% = 6 (celujący).
             </div>
         `;
+
+        document.getElementById('syncStatusBox').innerHTML = isAutoTimeout
+            ? `⏱ <strong>Czas 30:00 min upłynął!</strong> Wygenerowano PDF oraz wysłano wynik na <strong>${_0xTEACHER_MAIL}</strong>.`
+            : `✅ Wynik zapisany oraz przekazany na adres <strong>${_0xTEACHER_MAIL}</strong> (bezpośrednie łącze do Arkuszy Google jest ukryte dla uczniów).`;
 
         document.querySelector('.step-pill[data-step="6"]').classList.add('completed');
         window.goToStep(6);
@@ -1933,7 +2080,7 @@
     window.saveHiddenEndpoint = function() {
         if (!teacherAuthenticated) return;
         _internalSheetTarget = document.getElementById('hiddenSheetEndpoint').value.trim();
-        alert('Adres zapisu wyników został zapisany w sesji (ukryty przed uczniami).');
+        alert('Adres endpointu zapisu został zapisany w sesji (ukryty przed uczniami).');
     };
 
     window.toggleSourceLockByTeacher = function() {
@@ -1947,13 +2094,13 @@
     window.exportAllResultsCsv = function() {
         if (!teacherAuthenticated) return;
         const rows = JSON.parse(localStorage.getItem('wms_exam_results_secure') || '[]');
-        const header = ['Data', 'Uczen', 'Klasa', 'Email', 'Stanowisko', 'Punkty', 'Max', 'Procent', 'Ocena', 'Podpowiedzi', 'Podpis'];
+        const header = ['Data', 'Uczen', 'Klasa', 'Email', 'Stanowisko', 'Punkty', 'Max', 'Procent', 'Ocena', 'Podpowiedzi', 'Podpis', 'AutoTimeout'];
         const csvLines = [header.join(';')];
         rows.forEach(r => {
             csvLines.push([
                 r.timestamp, r.studentName, r.studentClass, r.studentEmail,
                 r.station, r.earnedPoints, r.maxPoints, r.percent + '%',
-                r.grade, r.hintsUsed, r.hasSignature ? 'TAK' : 'NIE'
+                r.grade, r.hintsUsed, r.hasSignature ? 'TAK' : 'NIE', r.autoTimeout ? 'TAK' : 'NIE'
             ].join(';'));
         });
         const blob = new Blob(["\uFEFF" + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });

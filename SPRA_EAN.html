@@ -1030,7 +1030,7 @@
                 </div>
                 <div class="theory-box emerald">
                     <h4>💡 System oceniania i podpowiedzi</h4>
-                    <p>Maksymalnie zdobędziesz <strong>34 punkty</strong>. W zadaniach obliczeniowych i WMS dostępne są podpowiedzi — każde odsłonięcie podpowiedzi nalicza <strong>0,8 pkt karnego</strong> (odsłonięcie wszystkich podpowiedzi ogranicza ocenę maksymalnie do <strong>3-</strong>).</p>
+                    <p>Maksymalnie zdobędziesz <strong>34 punkty</strong>. W zadaniach obliczeniowych i WMS dostępne są podpowiedzi — każde odsłonięcie podpowiedzi nalicza <strong>2,5 pkt karnego</strong> (odsłonięcie wszystkich podpowiedzi nawet przy poprawnym rozwiązaniu wszystkich kroków ogranicza ocenę maksymalnie do <strong>3-</strong>).</p>
                 </div>
                 <div class="theory-box blue">
                     <h4>📊 Automatyczny raport i Google Sheets</h4>
@@ -1254,7 +1254,13 @@
 
             <!-- Part 4A: Ordering -->
             <div class="data-panel" style="border-color: rgba(59, 130, 246, 0.4);">
-                <h3 style="color: #60a5fa;">🔄 Zadanie 4A. Ustal prawidłową kolejność czynności przyjęcia towaru w systemie WMS z użyciem Auto-ID (2 pkt)</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <h3 style="color: #60a5fa; margin-bottom: 0;">🔄 Zadanie 4A. Ustal prawidłową kolejność czynności przyjęcia towaru w systemie WMS z użyciem Auto-ID (2 pkt)</h3>
+                    <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_step4_ord')">💡 Podpowiedź (-2,5 pkt)</button>
+                </div>
+                <div class="formula-drawer" id="hint_step4_ord" style="margin-bottom: 10px;">
+                    <strong>Wskazówka kolejności przyjęcia (1 → 5):</strong> Najpierw rejestruje się awizo i weryfikuje dane w WMS (<strong>1</strong>), potem podstawia pojazd pod rampę i sprawdza plomby/znaki (<strong>2</strong>), następnie skanuje etykiety/tagi przy rozładunku (<strong>3</strong>), porównuje z zamówieniem i wystawia PZ (<strong>4</strong>), a na końcu odkłada towar na regał / aktualizuje stan (<strong>5</strong>).
+                </div>
                 <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
                     Przypisz numery etapów od <strong>1 do 5</strong> zgodnie z przebiegiem procesu przyjęcia dostawy do magazynu wyposażonego w system WMS i kolektory danych:
                 </p>
@@ -1293,7 +1299,13 @@
                 <textarea id="openQ2" rows="4" onpaste="return false;" ondrop="return false;" autocomplete="off" spellcheck="false"></textarea>
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
                     <span id="openQ2Counter">Liczba znaków: 0 / min. 45</span>
-                    <span id="openQ2CriteriaLabel">Zadanie otwarte (2 pkt)</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_step4_open')">💡 Podpowiedź (-2,5 pkt)</button>
+                        <span id="openQ2CriteriaLabel">Zadanie otwarte (2 pkt)</span>
+                    </div>
+                </div>
+                <div class="formula-drawer" id="hint_step4_open">
+                    <strong>Wskazówka do pytań otwartych (4B i 4C):</strong> W 4B podaj min. 2 zalety RFID (np. brak konieczności widoczności w linii wzroku, jednoczesny odczyt wielu tagów) oraz 1 wadę (np. wyższy koszt wdrożenia lub wpływ cieczy/metalu). W 4C nazwij min. 2 urządzenia do odczytu (np. kolektor danych / czytnik ręczny / skaner 2D / czytnik bramkowy RFID), wyjaśnij wybór drukarki TT (trwałość / odporność na wilgoć, ścieranie, warunki zewnętrzne z kalką) oraz różnicę między identyfikatorem egzemplarza (EPC) a numerem produktu/grupy (GTIN) lub jednostki logistycznej (SSCC).
                 </div>
             </div>
 
@@ -1320,7 +1332,19 @@
             </div>
 
             <div class="data-panel">
-                <h3>🖥 Polecenie operacyjne WMS dla Stanowiska #<span class="station-num-label">1</span></h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <h3 style="margin-bottom: 0;">🖥 Polecenie operacyjne WMS dla Stanowiska #<span class="station-num-label">1</span></h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_wms_catalog')">💡 Podpowiedź: Kartoteki (-2,5 pkt)</button>
+                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_wms_pz')">💡 Podpowiedź: Dokument PZ (-2,5 pkt)</button>
+                    </div>
+                </div>
+                <div class="formula-drawer" id="hint_wms_catalog">
+                    <strong>Wskazówka (Zakładki 1 i 2):</strong> W zakładce 1 zapisz dokładnie nazwę kontrahenta, 10-cyfrowy NIP, miejscowość oraz 13-cyfrowy numer GLN ze specyfikacji dostawy. W zakładce 2 dodaj <strong>oba towary</strong> podając ich SKU, nazwę, 13-cyfrowy kod EAN-13, jednostkę miary (j.m.) oraz strefę składowania.
+                </div>
+                <div class="formula-drawer" id="hint_wms_pz">
+                    <strong>Wskazówka (Zakładka 3):</strong> Wpisz numer PZ oraz numer dokumentu źródłowego WZ ze specyfikacji dostawy, wybierz zapisanego dostawcę, dodaj <strong>obie pozycje</strong> (ilość i cena jednostkowa netto), a następnie kliknij <strong>„Zatwierdź i zaksięguj dokument PZ”</strong> oraz zweryfikuj Krok 5.
+                </div>
                 <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px;">
                     Do magazynu przyjechała dostawa od nowego dostawcy. Wykonaj kolejno <strong>3 operacje w systemie WMS</strong> dokładnie według poniższej specyfikacji dostawy (AWIZO / WZ dostawcy):
                 </p>
@@ -1681,7 +1705,8 @@
             maxScores: { 1: 6, 2: 8, 3: 6, 4: 6, 5: 8 },
             revealedHints: new Set(),
             totalHintsCount: 6,
-            penaltyPerHint: 0.8,
+            penaltyPerHint: 2.5,
+            maxGradeWhenAllHintsUsed: '3-',
             timeLimitSeconds: 38 * 60,
             remainingSeconds: 38 * 60,
             autoSubmittedByTimeout: false,
@@ -1885,10 +1910,11 @@
 
             let grade = computeGradeFromPct(effectivePct);
             const gradeOrder = ['1', '2-', '2', '2+', '3-', '3', '3+', '4-', '4', '4+', '5-', '5', '5+', '6'];
+            const maxCapGrade = APP_STATE.maxGradeWhenAllHintsUsed || '3-';
             if (allHintsRevealed) {
-                const maxAllowedIdx = gradeOrder.indexOf('3-');
-                if (gradeOrder.indexOf(grade) > maxAllowedIdx) {
-                    grade = '3-';
+                const maxAllowedIdx = gradeOrder.indexOf(maxCapGrade);
+                if (maxAllowedIdx >= 0 && gradeOrder.indexOf(grade) > maxAllowedIdx) {
+                    grade = maxCapGrade;
                 }
             }
 
@@ -2412,7 +2438,11 @@
                 box.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                         <h4 style="font-size: 16px; color: var(--accent-amber);">${ex.title} — Pierwsze 12 cyfr: <code style="font-size: 18px; color: #fff; background: #0f172a; padding: 3px 8px; border-radius: 6px;">${d.first12}</code></h4>
-                        </div>
+                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_ean_${idx + 1}')">💡 Podpowiedź (-2,5 pkt)</button>
+                    </div>
+                    <div class="formula-drawer" id="hint_ean_${idx + 1}">
+                        <strong>Wskazówka EAN-13:</strong> Cyfry na pozycjach nieparzystych (1, 3, 5, 7, 9, 11) mnożysz przez <strong>1</strong>, a na pozycjach parzystych (2, 4, 6, 8, 10, 12) przez <strong>3</strong>. Sumujesz wszystkie 12 iloczynów (<em>suma ważona</em>), dzielisz przez 10 i bierzesz resztę: jeśli reszta = 0, cyfra kontrolna = 0, w przeciwnym razie <strong>10 − reszta</strong>. Pełny kod to 12 cyfr + 1 cyfra kontrolna.
+                    </div>
 
                     ${renderDigitsStrip(d.first12)}
 

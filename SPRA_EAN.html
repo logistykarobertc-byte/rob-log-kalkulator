@@ -861,18 +861,29 @@
             margin: 6mm;
         }
 
-        .cert-box.a4-single-page {
-            width: 196mm !important;
-            min-height: 282mm !important;
-            max-height: 282mm !important;
-            margin: 0 auto !important;
-            padding: 10mm 14mm !important;
-            box-sizing: border-box !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: space-between !important;
-            page-break-inside: avoid !important;
-            break-inside: avoid !important;
+        .cert-box.pdf-export-mode {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 2px solid #0f172a !important;
+            box-shadow: none !important;
+            padding: 16px 20px !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .cert-box.pdf-export-mode * {
+            color: #0f172a !important;
+        }
+        .cert-box.pdf-export-mode .tag {
+            background: #e2e8f0 !important;
+            border-color: #64748b !important;
+        }
+        .cert-box.pdf-export-mode > div {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+        }
+        .cert-box.pdf-export-mode #certFullExamAnswers {
+            max-height: none !important;
+            overflow: visible !important;
         }
 
         @media print {
@@ -1583,10 +1594,13 @@
 
                 <div id="autoDispatchStatus" class="feedback-banner" style="max-width: 640px; margin: 0 auto 14px; text-align: left;"></div>
                 <div class="no-print" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                    <button type="button" class="btn btn-success" onclick="triggerPdfAndEmailDispatch(true)">
-                        📄 Pobierz PDF i wyślij do Arkusza Google
+                    <button type="button" class="btn btn-success" onclick="downloadExamPdfOnly()">
+                        📄 Pobierz sprawdzian w PDF
                     </button>
-                    <button type="button" class="btn btn-primary" onclick="copyResultSummary()">
+                    <button type="button" class="btn btn-primary" onclick="sendExamPdfByEmail(true)">
+                        ✉️ Wyślij sprawdzian PDF na logistyka.robert.c@gmail.com
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="copyResultSummary()">
                         📋 Kopiuj raport (wiersz CSV / tekst)
                     </button>
                     <button type="button" class="btn btn-secondary" onclick="window.print()">
@@ -3131,13 +3145,130 @@
             return qa;
         }
 
-        async function triggerPdfAndEmailDispatch(forceDownload, passedDateStr, passedTimeStr) {
+        async function buildExamPdfBlobAndBase64(fileName) {
+            if (typeof html2pdf === 'undefined') {
+                return { blob: null, base64: '' };
+            }
+            const certEl = document.querySelector('#screen-6 .cert-box');
+            const answersBox = document.getElementById('certFullExamAnswers');
+            const prevMaxH = answersBox ? answersBox.style.maxHeight : '';
+            const prevOverflow = answersBox ? answersBox.style.overflowY : '';
+
+            certEl.classList.add('pdf-export-mode');
+            if (answersBox) {
+                answersBox.style.maxHeight = 'none';
+                answersBox.style.overflowY = 'visible';
+            }
+
+            try {
+                const worker = html2pdf().set({
+                    margin: [8, 8, 8, 8],
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.96 },
+                    html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                }).from(certEl);
+
+                const pdfBlob = await worker.outputPdf('blob');
+                const dataUri = await worker.outputPdf('datauristring');
+                const base64 = (dataUri && dataUri.includes('base64,')) ? dataUri.split('base64,')[1] : '';
+                return { blob: pdfBlob, base64 };
+            } finally {
+                certEl.classList.remove('pdf-export-mode');
+                if (answersBox) {
+                    answersBox.style.maxHeight = prevMaxH;
+                    answersBox.style.overflowY = prevOverflow;
+                }
+            }
+        }
+
+        function triggerBlobDownload(blob, fileName) {
+            if (!blob) return false;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            return true;
+        }
+
+        async function downloadExamPdfOnly() {
             const statusBox = document.getElementById('autoDispatchStatus');
             statusBox.className = 'feedback-banner show';
             statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
             statusBox.style.border = '1px solid #3b82f6';
             statusBox.style.color = '#bfdbfe';
-            statusBox.innerHTML = '⏳ Trwa automatyczny zapis wyniku (Imię i nazwisko, data, czas, ocena) do <strong>Arkusza Google</strong> oraz generowanie raportu PDF...';
+            statusBox.innerHTML = '⏳ Generowanie pliku PDF z pełnym sprawdzianem i odpowiedziami...';
+
+            const safeName = (APP_STATE.studentName || 'Uczen').replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]/g, '_');
+            const fileName = `Sprawdzian_WMS_AutoID_${safeName}_St${APP_STATE.station}.pdf`;
+
+            try {
+                const { blob } = await buildExamPdfBlobAndBase64(fileName);
+                if (blob && triggerBlobDownload(blob, fileName)) {
+                    statusBox.className = 'feedback-banner success show';
+                    statusBox.style.background = '';
+                    statusBox.style.border = '';
+                    statusBox.style.color = '';
+                    statusBox.innerHTML = `✅ Plik <strong>${fileName}</strong> został wygenerowany i pobrany na urządzenie.`;
+                } else {
+                    window.print();
+                }
+            } catch (err) {
+                statusBox.className = 'feedback-banner error show';
+                statusBox.innerHTML = `⚠ Błąd generowania PDF (${err.message}). Użyj przycisku <strong>„Drukuj / Zapisz jako PDF”</strong>.`;
+            }
+        }
+
+        function openMailClientFallback(fileName, sum, dateStr, timeStr, codeText) {
+            const subject = encodeURIComponent(`Sprawdzian Auto-ID / WMS - ${APP_STATE.studentName} (${APP_STATE.studentClass}) - St.#${APP_STATE.station}`);
+            const body = encodeURIComponent(
+                `Dzień dobry,\n\n` +
+                `Przesyłam swój rozwiązany sprawdzian: Auto-ID, GS1, Etykiety i WMS.\n\n` +
+                `• Uczeń: ${APP_STATE.studentName}\n` +
+                `• Klasa: ${APP_STATE.studentClass}\n` +
+                `• Adres e-mail ucznia: ${APP_STATE.studentEmail}\n` +
+                `• Stanowisko: #${APP_STATE.station}\n` +
+                `• Data i godzina: ${dateStr} ${timeStr}\n` +
+                `• Wynik: ${sum.netPts} / ${sum.maxPts} pkt (${sum.effectivePct}%)\n` +
+                `• Ocena: ${sum.grade}\n` +
+                `• Kod weryfikacyjny: ${codeText}\n\n` +
+                `Wygenerowany plik PDF (${fileName}) został pobrany na komputer — dołączam go do wiadomości.\n`
+            );
+            window.open(`mailto:${APP_STATE.teacherEmail}?subject=${subject}&body=${body}`, '_blank');
+        }
+
+        async function sendExamPdfByEmail(manualClick = false, passedDateStr, passedTimeStr) {
+            await triggerPdfAndEmailDispatch(manualClick, passedDateStr, passedTimeStr, true);
+        }
+
+        async function triggerPdfAndEmailDispatch(forceDownload, passedDateStr, passedTimeStr, isManualEmailAction = false) {
+            const statusBox = document.getElementById('autoDispatchStatus');
+            const emailInp = document.getElementById('certStudentEmailInput');
+            if (emailInp && emailInp.value.trim()) {
+                APP_STATE.studentEmail = emailInp.value.trim();
+                document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
+            }
+
+            if (!isValidEmail(APP_STATE.studentEmail)) {
+                statusBox.className = 'feedback-banner error show';
+                statusBox.style.background = '';
+                statusBox.style.border = '';
+                statusBox.style.color = '';
+                statusBox.innerHTML = '⚠ Uzupełnij poprawny <strong>adres e-mail ucznia</strong> powyżej, aby wygenerować i wysłać sprawdzian PDF na adres <strong>logistyka.robert.c@gmail.com</strong>.';
+                if (emailInp) emailInp.focus();
+                return;
+            }
+
+            statusBox.className = 'feedback-banner show';
+            statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
+            statusBox.style.border = '1px solid #3b82f6';
+            statusBox.style.color = '#bfdbfe';
+            statusBox.innerHTML = `⏳ Trwa generowanie pliku PDF oraz automatyczna wysyłka na adres <strong>${APP_STATE.teacherEmail}</strong> (nadawca / kopia: <strong>${APP_STATE.studentEmail}</strong>)...`;
 
             const now = new Date();
             const dateStr = passedDateStr || now.toLocaleDateString('pl-PL');
@@ -3150,36 +3281,18 @@
             const ocena = sum.grade;
             const mins = String(Math.floor(APP_STATE.elapsedSeconds / 60)).padStart(2, '0');
             const secs = String(APP_STATE.elapsedSeconds % 60).padStart(2, '0');
-            const emailInp = document.getElementById('certStudentEmailInput');
-            if (emailInp && emailInp.value.trim()) {
-                APP_STATE.studentEmail = emailInp.value.trim();
-                document.getElementById('certStudentEmail').textContent = APP_STATE.studentEmail;
-            }
             const codeText = document.getElementById('verificationCodeBox').textContent.replace('KOD WERYFIKACYJNY:', '').trim();
-            const safeName = APP_STATE.studentName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeName = APP_STATE.studentName.replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]/g, '_');
             const fileName = `Sprawdzian_WMS_AutoID_${safeName}_St${APP_STATE.station}.pdf`;
 
+            let pdfBlob = null;
             let pdfBase64 = '';
             try {
-                if (typeof html2pdf !== 'undefined') {
-                    const certEl = document.querySelector('#screen-6 .cert-box');
-                    certEl.classList.add('a4-single-page');
-                    const worker = html2pdf().set({
-                        margin: [5, 7, 5, 7],
-                        filename: fileName,
-                        image: { type: 'jpeg', quality: 0.98 },
-                        html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 794 },
-                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                        pagebreak: { mode: ['avoid-all'] }
-                    }).from(certEl);
-
-                    if (forceDownload) {
-                        await worker.save();
-                    }
-                    const dataUri = await worker.outputPdf('datauristring');
-                    if (dataUri && dataUri.includes('base64,')) {
-                        pdfBase64 = dataUri.split('base64,')[1];
-                    }
+                const res = await buildExamPdfBlobAndBase64(fileName);
+                pdfBlob = res.blob;
+                pdfBase64 = res.base64;
+                if (forceDownload && pdfBlob) {
+                    triggerBlobDownload(pdfBlob, fileName);
                 }
             } catch (pdfErr) {
                 console.warn('PDF generation fallback:', pdfErr);
@@ -3188,7 +3301,25 @@
             APP_STATE.takenStations.add(Number(APP_STATE.station));
             refreshStationSelectAvailability();
 
+            const qaList = collectStudentAnswersSummary();
+            const emailSubject = `Sprawdzian Auto-ID / WMS: ${APP_STATE.studentName} (${APP_STATE.studentClass}) - St.#${APP_STATE.station} - Ocena: ${ocena}`;
+            const emailPlainBody =
+                `Raport ze sprawdzianu: Auto-ID, GS1, Etykiety i WMS\n` +
+                `Uczeń: ${APP_STATE.studentName} (Klasa: ${APP_STATE.studentClass})\n` +
+                `E-mail ucznia (Reply-To): ${APP_STATE.studentEmail}\n` +
+                `Stanowisko: #${APP_STATE.station}\n` +
+                `Data i godzina: ${dateStr} ${timeStr} (Czas pracy: ${mins}:${secs})\n` +
+                `Wynik: ${totalPts}/${maxPts} pkt (${pct}%) | Ocena: ${ocena} (${getFullGradeName(ocena)})\n` +
+                `Podpowiedzi: ${sum.hintsUsed}/${sum.totalHints} (-${formatPL(sum.penaltyPts)} pkt)\n` +
+                `Kod weryfikacyjny: ${codeText}\n\n` +
+                `Szczegółowe odpowiedzi ucznia:\n` +
+                qaList.map((item, i) => `${i + 1}. ${item.pytanie} -> ${item.odpowiedz}`).join('\n');
+
             const payload = {
+                action: 'submitExamWithPdfEmail',
+                sendEmailToTeacher: true,
+                sendCopyToStudent: true,
+                attachPdf: true,
                 stanowisko: `Stanowisko #${APP_STATE.station}`,
                 numerStanowiska: Number(APP_STATE.station),
                 statusStanowiska: 'ZAJĘTE',
@@ -3196,7 +3327,10 @@
                 imieINazwisko: APP_STATE.studentName,
                 klasaGrupa: APP_STATE.studentClass,
                 emailUcznia: APP_STATE.studentEmail,
+                replyTo: APP_STATE.studentEmail,
                 emailNauczyciela: APP_STATE.teacherEmail,
+                tematEmail: emailSubject,
+                trescEmail: emailPlainBody,
                 zadanie: 'Sprawdzian: Auto-ID, GS1, Etykiety, EAN-13 i WMS (Kl. 2 D)',
                 limitCzasuMinut: 38,
                 zakonczonoPoUplywieCzasu: APP_STATE.autoSubmittedByTimeout,
@@ -3218,6 +3352,7 @@
                 statusZaliczenia: pct >= 39 ? 'ZALICZONY' : 'NIEZALICZONY',
                 kodWeryfikacyjny: codeText,
                 pdfBase64: pdfBase64,
+                pdfMimeType: 'application/pdf',
                 nazwaPlikuPdf: fileName,
                 zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
                 arkuszDocelowyId: APP_STATE.sheetId,
@@ -3226,7 +3361,7 @@
                 zakladkaStanowisk: APP_STATE.stationsTab,
                 rejestrujWszystkichUczestnikow: true,
                 idUcznia: `WMS2-ST${String(APP_STATE.station).padStart(2, '0')}-${now.toISOString().slice(0,10)}`,
-                qa: collectStudentAnswersSummary()
+                qa: qaList
             };
 
             try {
@@ -3238,13 +3373,23 @@
                 });
 
                 statusBox.className = 'feedback-banner success show';
+                statusBox.style.background = '';
+                statusBox.style.border = '';
+                statusBox.style.color = '';
                 statusBox.innerHTML =
-                    `${APP_STATE.autoSubmittedByTimeout ? '⏰ Czas 38 minut upłynął — raport wygenerowany automatycznie. ' : ''}✅ Zapisano raport w <strong>Arkuszu Google</strong> oraz wysłano na adres <strong>logistyka.robert.c@gmail.com</strong> (Uczeń: <strong>${APP_STATE.studentName}</strong>, Klasa: <strong>${APP_STATE.studentClass}</strong> | Data i czas: <strong>${dateStr} ${timeStr}</strong> | Wynik: <strong>${totalPts}/${maxPts} pkt (${pct}%)</strong> | Ocena: <strong>${ocena}</strong>).` +
-                    (forceDownload ? ' Plik PDF został pobrany na komputer.' : '');
+                    `${APP_STATE.autoSubmittedByTimeout ? '⏰ Czas 38 minut upłynął — raport wygenerowany automatycznie. ' : ''}✅ Sprawdzian został zapisany w <strong>Arkuszu Google</strong> oraz wysłany z załącznikiem PDF (<strong>${fileName}</strong>) na adres <strong>${APP_STATE.teacherEmail}</strong> z adresem ucznia <strong>${APP_STATE.studentEmail}</strong>.<br>` +
+                    `<span style="font-size:12.5px;">Uczeń: <strong>${APP_STATE.studentName}</strong> (${APP_STATE.studentClass}) | Wynik: <strong>${totalPts}/${maxPts} pkt (${pct}%)</strong> | Ocena: <strong>${ocena}</strong>. ` +
+                    `Jeśli szkoła blokuje skrypty Google lub chcesz wysłać również ze swojej skrzynki pocztowej: <a href="javascript:void(0)" onclick="openMailClientFallback('${fileName}', getEffectiveScoreSummary(), '${dateStr}', '${timeStr}', '${codeText}')" style="color:#fde68a; text-decoration:underline; font-weight:700;">otwórz program pocztowy (mailto)</a>.</span>`;
             } catch (err) {
                 statusBox.className = 'feedback-banner error show';
+                statusBox.style.background = '';
+                statusBox.style.border = '';
+                statusBox.style.color = '';
                 statusBox.innerHTML =
-                    `⚠ Nie udało się połączyć z Arkuszem Google (${err.message}). Użyj przycisku <strong>„Kopiuj raport (wiersz CSV / tekst)”</strong> lub <strong>„Drukuj / Zapisz jako PDF”</strong>.`;
+                    `⚠ Brak połączenia z serwerem wysyłki (${err.message}). Plik PDF został pobrany na komputer — <a href="javascript:void(0)" onclick="openMailClientFallback('${fileName}', getEffectiveScoreSummary(), '${dateStr}', '${timeStr}', '${codeText}')" style="color:#fde68a; text-decoration:underline; font-weight:700;">kliknij tutaj, aby otworzyć e-mail do ${APP_STATE.teacherEmail}</a> i dołączyć pobrany plik <strong>${fileName}</strong>.`;
+                if (isManualEmailAction) {
+                    openMailClientFallback(fileName, sum, dateStr, timeStr, codeText);
+                }
             }
         }
 

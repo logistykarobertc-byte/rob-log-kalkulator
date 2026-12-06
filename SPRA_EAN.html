@@ -909,23 +909,33 @@
                 background: #fff !important;
             }
             .cert-box,
-            .cert-box.a4-single-page {
-                width: 196mm !important;
-                min-height: 280mm !important;
-                max-height: 280mm !important;
-                padding: 10mm 14mm !important;
+            .cert-box.a4-single-page,
+            .cert-box.pdf-export-mode {
+                width: 100% !important;
+                min-height: auto !important;
+                max-height: none !important;
+                height: auto !important;
+                overflow: visible !important;
+                padding: 10mm 12mm !important;
                 margin: 0 auto !important;
                 border: 2px solid #111827 !important;
                 box-shadow: none !important;
                 background: #fff !important;
                 color: #000 !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
-                page-break-inside: avoid !important;
+                display: block !important;
+                page-break-inside: auto !important;
+                break-inside: auto !important;
+            }
+            .cert-box > div,
+            #certFullExamAnswers > div,
+            tr,
+            .table-responsive {
                 break-inside: avoid !important;
-                page-break-after: avoid !important;
-                break-after: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            #certFullExamAnswers {
+                max-height: none !important;
+                overflow: visible !important;
             }
             .cert-box .text-secondary,
             .cert-box .lbl,
@@ -1546,7 +1556,7 @@
                     </div>
                     <span id="certStudentEmail" class="hidden">—</span>
                     <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                        Arkusz ocen: <a href="https://docs.google.com/spreadsheets/d/1oxAbgIFAY9iBgT7SYYXD_ds3kzcskJV26SGtS3R4jlw/edit?usp=sharing" target="_blank" style="color: #34d399; text-decoration: underline;">Arkusz Google (OCENY AUTO-ID / WMS)</a>
+                        Arkusz ocen: <a href="https://docs.google.com/spreadsheets/d/1Lg72Zki2165zH6DhIjFr0hh0Tmxc4DuweWkCNpd4FYo/edit?usp=sharing" target="_blank" style="color: #34d399; text-decoration: underline;">Arkusz Google (Rejestr Sprawdzian EAN/WMS)</a>
                     </div>
                 </div>
 
@@ -1657,11 +1667,11 @@
             studentClass: '2 TL',
             studentEmail: '',
             teacherEmail: 'logistyka.robert.c@gmail.com',
-            sheetId: '1oxAbgIFAY9iBgT7SYYXD_ds3kzcskJV26SGtS3R4jlw',
-            sheetUrl: 'https://docs.google.com/spreadsheets/d/1oxAbgIFAY9iBgT7SYYXD_ds3kzcskJV26SGtS3R4jlw/edit?usp=sharing',
+            sheetId: '1Lg72Zki2165zH6DhIjFr0hh0Tmxc4DuweWkCNpd4FYo',
+            sheetUrl: 'https://docs.google.com/spreadsheets/d/1Lg72Zki2165zH6DhIjFr0hh0Tmxc4DuweWkCNpd4FYo/edit?usp=sharing',
             sheetTab: 'OCENY AUTO-ID WMS',
             stationsTab: 'Rejestr Stanowisk',
-            webappUrl: 'https://script.google.com/macros/s/AKfycbxXcdQ3SPq9Z_OWeDRy1cVqtLNiuHiLwNGbHJN_tb3E8v74p5D4uyEYlp10qAsZQc5S/exec',
+            webappUrl: 'https://script.google.com/macros/s/AKfycbxIXx2i40nBo9CK8_YaOc7_oBgiVcQ2UGPq4B9tBuC1hnYa7n9PIgViaytFHPDnY3cYyA/exec',
             takenStations: new Set(),
             station: 1,
             currentStep: 0,
@@ -3145,42 +3155,238 @@
             return qa;
         }
 
+        let cachedRobotoRegularB64 = null;
+        let cachedRobotoBoldB64 = null;
+
+        async function fetchFontBase64(url) {
+            const resp = await fetch(url, { mode: 'cors' });
+            if (!resp.ok) throw new Error('Font fetch failed');
+            const buf = await resp.arrayBuffer();
+            let binary = '';
+            const bytes = new Uint8Array(buf);
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return btoa(binary);
+        }
+
+        async function ensurePolishFonts(doc) {
+            try {
+                if (!cachedRobotoRegularB64) {
+                    cachedRobotoRegularB64 = await fetchFontBase64('https://cdn.jsdelivr.net/gh/googlefonts/roboto@main/src/hinted/Roboto-Regular.ttf');
+                }
+                if (!cachedRobotoBoldB64) {
+                    cachedRobotoBoldB64 = await fetchFontBase64('https://cdn.jsdelivr.net/gh/googlefonts/roboto@main/src/hinted/Roboto-Bold.ttf');
+                }
+                doc.addFileToVFS('Roboto-Regular.ttf', cachedRobotoRegularB64);
+                doc.addFont('Roboto-Regular.ttf', 'RobotoPL', 'normal');
+                doc.addFileToVFS('Roboto-Bold.ttf', cachedRobotoBoldB64);
+                doc.addFont('Roboto-Bold.ttf', 'RobotoPL', 'bold');
+                doc.setFont('RobotoPL', 'normal');
+                return 'RobotoPL';
+            } catch (e) {
+                console.warn('Fallback to ASCII-transliterated Helvetica:', e);
+                return 'helvetica';
+            }
+        }
+
+        function sanitizePdfText(str, fontName) {
+            const s = String(str ?? '');
+            if (fontName === 'RobotoPL') return s;
+            const map = { 'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z','—':'-','–':'-','•':'*' };
+            return s.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ—–•]/g, ch => map[ch] || ch);
+        }
+
         async function buildExamPdfBlobAndBase64(fileName) {
-            if (typeof html2pdf === 'undefined') {
+            const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (typeof jsPDF !== 'undefined' ? jsPDF : null);
+            if (!JsPDFCtor) {
                 return { blob: null, base64: '' };
             }
-            const certEl = document.querySelector('#screen-6 .cert-box');
-            const answersBox = document.getElementById('certFullExamAnswers');
-            const prevMaxH = answersBox ? answersBox.style.maxHeight : '';
-            const prevOverflow = answersBox ? answersBox.style.overflowY : '';
 
-            certEl.classList.add('pdf-export-mode');
-            if (answersBox) {
-                answersBox.style.maxHeight = 'none';
-                answersBox.style.overflowY = 'visible';
-            }
+            const doc = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+            const fontName = await ensurePolishFonts(doc);
+            const T = (txt) => sanitizePdfText(txt, fontName);
 
-            try {
-                const worker = html2pdf().set({
-                    margin: [8, 8, 8, 8],
-                    filename: fileName,
-                    image: { type: 'jpeg', quality: 0.96 },
-                    html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                    pagebreak: { mode: ['css', 'legacy'] }
-                }).from(certEl);
+            const pageW = 210;
+            const pageH = 297;
+            const marginL = 14;
+            const marginR = 14;
+            const marginTop = 14;
+            const marginBottom = 16;
+            const contentW = pageW - marginL - marginR;
+            let y = marginTop;
 
-                const pdfBlob = await worker.outputPdf('blob');
-                const dataUri = await worker.outputPdf('datauristring');
-                const base64 = (dataUri && dataUri.includes('base64,')) ? dataUri.split('base64,')[1] : '';
-                return { blob: pdfBlob, base64 };
-            } finally {
-                certEl.classList.remove('pdf-export-mode');
-                if (answersBox) {
-                    answersBox.style.maxHeight = prevMaxH;
-                    answersBox.style.overflowY = prevOverflow;
+            const ensureSpace = (neededMm) => {
+                if (y + neededMm > pageH - marginBottom) {
+                    doc.addPage();
+                    y = marginTop;
                 }
+            };
+
+            const sum = getEffectiveScoreSummary();
+            const studentName = document.getElementById('certStudentName')?.textContent || APP_STATE.studentName || '—';
+            const studentClass = document.getElementById('certStudentClass')?.textContent || APP_STATE.studentClass || '—';
+            const stationTxt = document.getElementById('certStation')?.textContent || `#${APP_STATE.station}`;
+            const timeTxt = document.getElementById('certTime')?.textContent || '—';
+            const dateTimeTxt = document.getElementById('certDateTime')?.textContent || new Date().toLocaleString('pl-PL');
+            const studentEmail = APP_STATE.studentEmail || document.getElementById('certStudentEmailInput')?.value || '—';
+            const codeText = (document.getElementById('verificationCodeBox')?.textContent || '').replace('KOD WERYFIKACYJNY:', '').trim() || '—';
+
+            // Header Banner
+            doc.setFillColor(15, 23, 42);
+            doc.roundedRect(marginL, y, contentW, 24, 2.5, 2.5, 'F');
+            doc.setTextColor(245, 158, 11);
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(13.5);
+            doc.text(T('RAPORT ZALICZENIOWY — AUTO-ID, GS1, ETYKIETY I WMS'), marginL + 5, y + 9);
+            doc.setTextColor(226, 232, 240);
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(9.5);
+            doc.text(T('Procesy magazynowe • Technikum Logistyczne • Rejestr Sprawdzian EAN/WMS'), marginL + 5, y + 16.5);
+            y += 29;
+
+            // Student & Score Summary Box
+            doc.setFillColor(248, 250, 252);
+            doc.setDrawColor(203, 213, 225);
+            doc.roundedRect(marginL, y, contentW, 38, 2, 2, 'FD');
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(12);
+            doc.text(T(`Uczeń / Uczennica: ${studentName}`), marginL + 5, y + 7.5);
+
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(9.5);
+            doc.text(T(`Klasa: ${studentClass}   |   Stanowisko: ${stationTxt}   |   Czas pracy: ${timeTxt}`), marginL + 5, y + 14);
+            doc.text(T(`Data i godzina zakończenia: ${dateTimeTxt}`), marginL + 5, y + 20);
+            doc.text(T(`E-mail ucznia: ${studentEmail}   →   Odbiorca: ${APP_STATE.teacherEmail}`), marginL + 5, y + 26);
+
+            // Right badge with score & grade
+            doc.setFillColor(238, 242, 255);
+            doc.setDrawColor(99, 102, 241);
+            doc.roundedRect(pageW - marginR - 54, y + 4, 49, 29, 2, 2, 'FD');
+            doc.setTextColor(30, 58, 138);
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(15);
+            doc.text(T(`${sum.effectivePct}%  |  Ocena: ${sum.grade}`), pageW - marginR - 51, y + 14);
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(9);
+            doc.text(T(`Punkty: ${sum.netPts} / ${sum.maxPts} pkt`), pageW - marginR - 51, y + 21);
+            doc.text(T(`(${getFullGradeName(sum.grade)})`), pageW - marginR - 51, y + 27.5);
+
+            doc.setFontSize(8.5);
+            doc.setTextColor(71, 85, 105);
+            doc.text(T(`Podpowiedzi: ${sum.hintsUsed}/${sum.totalHints} (-${formatPL(sum.penaltyPts)} pkt)  |  Kod weryfikacyjny: ${codeText}`), marginL + 5, y + 33.5);
+            y += 44;
+
+            // Section 1: Breakdown Table
+            doc.setTextColor(15, 23, 42);
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(11);
+            doc.text(T('1. Wyniki szczegółowe z poszczególnych części sprawdzianu'), marginL, y);
+            y += 4;
+
+            const stepNames = [
+                'Krok 1: Znaki na opakowaniach i etykiety GS1',
+                'Krok 2: Grafiki kodów i Test wiedzy ABCD',
+                'Krok 3: Obliczenia cyfry kontrolnej EAN-13 (2 przykłady)',
+                'Krok 4: Kolejność procesów i pytania otwarte',
+                'Krok 5: Symulator WMS (kontrahent, 2 towary, dokument PZ)'
+            ];
+
+            // Table header
+            doc.setFillColor(43, 58, 103);
+            doc.rect(marginL, y, contentW, 7.5, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(9);
+            doc.text(T('Część sprawdzianu'), marginL + 3, y + 5.2);
+            doc.text(T('Punkty'), marginL + 132, y + 5.2);
+            doc.text(T('Status'), marginL + 158, y + 5.2);
+            y += 7.5;
+
+            for (let i = 1; i <= 5; i++) {
+                const s = APP_STATE.scores[i];
+                const m = APP_STATE.maxScores[i];
+                doc.setFillColor(i % 2 === 1 ? 255 : 248, i % 2 === 1 ? 255 : 250, i % 2 === 1 ? 255 : 252);
+                doc.setDrawColor(226, 232, 240);
+                doc.rect(marginL, y, contentW, 7, 'FD');
+                doc.setTextColor(15, 23, 42);
+                doc.setFont(fontName, 'normal');
+                doc.setFontSize(9);
+                doc.text(T(stepNames[i - 1]), marginL + 3, y + 4.8);
+                doc.setFont(fontName, 'bold');
+                doc.text(T(`${s} / ${m} pkt`), marginL + 132, y + 4.8);
+                doc.setTextColor(s === m ? 5 : 180, s === m ? 150 : 83, s === m ? 105 : 9);
+                doc.text(T(s === m ? '100%' : 'Zaliczono'), marginL + 158, y + 4.8);
+                y += 7;
             }
+            y += 7;
+
+            // Section 2: Full Q&A Log with automatic multi-page wrapping (zero clipping!)
+            ensureSpace(14);
+            doc.setTextColor(15, 23, 42);
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(11);
+            doc.text(T('2. Pełny zapis odpowiedzi ucznia (cały sprawdzian)'), marginL, y);
+            y += 5;
+
+            const qaList = collectStudentAnswersSummary();
+            qaList.forEach((entry, idx) => {
+                const qText = T(`${idx + 1}. ${entry.pytanie}`);
+                const aText = T(`Odpowiedź: ${entry.odpowiedz}`);
+
+                doc.setFont(fontName, 'bold');
+                doc.setFontSize(8.8);
+                const qLines = doc.splitTextToSize(qText, contentW - 6);
+
+                doc.setFont(fontName, 'normal');
+                doc.setFontSize(8.8);
+                const aLines = doc.splitTextToSize(aText, contentW - 6);
+
+                const lineH = 4.2;
+                const blockH = (qLines.length + aLines.length) * lineH + 4.5;
+
+                // Move entire Q&A block to next page if it won't fit cleanly
+                ensureSpace(blockH);
+
+                doc.setFillColor(idx % 2 === 0 ? 248 : 255, idx % 2 === 0 ? 250 : 255, idx % 2 === 0 ? 252 : 255);
+                doc.setDrawColor(226, 232, 240);
+                doc.roundedRect(marginL, y, contentW, blockH, 1.2, 1.2, 'FD');
+
+                let textY = y + 4.3;
+                doc.setTextColor(15, 23, 42);
+                doc.setFont(fontName, 'bold');
+                doc.text(qLines, marginL + 3, textY);
+                textY += qLines.length * lineH;
+
+                doc.setTextColor(30, 64, 175);
+                doc.setFont(fontName, 'normal');
+                doc.text(aLines, marginL + 3, textY);
+
+                y += blockH + 1.8;
+            });
+
+            // Page numbers footer on every page
+            const totalPages = doc.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setFont(fontName, 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(100, 116, 139);
+                doc.text(
+                    T(`Wygenerowano automatycznie • ${studentName} (${studentClass}) • Stanowisko #${APP_STATE.station}`),
+                    marginL,
+                    pageH - 7
+                );
+                doc.text(T(`Strona ${p} z ${totalPages}`), pageW - marginR - 20, pageH - 7);
+            }
+
+            const pdfBlob = doc.output('blob');
+            const dataUri = doc.output('datauristring');
+            const base64 = (dataUri && dataUri.includes('base64,')) ? dataUri.split('base64,')[1] : '';
+            return { blob: pdfBlob, base64 };
         }
 
         function triggerBlobDownload(blob, fileName) {

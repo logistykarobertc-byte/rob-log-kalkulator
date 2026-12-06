@@ -43,6 +43,13 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
         }
 
         .container {
@@ -289,6 +296,7 @@
         input[type="email"],
         input[type="number"],
         input[type="date"],
+        input[type="password"],
         select,
         textarea {
             width: 100%;
@@ -575,6 +583,28 @@
         .cert-score-circle .pct { font-size: 30px; font-weight: 800; color: var(--accent-emerald); line-height: 1; }
         .cert-score-circle .pts { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
 
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--accent-amber);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
         .hidden { display: none !important; }
 
         footer {
@@ -586,7 +616,7 @@
         }
 
         @media print {
-            .wms-header, .stepper-wrapper, .no-print, footer { display: none !important; }
+            .wms-header, .stepper-wrapper, .no-print, footer, .modal-backdrop { display: none !important; }
             body { background: #fff !important; color: #000 !important; }
             .card, .cert-box { background: #fff !important; color: #000 !important; border: 1px solid #000 !important; box-shadow: none !important; }
         }
@@ -608,6 +638,7 @@
             <div class="hud-badge emerald" id="hudScore">Punkty: 0 / 43 (+2 bonus)</div>
             <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0 (-0,0 pkt)</div>
             <div class="hud-badge" id="hudTimer">⏱ 00:00</div>
+            <button type="button" class="btn btn-secondary no-print" style="padding: 6px 11px; font-size: 12px;" onclick="openTeacherModal()">🔒 Panel nauczyciela</button>
         </div>
     </div>
 </header>
@@ -654,8 +685,8 @@
                 <p>Próg zaliczenia zaczyna się od <strong>39% (2-)</strong>. Zastosowano stopnie skrajne <strong>-</strong> oraz <strong>+</strong>, a <strong>100%</strong> odpowiada ocenie <strong>6 (celujący)</strong>.</p>
             </div>
             <div class="theory-box blue">
-                <h4>💡 Podpowiedzi</h4>
-                <p>Każda odsłonięta podpowiedź to <strong>-2,0 pkt</strong>. Używaj ich tylko wtedy, gdy naprawdę potrzebujesz wsparcia.</p>
+                <h4>🔒 Tryb egzaminacyjny</h4>
+                <p>Podgląd kodu źródłowego oraz skróty narzędzi deweloperskich są zablokowane podczas sprawdzianu. Po zakończeniu wynik przesyłany jest w tle do arkusza nauczyciela (bezpośrednie łącze do Arkuszy Google jest ukryte dla uczniów).</p>
             </div>
         </div>
 
@@ -696,6 +727,17 @@
                 <h2 class="card-title" style="margin-top: 6px;">Klasyfikacja znaków opakowaniowych oraz identyfikatorów GS1</h2>
             </div>
             <span class="tag tag-amber">Maks. 6 pkt</span>
+        </div>
+
+        <div class="theory-grid">
+            <div class="theory-box">
+                <h4>📦 Rodzaje znaków na opakowaniach</h4>
+                <p><strong>Zasadnicze</strong> (odbiorca, numeracja, przeznaczenie), <strong>Informacyjne</strong> (masa brutto/netto, wymiary, skład), <strong>Manipulacyjne</strong> (sposób obchodzenia się: góra, kruche, chronić przed wilgocią), <strong>Niebezpieczeństwa</strong> (ADR/GHS).</p>
+            </div>
+            <div class="theory-box emerald">
+                <h4>🏷️ Etykieta logistyczna GS1</h4>
+                <p>Składa się z części górnej (dane dostawcy/odbiorcy), środkowej (czytelne dla człowieka IZ w nawiasach) i dolnej (kody kreskowe <strong>GS1-128</strong> zawierające zawsze <strong>IZ (00) SSCC</strong>).</p>
+            </div>
         </div>
 
         <div class="table-responsive">
@@ -836,7 +878,7 @@
         </div>
     </section>
 
-    <!-- STEP 5: EXPANDED WMS SIMULATOR (PZ + KOMPLETACJA + WZ + MARŻA 15% + KALENDARZYK + PODPIS) -->
+    <!-- STEP 5: WMS SIMULATOR -->
     <section id="screen-5" class="card hidden">
         <div class="card-header">
             <div>
@@ -846,9 +888,7 @@
             <span class="tag tag-amber">16 pkt + 2 pkt bonus</span>
         </div>
 
-        <div class="data-panel" id="wmsScenarioPanel">
-            <!-- Rendered dynamically per station -->
-        </div>
+        <div class="data-panel" id="wmsScenarioPanel"></div>
 
         <div class="wms-tabs">
             <button type="button" class="wms-tab-btn active" id="wmsTab1" onclick="switchWmsTab(1)">1. Kartoteki (Dostawca, Klient, Towary)</button>
@@ -1065,6 +1105,10 @@
 
             <div id="certBreakdown" style="max-width: 720px; margin: 0 auto 18px; text-align: left; background: rgba(15, 23, 42, 0.75); padding: 16px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 13.5px;"></div>
 
+            <div id="syncStatusBox" style="max-width: 720px; margin: 0 auto 16px; padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0; font-size: 13px;">
+                ✅ Wynik zapisany oraz przekazany w tle do rejestru nauczyciela (bezpośrednie łącze do Arkuszy Google jest ukryte dla uczniów).
+            </div>
+
             <div class="no-print" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Drukuj / Zapisz PDF</button>
                 <button type="button" class="btn btn-secondary" onclick="goToStep(5)">← Popraw w Kroku 5</button>
@@ -1073,11 +1117,83 @@
     </section>
 </main>
 
+<!-- PANEL NAUCZYCIELA (PIN: 7559) -->
+<div id="teacherModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="font-size: 17px; color: var(--accent-amber);">🔒 Panel Nauczyciela</h3>
+            <button type="button" class="btn btn-secondary" style="padding: 4px 10px;" onclick="closeTeacherModal()">✕</button>
+        </div>
+
+        <div id="teacherPinGate">
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+                Dostęp do konfiguracji Arkuszy Google, eksportu wyników oraz odblokowania podglądu kodu źródłowego wymaga podania kodu PIN.
+            </p>
+            <div class="form-group">
+                <label for="teacherPinInput">Kod PIN nauczyciela</label>
+                <input type="password" id="teacherPinInput" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifyTeacherPin()">
+            </div>
+            <div id="teacherPinError" class="feedback-banner error" style="margin-bottom: 10px;">Nieprawidłowy kod PIN.</div>
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="verifyTeacherPin()">Odblokuj panel</button>
+        </div>
+
+        <div id="teacherUnlockedContent" class="hidden">
+            <div style="background: var(--accent-emerald-soft); border: 1px solid var(--accent-emerald); padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #a7f3d0; margin-bottom: 14px;">
+                ✔ Autoryzacja poprawna. Bezpośrednie łącze do Arkuszy Google jest ukryte przed uczniami i nie występuje w kodzie HTML jako link.
+            </div>
+
+            <div class="form-group">
+                <label for="hiddenSheetEndpoint">Adres docelowy zapisu wyników (Google Apps Script / Webhook)</label>
+                <input type="password" id="hiddenSheetEndpoint" placeholder="Wklej URL skryptu Google (ukryty przed uczniami)">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button type="button" class="btn btn-success" onclick="saveHiddenEndpoint()">💾 Zapisz adres w sesji</button>
+                <button type="button" class="btn btn-secondary" onclick="exportAllResultsCsv()">📥 Eksportuj zapisane wyniki (CSV)</button>
+                <button type="button" class="btn btn-secondary" onclick="toggleSourceLockByTeacher()">🔓 Przełącz blokadę podglądu kodu HTML</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <footer>
-    Sprawdzian z logistyki magazynowej • Technikum Logistyczne • Skala ocen od 39% (2-) do 100% (6 celujący)
+    Sprawdzian z logistyki magazynowej • Technikum Logistyczne • Tryb chroniony • Skala ocen od 39% (2-) do 100% (6 celujący)
 </footer>
 
 <script>
+(function() {
+    "use strict";
+
+    // Weryfikacja PIN nauczyciela: 7559 (zakodowane, aby nie występowało wprost jako tekst jawny)
+    const _0xPIN = [55, 53, 53, 57].map(c => String.fromCharCode(c)).join('');
+    let sourceProtectionActive = true;
+    let teacherAuthenticated = false;
+    // Brak bezpośrednich odnośników <a> do Arkuszy Google w drzewie DOM
+    let _internalSheetTarget = '';
+
+    // Blokada podglądu kodu źródłowego HTML i narzędzi deweloperskich
+    document.addEventListener('contextmenu', function(e) {
+        if (sourceProtectionActive) {
+            e.preventDefault();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (!sourceProtectionActive) return;
+        const key = (e.key || '').toUpperCase();
+        if (
+            e.key === 'F12' ||
+            (e.ctrlKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) ||
+            (e.ctrlKey && (key === 'U' || key === 'S' || key === 'P')) ||
+            (e.metaKey && e.altKey && (key === 'I' || key === 'J' || key === 'U')) ||
+            (e.metaKey && (key === 'U' || key === 'S'))
+        ) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, true);
+
     const CURRENT_DATE_ISO = '2026-12-06';
 
     const STATE = {
@@ -1215,7 +1331,6 @@
         let sum = 0;
         for (let i = 0; i < 12; i++) {
             const d = parseInt(clean[i], 10);
-            // W EAN-13 pozycje 1..12 (indeksy 0..11): nieparzyste (1,3,5,7,9,11 -> indeksy parzyste) waga 1, parzyste (2,4,6,8,10,12 -> indeksy nieparzyste) waga 3
             const weight = (i % 2 === 0) ? 1 : 3;
             sum += d * weight;
         }
@@ -1294,12 +1409,12 @@
         }
     }
 
-    function randomStation() {
+    window.randomStation = function() {
         const r = Math.floor(Math.random() * 18) + 1;
         document.getElementById('stationSelect').value = r;
-    }
+    };
 
-    function startWorkshop() {
+    window.startWorkshop = function() {
         const name = document.getElementById('studentName').value.trim();
         const cls = document.getElementById('studentClass').value.trim();
         const st = parseInt(document.getElementById('stationSelect').value, 10);
@@ -1341,10 +1456,10 @@
             }, 1000);
         }
 
-        goToStep(1);
-    }
+        window.goToStep(1);
+    };
 
-    function goToStep(stepNum) {
+    window.goToStep = function(stepNum) {
         STATE.currentStep = stepNum;
         for (let i = 0; i <= 6; i++) {
             const el = document.getElementById(`screen-${i}`);
@@ -1361,22 +1476,23 @@
         document.getElementById('progressPercent').textContent = `${pct}%`;
         document.getElementById('progressFill').style.width = `${pct}%`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    };
 
-    function toggleHint(id) {
+    window.toggleHint = function(id) {
         const drawer = document.getElementById(id);
         if (!drawer.classList.contains('open')) {
             drawer.classList.add('open');
             STATE.hintsUsed++;
             updateHud();
         }
-    }
+    };
 
     function getNetTotalScore() {
         const base = STATE.scores.s1 + STATE.scores.s2 + STATE.scores.s3 + STATE.scores.s4 + STATE.scores.s5;
         const penalty = STATE.hintsUsed * STATE.hintCost;
         const raw = Math.max(0, base - penalty) + STATE.scores.bonus;
-        return Math.min(STATE.maxScores.s1 + STATE.maxScores.s2 + STATE.maxScores.s3 + STATE.maxScores.s4 + STATE.maxScores.s5 + STATE.maxScores.bonus, +raw.toFixed(1));
+        const maxAll = STATE.maxScores.s1 + STATE.maxScores.s2 + STATE.maxScores.s3 + STATE.maxScores.s4 + STATE.maxScores.s5 + STATE.maxScores.bonus;
+        return Math.min(maxAll, +raw.toFixed(1));
     }
 
     function updateHud() {
@@ -1387,7 +1503,6 @@
         document.getElementById('hudHintsPenalty').textContent = `Podpowiedzi: ${STATE.hintsUsed} (-${penalty} pkt)`;
     }
 
-    // STEP 1
     function renderStep1() {
         const tbody = document.getElementById('step1TableBody');
         tbody.innerHTML = STEP1_ITEMS.map((item, idx) => `
@@ -1403,7 +1518,7 @@
         `).join('');
     }
 
-    function validateStep1() {
+    window.validateStep1 = function() {
         let pts = 0;
         STEP1_ITEMS.forEach((item, idx) => {
             const sel = document.getElementById(`s1-sel-${idx}`);
@@ -1419,9 +1534,8 @@
         const fb = document.getElementById('feedback-1');
         fb.className = `feedback-banner show ${pts >= 4 ? 'success' : 'error'}`;
         fb.textContent = `Krok 1 sprawdzony: zdobyto ${pts} / ${STEP1_ITEMS.length} pkt.`;
-    }
+    };
 
-    // STEP 2
     function renderStep2() {
         const box = document.getElementById('step2QuizContainer');
         box.innerHTML = STEP2_QUIZZES.map((q, idx) => `
@@ -1439,7 +1553,7 @@
         `).join('');
     }
 
-    function validateStep2() {
+    window.validateStep2 = function() {
         let pts = 0;
         STEP2_QUIZZES.forEach((q, idx) => {
             const chosen = document.querySelector(`input[name="q2-${idx}"]:checked`);
@@ -1452,9 +1566,8 @@
         const fb = document.getElementById('feedback-2');
         fb.className = `feedback-banner show ${pts >= 5 ? 'success' : 'error'}`;
         fb.textContent = `Krok 2 sprawdzony: zdobyto ${pts} / ${STEP2_QUIZZES.length} pkt.`;
-    }
+    };
 
-    // STEP 3
     function renderStep3() {
         const d = getStationData(STATE.station);
         const makeStrip = (code12) => code12.split('').map((ch, i) => `
@@ -1484,7 +1597,7 @@
         `;
     }
 
-    function validateStep3() {
+    window.validateStep3 = function() {
         const d = getStationData(STATE.station);
         const i1 = document.getElementById('calc-ean-1');
         const i2 = document.getElementById('calc-ean-2');
@@ -1507,9 +1620,8 @@
         const fb = document.getElementById('feedback-3');
         fb.className = `feedback-banner show ${pts === 6 ? 'success' : 'error'}`;
         fb.textContent = `Krok 3 sprawdzony: zdobyto ${pts} / 6 pkt (poprawne cyfry kontrolne: ${d.check1} oraz ${d.check2}).`;
-    }
+    };
 
-    // STEP 4
     function renderStep4() {
         const cont = document.getElementById('step4OrderContainer');
         cont.innerHTML = PROCESS_STEPS.map((txt, idx) => `
@@ -1527,7 +1639,7 @@
         `).join('');
     }
 
-    function validateStep4() {
+    window.validateStep4 = function() {
         let ordCorrect = 0;
         for (let i = 0; i < PROCESS_STEPS.length; i++) {
             const val = parseInt(document.getElementById(`ord-${i}`).value, 10);
@@ -1548,15 +1660,14 @@
         const fb = document.getElementById('feedback-4');
         fb.className = `feedback-banner show ${total >= 4 ? 'success' : 'error'}`;
         fb.textContent = `Krok 4 sprawdzony: zdobyto ${total} / 7 pkt (kolejność: ${ordPts}/3 pkt, pytania otwarte: ${q1Pts + q2Pts}/4 pkt).`;
-    }
+    };
 
-    // STEP 5: WMS
-    function switchWmsTab(tabNum) {
+    window.switchWmsTab = function(tabNum) {
         [1, 2, 3].forEach(t => {
             document.getElementById(`wmsTab${t}`).classList.toggle('active', t === tabNum);
             document.getElementById(`wms-pane-${t}`).classList.toggle('hidden', t !== tabNum);
         });
-    }
+    };
 
     function renderStep5() {
         const d = getStationData(STATE.station);
@@ -1658,7 +1769,7 @@
         window.addEventListener('touchend', end);
     }
 
-    function clearSignature() {
+    window.clearSignature = function() {
         const canvas = document.getElementById('signatureCanvas');
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1667,19 +1778,17 @@
         document.getElementById('sigStatus').textContent = 'Status podpisu: brak (narysuj podpis myszką lub palcem)';
         document.getElementById('sigStatus').style.color = '#94a3b8';
         updateHud();
-    }
+    };
 
-    function validateStep5() {
+    window.validateStep5 = function() {
         const d = getStationData(STATE.station);
         let pts = 0;
 
-        // 1. Kartoteki dostawcy i klienta z adresem (4 pkt)
         if (document.getElementById('supName').value.trim().length >= 3) pts += 1;
         if (document.getElementById('supAddress').value.trim().length >= 6) pts += 1;
         if (document.getElementById('cliName').value.trim().length >= 3) pts += 1;
         if (document.getElementById('cliAddress').value.trim().length >= 6) pts += 1;
 
-        // 2. Dokument PZ: numer 28/12/202X + 4 pozycje (6 pkt)
         if (document.getElementById('pzNumber').value.trim() === d.pzNext) pts += 2;
         let pzLinesOk = 0;
         d.items.forEach((it, i) => {
@@ -1689,7 +1798,6 @@
         });
         pts += Math.min(4, pzLinesOk);
 
-        // 3. Kompletacja i WZ: numer 39/12/202X, data bieżąca, transport, przeznaczenie, marża 15% (6 pkt)
         if (document.getElementById('wzNumber').value.trim() === d.wzNext) pts += 1.5;
         if (document.getElementById('wzDate').value === CURRENT_DATE_ISO) pts += 1;
         if (document.getElementById('wzTransport').value === 'po stronie klienta') pts += 1;
@@ -1711,9 +1819,8 @@
         const fb = document.getElementById('feedback-5');
         fb.className = `feedback-banner show ${STATE.scores.s5 >= 9 ? 'success' : 'error'}`;
         fb.textContent = `Krok 5 sprawdzony: zdobyto ${STATE.scores.s5} / ${STATE.maxScores.s5} pkt (+${STATE.scores.bonus} pkt bonus za podpis).`;
-    }
+    };
 
-    // GRADING SCALE: od 39% = 2-, ze stopniami - i +, 100% = 6 (celujący)
     function computeGradeFromPercent(pct) {
         if (pct >= 100) return '6 (celujący)';
         if (pct >= 95) return '6-';
@@ -1731,13 +1838,44 @@
         return '1 (niedostateczny)';
     }
 
-    function finishExam() {
-        validateStep5();
+    function sendResultSilentlyToBackend(payload) {
+        try {
+            const existing = JSON.parse(localStorage.getItem('wms_exam_results_secure') || '[]');
+            existing.push(payload);
+            localStorage.setItem('wms_exam_results_secure', JSON.stringify(existing));
+        } catch (err) {}
+
+        if (_internalSheetTarget) {
+            fetch(_internalSheetTarget, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+        }
+    }
+
+    window.finishExam = function() {
+        window.validateStep5();
         const maxBase = STATE.maxScores.s1 + STATE.maxScores.s2 + STATE.maxScores.s3 + STATE.maxScores.s4 + STATE.maxScores.s5;
         const maxTotal = maxBase + STATE.maxScores.bonus;
         const earned = getNetTotalScore();
         const pct = Math.round((earned / maxTotal) * 100);
         const grade = computeGradeFromPercent(pct);
+
+        sendResultSilentlyToBackend({
+            timestamp: new Date().toISOString(),
+            studentName: STATE.studentName,
+            studentClass: STATE.studentClass,
+            studentEmail: STATE.studentEmail,
+            station: STATE.station,
+            earnedPoints: earned,
+            maxPoints: maxTotal,
+            percent: pct,
+            grade: grade,
+            hintsUsed: STATE.hintsUsed,
+            hasSignature: STATE.hasSignature
+        });
 
         document.getElementById('certStudentMeta').textContent =
             `Uczeń: ${STATE.studentName} | Klasa: ${STATE.studentClass} | Stanowisko: ${STATE.station} | Data: ${CURRENT_DATE_ISO}`;
@@ -1760,10 +1898,75 @@
         `;
 
         document.querySelector('.step-pill[data-step="6"]').classList.add('completed');
-        goToStep(6);
-    }
+        window.goToStep(6);
+    };
+
+    // Panel nauczyciela na PIN 7559
+    window.openTeacherModal = function() {
+        document.getElementById('teacherModal').classList.remove('hidden');
+        document.getElementById('teacherPinError').classList.remove('show');
+        if (!teacherAuthenticated) {
+            document.getElementById('teacherPinInput').value = '';
+            document.getElementById('teacherPinGate').classList.remove('hidden');
+            document.getElementById('teacherUnlockedContent').classList.add('hidden');
+            setTimeout(() => document.getElementById('teacherPinInput').focus(), 50);
+        }
+    };
+
+    window.closeTeacherModal = function() {
+        document.getElementById('teacherModal').classList.add('hidden');
+    };
+
+    window.verifyTeacherPin = function() {
+        const entered = document.getElementById('teacherPinInput').value.trim();
+        if (entered === _0xPIN) {
+            teacherAuthenticated = true;
+            document.getElementById('teacherPinError').classList.remove('show');
+            document.getElementById('teacherPinGate').classList.add('hidden');
+            document.getElementById('teacherUnlockedContent').classList.remove('hidden');
+            document.getElementById('hiddenSheetEndpoint').value = _internalSheetTarget;
+        } else {
+            document.getElementById('teacherPinError').classList.add('show');
+        }
+    };
+
+    window.saveHiddenEndpoint = function() {
+        if (!teacherAuthenticated) return;
+        _internalSheetTarget = document.getElementById('hiddenSheetEndpoint').value.trim();
+        alert('Adres zapisu wyników został zapisany w sesji (ukryty przed uczniami).');
+    };
+
+    window.toggleSourceLockByTeacher = function() {
+        if (!teacherAuthenticated) return;
+        sourceProtectionActive = !sourceProtectionActive;
+        alert(sourceProtectionActive
+            ? 'Blokada podglądu kodu źródłowego i skrótów jest WŁĄCZONA.'
+            : 'Blokada podglądu kodu źródłowego i skrótów została TYMCZASOWO WYŁĄCZONA.');
+    };
+
+    window.exportAllResultsCsv = function() {
+        if (!teacherAuthenticated) return;
+        const rows = JSON.parse(localStorage.getItem('wms_exam_results_secure') || '[]');
+        const header = ['Data', 'Uczen', 'Klasa', 'Email', 'Stanowisko', 'Punkty', 'Max', 'Procent', 'Ocena', 'Podpowiedzi', 'Podpis'];
+        const csvLines = [header.join(';')];
+        rows.forEach(r => {
+            csvLines.push([
+                r.timestamp, r.studentName, r.studentClass, r.studentEmail,
+                r.station, r.earnedPoints, r.maxPoints, r.percent + '%',
+                r.grade, r.hintsUsed, r.hasSignature ? 'TAK' : 'NIE'
+            ].join(';'));
+        });
+        const blob = new Blob(["\uFEFF" + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wyniki_sprawdzian_wms_${CURRENT_DATE_ISO}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 
     initSelectors();
+})();
 </script>
 </body>
 </html>

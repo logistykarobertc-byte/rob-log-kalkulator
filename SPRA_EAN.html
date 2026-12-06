@@ -947,7 +947,7 @@
             }
         }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 
@@ -3172,23 +3172,37 @@
         }
 
         async function ensurePolishFonts(doc) {
-            try {
-                if (!cachedRobotoRegularB64) {
-                    cachedRobotoRegularB64 = await fetchFontBase64('https://cdn.jsdelivr.net/gh/googlefonts/roboto@main/src/hinted/Roboto-Regular.ttf');
+            const fontUrls = [
+                {
+                    reg: 'https://cdn.jsdelivr.net/gh/googlefonts/roboto@main/src/hinted/Roboto-Regular.ttf',
+                    bold: 'https://cdn.jsdelivr.net/gh/googlefonts/roboto@main/src/hinted/Roboto-Bold.ttf'
+                },
+                {
+                    reg: 'https://raw.githubusercontent.com/googlefonts/roboto/main/src/hinted/Roboto-Regular.ttf',
+                    bold: 'https://raw.githubusercontent.com/googlefonts/roboto/main/src/hinted/Roboto-Bold.ttf'
                 }
-                if (!cachedRobotoBoldB64) {
-                    cachedRobotoBoldB64 = await fetchFontBase64('https://cdn.jsdelivr.net/gh/googlefonts/roboto@main/src/hinted/Roboto-Bold.ttf');
+            ];
+            for (const pair of fontUrls) {
+                try {
+                    if (!cachedRobotoRegularB64) {
+                        cachedRobotoRegularB64 = await fetchFontBase64(pair.reg);
+                    }
+                    if (!cachedRobotoBoldB64) {
+                        cachedRobotoBoldB64 = await fetchFontBase64(pair.bold);
+                    }
+                    if (cachedRobotoRegularB64 && cachedRobotoBoldB64) {
+                        doc.addFileToVFS('Roboto-Regular.ttf', cachedRobotoRegularB64);
+                        doc.addFont('Roboto-Regular.ttf', 'RobotoPL', 'normal');
+                        doc.addFileToVFS('Roboto-Bold.ttf', cachedRobotoBoldB64);
+                        doc.addFont('Roboto-Bold.ttf', 'RobotoPL', 'bold');
+                        doc.setFont('RobotoPL', 'normal');
+                        return 'RobotoPL';
+                    }
+                } catch (_) {
+                    // Try next mirror or fallback
                 }
-                doc.addFileToVFS('Roboto-Regular.ttf', cachedRobotoRegularB64);
-                doc.addFont('Roboto-Regular.ttf', 'RobotoPL', 'normal');
-                doc.addFileToVFS('Roboto-Bold.ttf', cachedRobotoBoldB64);
-                doc.addFont('Roboto-Bold.ttf', 'RobotoPL', 'bold');
-                doc.setFont('RobotoPL', 'normal');
-                return 'RobotoPL';
-            } catch (e) {
-                console.warn('Fallback to ASCII-transliterated Helvetica:', e);
-                return 'helvetica';
             }
+            return 'helvetica';
         }
 
         function sanitizePdfText(str, fontName) {
@@ -3198,10 +3212,116 @@
             return s.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ—–•]/g, ch => map[ch] || ch);
         }
 
+        function buildMinimalFallbackPdf(lines) {
+            const esc = (t) => String(t).replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ—–•]/g, ch => ({
+                'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z',
+                'Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z',
+                '—':'-','–':'-','•':'*'
+            }[ch] || ch)).replace(/\/g, '\\').replace(/\(/g, '\(').replace(/\)/g, '\)');
+
+            const perPage = 46;
+            const pages = [];
+            for (let i = 0; i < lines.length; i += perPage) {
+                pages.push(lines.slice(i, i + perPage));
+            }
+            if (pages.length === 0) pages.push(['Raport ze sprawdzianu']);
+
+            const objects = [];
+            const fontObjNum = 3;
+            const pageObjNums = [];
+            const contentObjNums = [];
+
+            let nextId = 4;
+            for (let p = 0; p < pages.length; p++) {
+                pageObjNums.push(nextId++);
+                contentObjNums.push(nextId++);
+            }
+
+            objects.push('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj');
+            objects.push(`2 0 obj << /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >> endobj`);
+            objects.push(`${fontObjNum} 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj`);
+
+            for (let p = 0; p < pages.length; p++) {
+                const pId = pageObjNums[p];
+                const cId = contentObjNums[p];
+                let stream = 'BT
+/F1 10 Tf
+40 800 Td
+15 TL
+';
+                pages[p].forEach((ln, idx) => {
+                    stream += idx === 0 ? `(${esc(ln)}) Tj
+` : `T* (${esc(ln)}) Tj
+`;
+                });
+                stream += 'ET';
+                objects.push(`${pId} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontObjNum} 0 R >> >> /Contents ${cId} 0 R >> endobj`);
+                objects.push(`${cId} 0 obj << /Length ${stream.length} >> stream
+${stream}
+endstream endobj`);
+            }
+
+            let pdfStr = '%PDF-1.4
+';
+            const offsets = [0];
+            for (const obj of objects) {
+                offsets.push(pdfStr.length);
+                pdfStr += obj + '
+';
+            }
+            const xrefPos = pdfStr.length;
+            pdfStr += `xref
+0 ${objects.length + 1}
+0000000000 65535 f 
+`;
+            for (let i = 1; i <= objects.length; i++) {
+                pdfStr += `${String(offsets[i]).padStart(10, '0')} 00000 n 
+`;
+            }
+            pdfStr += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>
+startxref
+${xrefPos}
+%%EOF`;
+
+            const bytes = new Uint8Array(pdfStr.length);
+            for (let i = 0; i < pdfStr.length; i++) {
+                bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+            }
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            }
+            return {
+                blob: new Blob([bytes], { type: 'application/pdf' }),
+                base64: btoa(bin)
+            };
+        }
+
         async function buildExamPdfBlobAndBase64(fileName) {
+            const sum = getEffectiveScoreSummary();
+            const studentName = document.getElementById('certStudentName')?.textContent || APP_STATE.studentName || '—';
+            const studentClass = document.getElementById('certStudentClass')?.textContent || APP_STATE.studentClass || '—';
+            const stationTxt = document.getElementById('certStation')?.textContent || `#${APP_STATE.station}`;
+            const timeTxt = document.getElementById('certTime')?.textContent || '—';
+            const dateTimeTxt = document.getElementById('certDateTime')?.textContent || new Date().toLocaleString('pl-PL');
+            const studentEmail = APP_STATE.studentEmail || document.getElementById('certStudentEmailInput')?.value || '—';
+            const codeText = (document.getElementById('verificationCodeBox')?.textContent || '').replace('KOD WERYFIKACYJNY:', '').trim() || '—';
+            const qaList = collectStudentAnswersSummary();
+
             const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (typeof jsPDF !== 'undefined' ? jsPDF : null);
             if (!JsPDFCtor) {
-                return { blob: null, base64: '' };
+                const flatLines = [
+                    'RAPORT ZALICZENIOWY — AUTO-ID, GS1, ETYKIETY I WMS',
+                    `Uczen: ${studentName} | Klasa: ${studentClass} | Stanowisko: ${stationTxt} | Czas: ${timeTxt}`,
+                    `Data i godzina: ${dateTimeTxt} | Wynik: ${sum.netPts}/${sum.maxPts} pkt (${sum.effectivePct}%) | Ocena: ${sum.grade}`,
+                    `Kod weryfikacyjny: ${codeText}`,
+                    '------------------------------------------------------------'
+                ];
+                qaList.forEach((entry, idx) => {
+                    flatLines.push(`${idx + 1}. ${entry.pytanie}`);
+                    flatLines.push(`   Odpowiedz: ${entry.odpowiedz}`);
+                });
+                return buildMinimalFallbackPdf(flatLines);
             }
 
             const doc = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
@@ -3223,15 +3343,6 @@
                     y = marginTop;
                 }
             };
-
-            const sum = getEffectiveScoreSummary();
-            const studentName = document.getElementById('certStudentName')?.textContent || APP_STATE.studentName || '—';
-            const studentClass = document.getElementById('certStudentClass')?.textContent || APP_STATE.studentClass || '—';
-            const stationTxt = document.getElementById('certStation')?.textContent || `#${APP_STATE.station}`;
-            const timeTxt = document.getElementById('certTime')?.textContent || '—';
-            const dateTimeTxt = document.getElementById('certDateTime')?.textContent || new Date().toLocaleString('pl-PL');
-            const studentEmail = APP_STATE.studentEmail || document.getElementById('certStudentEmailInput')?.value || '—';
-            const codeText = (document.getElementById('verificationCodeBox')?.textContent || '').replace('KOD WERYFIKACYJNY:', '').trim() || '—';
 
             // Header Banner
             doc.setFillColor(15, 23, 42);
@@ -3332,7 +3443,6 @@
             doc.text(T('2. Pełny zapis odpowiedzi ucznia (cały sprawdzian)'), marginL, y);
             y += 5;
 
-            const qaList = collectStudentAnswersSummary();
             qaList.forEach((entry, idx) => {
                 const qText = T(`${idx + 1}. ${entry.pytanie}`);
                 const aText = T(`Odpowiedź: ${entry.odpowiedz}`);

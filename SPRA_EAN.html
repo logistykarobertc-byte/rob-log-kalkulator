@@ -1221,12 +1221,12 @@
             </div>
         </section>
 
-        <!-- ==================== STEP 4: ORDERING & IMPROVED OPEN QUESTIONS ==================== -->
+        <!-- ==================== STEP 4: ORDERING & OPEN QUESTIONS ==================== -->
         <section id="screen-4" class="card hidden">
             <div class="card-header">
                 <div>
                     <span class="tag tag-blue">Krok 4 z 5 • Kolejność procesów i pytania otwarte</span>
-                    <h2 class="card-title" style="margin-top: 6px;">Uporządkowanie procedur Auto-ID / WMS oraz poprawione pytania otwarte</h2>
+                    <h2 class="card-title" style="margin-top: 6px;">Uporządkowanie procedur Auto-ID / WMS oraz pytania otwarte</h2>
                 </div>
                 <span class="tag tag-amber">Maks. 6 pkt</span>
             </div>
@@ -1235,60 +1235,45 @@
             <div class="data-panel" style="border-color: rgba(59, 130, 246, 0.4);">
                 <h3 style="color: #60a5fa;">🔄 Zadanie 4A. Ustal prawidłową kolejność czynności przyjęcia towaru w systemie WMS z użyciem Auto-ID (2 pkt)</h3>
                 <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
-                    Przypisz numery etapów od <strong>1 do 5</strong> zgodnie z logicznym przebiegiem procesu przyjęcia dostawy do magazynu wyposażonego w system WMS i kolektory danych:
+                    Przypisz numery etapów od <strong>1 do 5</strong> zgodnie z przebiegiem procesu przyjęcia dostawy do magazynu wyposażonego w system WMS i kolektory danych:
                 </p>
                 <div id="processOrderContainer">
                     <!-- Rendered by JS -->
                 </div>
             </div>
 
-            <!-- Part 4B: Improved Open Question 1 -->
+            <!-- Part 4B: Open Question 1 -->
             <div class="wms-panel-box">
-                <h3 style="font-size: 15.5px; color: var(--accent-amber); margin-bottom: 8px;">✍ Zadanie 4B (Poprawione). Porównanie RFID i kodów kreskowych 1D w logistyce magazynowej (2 pkt)</h3>
+                <h3 style="font-size: 15.5px; color: var(--accent-amber); margin-bottom: 8px;">✍ Zadanie 4B. Porównanie technologii RFID i kodów kreskowych 1D w logistyce magazynowej (2 pkt)</h3>
                 <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
-                    Napisz zwięzłą, pełną odpowiedź zawierającą <strong>trzy konkretne elementy</strong>:
+                    Wpisz zwięzłą, pełną odpowiedź:
                 </p>
                 <ul style="font-size: 13px; color: var(--text-secondary); margin: 0 0 10px 18px;">
-                    <li><strong>1. Zaleta RFID:</strong> np. odczyt bez konieczności bezpośredniej widoczności optycznej (<em>line-of-sight</em>) lub jednoczesny odczyt wielu tagów na palecie,</li>
-                    <li><strong>2. Druga zaleta RFID lub zastosowanie:</strong> np. możliwość zapisu/aktualizacji danych w pamięci tagu lub szybsza inwentaryzacja/bramka magazynowa,</li>
-                    <li><strong>3. Ograniczenie/wada RFID:</strong> np. zakłócenia fal radiowych przez <strong>metal lub ciecze/wodę</strong> albo wyższy koszt tagów i infrastruktury.</li>
+                    <li><strong>1.</strong> Podaj dwie zalety stosowania technologii RFID w logistyce magazynowej.</li>
+                    <li><strong>2.</strong> Wskaż jedno ograniczenie lub wadę stosowania RFID.</li>
                 </ul>
-                <textarea id="openQ1" rows="4" placeholder="Przykład poprawnej odpowiedzi: Technologia RFID umożliwia odczyt wielu etykiet jednocześnie bez bezpośredniej widoczności optycznej i pozwala na zapis danych, jednak fale radiowe mogą być zakłócane przez metal lub ciecze, a system jest droższy od kodów 1D."></textarea>
+                <textarea id="openQ1" rows="4" onpaste="return false;" ondrop="return false;" autocomplete="off" spellcheck="false"></textarea>
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
                     <span id="openQ1Counter">Liczba znaków: 0 / min. 45</span>
-                    <span>Kryteria: zaleta RFID + czynnik zakłócający / koszt</span>
-                </div>
-                <div class="rubric-box">
-                    <strong>Punktacja 4B:</strong> <strong>2 pkt</strong> — podano co najmniej jedną zaletę RFID (np. brak widoczności optycznej / odczyt wielu tagów / zapis danych) oraz czynnik ograniczający (metal, ciecze/woda lub koszt); <strong>1 pkt</strong> — odpowiedź ogólna lub niepełna (brak zalety albo brak ograniczenia).
+                    <span>Zadanie otwarte (2 pkt)</span>
                 </div>
             </div>
 
-            <!-- Part 4C: Improved Open Question 2 -->
+            <!-- Part 4C: Open Question 2 (inny zestaw pytań, m.in. urządzenia do odczytu kodów na opakowaniach — wymień dwa) -->
             <div class="wms-panel-box">
-                <h3 style="font-size: 15.5px; color: var(--accent-amber); margin-bottom: 8px;">✍ Zadanie 4C (Poprawione). Dobór drukarki (TT vs DT) oraz różnica między kodem EPC a numerem GTIN (2 pkt)</h3>
+                <h3 id="openQ2Title" style="font-size: 15.5px; color: var(--accent-amber); margin-bottom: 8px;">✍ Zadanie 4C. Urządzenia Auto-ID oraz identyfikacja w magazynie (2 pkt)</h3>
                 <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
-                    Odpowiedz na <strong>dwa pytania w jednym ujęciu</strong>:
+                    Odpowiedz na oba pytania przydzielonego zestawu:
                 </p>
-                <ul style="font-size: 13px; color: var(--text-secondary); margin: 0 0 10px 18px;">
-                    <li><strong>1. Drukarka termotransferowa (TT) vs termiczna (DT):</strong> kiedy w magazynie wybieramy drukarkę <strong>TT</strong> (z kalką/taśmą barwiącą) zamiast <strong>DT</strong>?</li>
-                    <li><strong>2. EPC vs GTIN:</strong> czym różni się identyfikacja <strong>EPC</strong> od numeru <strong>GTIN</strong> (rodzaj produktu vs konkretny egzemplarz/jednostka)?</li>
+                <ul id="openQ2PromptsList" style="font-size: 13px; color: var(--text-secondary); margin: 0 0 10px 18px;">
+                    <li><strong>1.</strong> Jak nazywają się urządzenia do odczytu kodów na opakowaniach? Wymień dwa.</li>
+                    <li><strong>2.</strong> Kiedy w magazynie wybiera się drukarkę termotransferową (TT) zamiast termicznej (DT)?</li>
                 </ul>
-                <textarea id="openQ2" rows="4" placeholder="Przykład poprawnej odpowiedzi: Drukarkę termotransferową (TT) stosujemy, gdy etykieta musi być trwała i odporna na wilgoć, światło lub ścieranie. GTIN identyfikuje typ/rodzaj produktu, a EPC pozwala zidentyfikować konkretny egzemplarz lub paletę."></textarea>
+                <textarea id="openQ2" rows="4" onpaste="return false;" ondrop="return false;" autocomplete="off" spellcheck="false"></textarea>
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
                     <span id="openQ2Counter">Liczba znaków: 0 / min. 45</span>
-                    <span>Kryteria: trwałość etykiety TT + różnica GTIN vs EPC</span>
+                    <span id="openQ2CriteriaLabel">Zadanie otwarte (2 pkt)</span>
                 </div>
-                <div class="rubric-box">
-                    <strong>Punktacja 4C:</strong> <strong>2 pkt</strong> — poprawnie wskazano trwałość/odporność etykiety z drukarki TT oraz rozróżniono GTIN (typ produktu) i EPC (konkretny egzemplarz/jednostka); <strong>1 pkt</strong> — poprawnie wyjaśniono tylko jeden z dwóch elementów.
-                </div>
-            </div>
-
-            <div id="step4ModelAnswers" class="formula-drawer" style="border-color: var(--accent-emerald);">
-                <strong style="color: var(--accent-emerald);">✅ Wzorcowe odpowiedzi do porównania:</strong>
-                <p style="margin-top: 6px; font-size: 13px;">
-                    <strong>4B (RFID vs 1D):</strong> Przewagi RFID: odczyt bez bezpośredniej widoczności optycznej (nawet przez folię/karton), jednoczesny odczyt wielu tagów naraz (np. na bramce RFID) oraz możliwość zapisu/aktualizacji danych. Ograniczenia/wady: tłumienie lub zakłócenia fal radiowych przez <strong>metal i ciecze</strong> oraz wyższy koszt wdrożenia niż kodów 1D.<br>
-                    <strong>4C (TT vs DT oraz EPC vs GTIN):</strong> Drukarkę <strong>termotransferową (TT)</strong> (z taśmą barwiącą/kalką) stosujemy, gdy etykieta musi być trwała i odporna na wilgoć, światło, temperaturę lub ścieranie (np. długotrwałe składowanie, transport). Numer <strong>GTIN</strong> identyfikuje <em>rodzaj/typ produktu handlowego</em>, natomiast <strong>EPC</strong> (Electronic Product Code) identyfikuje <em>konkretny, pojedynczy egzemplarz</em> towaru lub konkretną jednostkę.
-                </p>
             </div>
 
             <div id="feedback-4" class="feedback-banner"></div>
@@ -1321,15 +1306,7 @@
                 <div id="wmsScenarioBox" style="background: rgba(11, 17, 32, 0.75); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; font-size: 13.5px;">
                     <!-- Rendered dynamically -->
                 </div>
-                <div style="margin-top: 10px;">
-                    <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_wms_guide')">💡 Podpowiedź: Instrukcja krok po kroku w systemie WMS</button>
-                    <div class="formula-drawer" id="hint_wms_guide">
-                        1. W zakładce <strong>1. Kartoteka Kontrahentów</strong> wpisz dane dostawcy (Nazwa, NIP, Miasto, Kod GLN) i kliknij <em>„Zapisz kontrahenta w bazie WMS”</em>.<br>
-                        2. W zakładce <strong>2. Kartoteka Towarowa</strong> dodaj oba indeksy towarowe (SKU, Nazwa, kod EAN-13, Jednostka miary, Strefa składowania), klikając <em>„Dodaj towar do kartoteki WMS”</em> dla każdego z nich.<br>
-                        3. W zakładce <strong>3. Dokument PZ (Przyjęcie Zewnętrzne)</strong> wybierz dodanego kontrahenta, wpisz numer dokumentu PZ i datę, dodaj obie pozycje z ilościami i cenami netto z awiza, a następnie kliknij <em>„Zatwierdź i zaksięguj dokument PZ”</em>.
-                    </div>
                 </div>
-            </div>
 
             <!-- WMS Sub-navigation Tabs -->
             <div class="wms-tabs">
@@ -2031,9 +2008,7 @@
                 }
                 const t2 = (document.getElementById('openQ2')?.value || '').trim().toLowerCase();
                 if (t2.length >= 10) {
-                    const hasTt = /trwa|wilgo|kalk|taśm|ciepł|światł|ścier|odporn|długotrwa/.test(t2);
-                    const hasEpc = /egzemplarz|sztuk|palet|seryjn|konkretn|rodzaj|typ/.test(t2);
-                    pts4 += (hasTt && hasEpc) ? 2 : 1;
+                    pts4 += getOpenQ2Set().grade(t2);
                 }
                 APP_STATE.scores[4] = pts4;
             }
@@ -2153,12 +2128,36 @@
            3. STEP 1: PACKAGING SIGNS & GS1 IDENTIFIERS CLASSIFICATION
            ========================================================================== */
         const STEP1_ITEMS = [
-            { id: 's1_1', text: 'Symbol kieliszka oraz napis „Ostrożnie kruche” umieszczony czarną barwą na kartonie transportowym', answer: 'manipulacyjny' },
-            { id: 's1_2', text: '18-cyfrowy numer SSCC (IZ 00) – jedyny obowiązkowy klucz na etykiecie logistycznej GS1', answer: 'sscc' },
-            { id: 's1_3', text: 'Znak CE oraz piktogram trójkąta recyklingu (np. PAP 21 / PETE 1) na opakowaniu jednostkowym', answer: 'informacyjny' },
-            { id: 's1_4', text: 'Klucz GS1 GLN (Global Location Number) identyfikujący firmę, magazyn lub rampę załadunkową', answer: 'gln' },
-            { id: 's1_5', text: 'Znak „Chronić przed wilgocią” (parasol z kroplami deszczu) oraz „Góra, nie przewracać” (dwie strzałki w górę)', answer: 'manipulacyjny' },
-            { id: 's1_6', text: 'Zarejestrowany znak towarowy oznaczony symbolem ® (Registered Trade Mark) oraz napis „Wyprodukowano dla...”', answer: 'zasadniczy_marka' }
+            {
+                id: 's1_1',
+                text: 'Oznaczenie na kartonie zbiorczym określające sposób obchodzenia się z ładunkiem podczas przeładunku i składowania (np. nakaz ochrony przed zawilgoceniem lub utrzymywania pozycji pionowej)',
+                answer: 'manipulacyjny'
+            },
+            {
+                id: 's1_2',
+                text: 'Unikalny 18-cyfrowy numer przypisany do konkretnej palety lub paczki wysyłkowej na potrzeby śledzenia w całym łańcuchu dostaw',
+                answer: 'sscc'
+            },
+            {
+                id: 's1_3',
+                text: 'Oznaczenie na opakowaniu jednostkowym dotyczące zgodności z wymaganiami lub zasadami postępowania z odpadem opakowaniowym po zużyciu produktu',
+                answer: 'informacyjny'
+            },
+            {
+                id: 's1_4',
+                text: 'Klucz identyfikacyjny stosowany do jednoznacznego wskazywania konkretnego punktu odbioru, oddziału, magazynu lub bramy załadunkowej',
+                answer: 'gln'
+            },
+            {
+                id: 's1_5',
+                text: 'Oznaczenie na opakowaniu związane z marką lub podmiotem odpowiedzialnym za wprowadzenie wyrobu do obrotu',
+                answer: 'zasadniczy_marka'
+            },
+            {
+                id: 's1_6',
+                text: 'Oznaczenie odnoszące się do wielokrotnego obiegu nośnika lub opakowania pomiędzy uczestnikami łańcucha dostaw',
+                answer: 'nośnik_zwrotny'
+            }
         ];
 
         function buildStep1UI() {
@@ -2172,10 +2171,11 @@
                         <select id="${item.id}">
                             <option value="">-- Wybierz kategorię --</option>
                             <option value="manipulacyjny">Znak manipulacyjny</option>
-                            <option value="informacyjny">Znak informacyjny / ekologiczny</option>
-                            <option value="zasadniczy_marka">Znak zasadniczy / znak towarowy (marka)</option>
-                            <option value="sscc">Identyfikator jednostki logistycznej (palety) SSCC</option>
-                            <option value="gln">Identyfikator lokalizacji / przedsiębiorstwa GLN</option>
+                            <option value="informacyjny">Znak informacyjny</option>
+                            <option value="zasadniczy_marka">Oznaczenie marki / podmiotu</option>
+                            <option value="sscc">Numer SSCC (jednostka logistyczna)</option>
+                            <option value="gln">Numer GLN (lokalizacja / podmiot)</option>
+                            <option value="nośnik_zwrotny">Identyfikacja opakowań / nośników zwrotnych (GRAI)</option>
                         </select>
                     </td>
                 `;
@@ -2237,10 +2237,10 @@
             {
                 q: '2. Który prefiks krajowy GS1 w kodzie kreskowym EAN-13 przypisany jest do organizacji GS1 Polska?',
                 options: [
-                    'Prefiks 400–440;,
-                    'Prefiks 520;,
-                    'Prefiks 590;,
-                    'Prefiks 000–019;'
+                    'Prefiks 400–440',
+                    'Prefiks 520',
+                    'Prefiks 590',
+                    'Prefiks 000–019'
                 ],
                 correct: 3
             },
@@ -2388,18 +2388,9 @@
                 box.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                         <h4 style="font-size: 16px; color: var(--accent-amber);">${ex.title} — Pierwsze 12 cyfr: <code style="font-size: 18px; color: #fff; background: #0f172a; padding: 3px 8px; border-radius: 6px;">${d.first12}</code></h4>
-                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_ean_${idx + 1}')">💡 Podpowiedź: Algorytm obliczania cyfry kontrolnej EAN-13</button>
-                    </div>
+                        </div>
 
                     ${renderDigitsStrip(d.first12)}
-
-                    <div class="formula-drawer" id="hint_ean_${idx + 1}">
-                        <strong>Algorytm obliczania cyfry kontrolnej EAN-13 (GS1):</strong><br>
-                        1. Cyfry na <strong>pozycjach nieparzystych</strong> (1, 3, 5, 7, 9, 11) mnożymy przez <strong>1</strong>.<br>
-                        2. Cyfry na <strong>pozycjach parzystych</strong> (2, 4, 6, 8, 10, 12) mnożymy przez <strong>3</strong>.<br>
-                        3. Dodajemy wszystkie 12 iloczynów, uzyskując <strong>sumę ważoną</strong>.<br>
-                        4. Sumę zaokrąglamy w górę do najbliższej pełnej dziesiątki i odejmujemy od niej sumę (jeśli suma dzieli się przez 10 bez reszty, cyfra kontrolna = <strong>0</strong>).
-                    </div>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px;">
                         <div class="form-group" style="margin-bottom: 0;">
@@ -2476,7 +2467,75 @@
         /* ==========================================================================
            6. STEP 4: PROCESS ORDERING & IMPROVED OPEN QUESTIONS
            ========================================================================== */
+        const OPEN_Q2_SETS = [
+            {
+                title: '✍ Zadanie 4C (Zestaw A). Urządzenia Auto-ID oraz dobór drukarki etykiet (2 pkt)',
+                bullets: [
+                    '<strong>1.</strong> Jak nazywają się urządzenia do odczytu kodów na opakowaniach? Wymień dwa.',
+                    '<strong>2.</strong> Kiedy w magazynie wybiera się drukarkę termotransferową (TT) zamiast termicznej (DT)?'
+                ],
+                grade: (txt) => {
+                    const hasName = /czytnik|skaner|kolektor|terminal/.test(txt);
+                    const typesCount = [
+                        /ręczn|pistolet|przewodow|bezprzewodow/.test(txt),
+                        /stacjonarn|lad|wbudowan|bramk/.test(txt),
+                        /kolektor|terminal|mobiln/.test(txt),
+                        /laserow/.test(txt),
+                        /diodow|ccd|wizyjn|kamer|imager|2d/.test(txt),
+                        /pierścieniow|naręczn/.test(txt)
+                    ].filter(Boolean).length;
+                    const hasTt = /trwa|wilgo|kalk|taśm|ciepł|światł|ścier|odporn|długotrwa/.test(txt);
+                    const p1 = hasName && typesCount >= 2;
+                    return (p1 && hasTt) ? 2 : ((p1 || hasName || hasTt) ? 1 : 0);
+                }
+            },
+            {
+                title: '✍ Zadanie 4C (Zestaw B). Urządzenia do odczytu kodów oraz kody GS1 (2 pkt)',
+                bullets: [
+                    '<strong>1.</strong> Jak nazywają się urządzenia do odczytu kodów na opakowaniach? Wymień dwa.',
+                    '<strong>2.</strong> Czym różni się numer GTIN od numeru SSCC w logistyce magazynowej?'
+                ],
+                grade: (txt) => {
+                    const hasName = /czytnik|skaner|kolektor|terminal/.test(txt);
+                    const typesCount = [
+                        /ręczn|pistolet|przewodow|bezprzewodow/.test(txt),
+                        /stacjonarn|lad|wbudowan|bramk/.test(txt),
+                        /kolektor|terminal|mobiln/.test(txt),
+                        /laserow/.test(txt),
+                        /diodow|ccd|wizyjn|kamer|imager|2d/.test(txt),
+                        /pierścieniow|naręczn/.test(txt)
+                    ].filter(Boolean).length;
+                    const hasGs1 = (/produkt|towar|artykuł|handlow/.test(txt) && /palet|jednostk|logistyczn|przesyłk|wysyłk/.test(txt));
+                    const p1 = hasName && typesCount >= 2;
+                    return (p1 && hasGs1) ? 2 : ((p1 || hasName || hasGs1) ? 1 : 0);
+                }
+            },
+            {
+                title: '✍ Zadanie 4C (Zestaw C). Druk etykiet (TT vs DT) oraz EPC vs GTIN (2 pkt)',
+                bullets: [
+                    '<strong>1.</strong> Kiedy w magazynie wybiera się drukarkę termotransferową (TT) zamiast termicznej (DT)?',
+                    '<strong>2.</strong> Czym różni się identyfikacja EPC od numeru GTIN?'
+                ],
+                grade: (txt) => {
+                    const hasTt = /trwa|wilgo|kalk|taśm|ciepł|światł|ścier|odporn|długotrwa/.test(txt);
+                    const hasEpc = /egzemplarz|sztuk|palet|seryjn|konkretn|pojedyncz/.test(txt) && /rodzaj|typ|produkt|grup/.test(txt);
+                    return (hasTt && hasEpc) ? 2 : ((hasTt || hasEpc) ? 1 : 0);
+                }
+            }
+        ];
+
+        function getOpenQ2Set() {
+            const idx = (Number(APP_STATE.station) || 1) % OPEN_Q2_SETS.length;
+            return OPEN_Q2_SETS[idx];
+        }
+
         function buildStep4UI() {
+            const q2Set = getOpenQ2Set();
+            const q2Title = document.getElementById('openQ2Title');
+            const q2List = document.getElementById('openQ2PromptsList');
+            if (q2Title) q2Title.innerHTML = q2Set.title;
+            if (q2List) q2List.innerHTML = q2Set.bullets.map(b => `<li>${b}</li>`).join('');
+
             const stages = [
                 { id: 'ord_3', text: 'Skanowanie etykiety logistycznej (kod GS1-128 / SSCC) lub tagu RFID przy rozładunku kolektorem danych', correctOrder: '3' },
                 { id: 'ord_1', text: 'Rejestracja awiza dostawy (ASN) oraz weryfikacja danych kontrahenta i kartotek towarowych w systemie WMS', correctOrder: '1' },
@@ -2516,17 +2575,14 @@
 
         function validateStep4() {
             const selects = document.querySelectorAll('#processOrderContainer select');
-            let allOrdSelected = true;
             let allOrdCorrect = true;
 
             selects.forEach(sel => {
                 sel.classList.remove('correct', 'incorrect');
-                if (!sel.value) {
-                    allOrdSelected = false;
-                } else if (sel.value === sel.dataset.correct) {
+                if (sel.value === sel.dataset.correct) {
                     sel.classList.add('correct');
                 } else {
-                    sel.classList.add('incorrect');
+                    if (sel.value) sel.classList.add('incorrect');
                     allOrdCorrect = false;
                 }
             });
@@ -2544,24 +2600,22 @@
             if (allOrdCorrect) pts += 2;
 
             const l1 = t1.toLowerCase();
-            const hasRfidAdvantage = /widoczno|wiele|jednocze|zapis|bramk|szyb|bezprzewod|dalek/.test(l1);
-            const hasRfidLimitation = /metal|ciecz|wod|koszt|droż|zakłóc|tłum/.test(l1);
-            let q1Pts = 1;
-            if (hasRfidAdvantage && hasRfidLimitation) {
-                q1Pts = 2;
+            if (t1.length >= 10) {
+                const advCount = [
+                    /widoczno|line-of-sight|bez.*wzrok/.test(l1),
+                    /wiele|jednocze|kilka|naraz|bramk/.test(l1),
+                    /zapis|aktualiz|modyfik/.test(l1),
+                    /szyb|bezprzewod|dalek|automat/.test(l1)
+                ].filter(Boolean).length;
+                const hasLim = /metal|ciecz|wod|koszt|droż|zakłóc|tłum|ogranicz/.test(l1);
+                if (advCount >= 2 && hasLim) pts += 2;
+                else if (advCount >= 1 || hasLim) pts += 1;
             }
-            pts += q1Pts;
 
             const l2 = t2.toLowerCase();
-            const hasTtCriterion = /trwa|wilgo|kalk|taśm|ciepł|światł|ścier|odporn|długotrwa/.test(l2);
-            const hasEpcVsGtin = /egzemplarz|sztuk|palet|seryjn|konkretn|rodzaj|typ/.test(l2);
-            let q2Pts = 1;
-            if (hasTtCriterion && hasEpcVsGtin) {
-                q2Pts = 2;
+            if (t2.length >= 10) {
+                pts += getOpenQ2Set().grade(l2);
             }
-            pts += q2Pts;
-
-            document.getElementById('step4ModelAnswers').classList.remove('open');
 
             APP_STATE.scores[4] = pts;
             APP_STATE.completedSteps[4] = true;
@@ -2569,7 +2623,7 @@
             document.getElementById('next-4').disabled = false;
 
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Odpowiedzi z Kroku 4 zapisane. Możesz przejść do Kroku 5 (poprawność i ocena pojawią się na końcu sprawdzianu).`;
+            fb.innerHTML = `✅ Odpowiedzi z Kroku 4 zapisane.`;
             updateHUD();
         }
 
@@ -3061,7 +3115,7 @@
                 odpowiedz: (document.getElementById('openQ1')?.value || '').trim() || '-'
             });
             qa.push({
-                pytanie: 'Krok 4C: Drukarki TT vs DT oraz EPC vs GTIN',
+                pytanie: `Krok 4C (${getOpenQ2Set().title.replace(/✍ | \(2 pkt\)/g, '')})`,
                 odpowiedz: (document.getElementById('openQ2')?.value || '').trim() || '-'
             });
 
@@ -3266,7 +3320,7 @@
                             <tr><td>Przykład 1 (${v.ean.ex1.first12})</td><td>Suma ważona: <strong>${v.ean.ex1.weightedSum}</strong> | Cyfra kontrolna: <strong>${v.ean.ex1.checkDigit}</strong> | Pełny kod: <strong>${v.ean.ex1.full13}</strong></td></tr>
                             <tr><td>Przykład 2 (${v.ean.ex2.first12})</td><td>Suma ważona: <strong>${v.ean.ex2.weightedSum}</strong> | Cyfra kontrolna: <strong>${v.ean.ex2.checkDigit}</strong> | Pełny kod: <strong>${v.ean.ex2.full13}</strong></td></tr>
 
-                            <tr><td colspan="2" style="background: rgba(59,130,246,0.12); color: #60a5fa; font-weight: 700;">KROK 4: Kolejność przyjęcia w WMS z Auto-ID</td></tr>
+                            <tr><td colspan="2" style="background: rgba(168,85,247,0.12); color: #c084fc; font-weight: 700;">KROK 1: Klasyfikacja oznaczeń i identyfikatorów GS1</td></tr><tr><td>1–6 kolejno</td><td><strong>1. Znak manipulacyjny | 2. Numer SSCC | 3. Znak informacyjny | 4. Numer GLN | 5. Oznaczenie marki / podmiotu | 6. GRAI (nośniki zwrotne)</strong></td></tr><tr><td colspan="2" style="background: rgba(59,130,246,0.12); color: #60a5fa; font-weight: 700;">KROK 4: Kolejność przyjęcia w WMS z Auto-ID</td></tr>
                             <tr><td>Prawidłowa kolejność (1–5)</td><td><strong>1. Awizo/kartoteki → 2. Rampa/plomby → 3. Skanowanie SSCC/RFID → 4. Weryfikacja i dokument PZ → 5. Odłożenie (put-away)</strong></td></tr>
 
                             <tr><td colspan="2" style="background: rgba(16,185,129,0.12); color: #34d399; font-weight: 700;">KROK 5: Dane do wprowadzenia w systemie WMS</td></tr>

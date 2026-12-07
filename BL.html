@@ -26,7 +26,7 @@
     </script>
 
     <style>
-        ::-webkit-scrollbar { width: 9px; height: 9px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
@@ -48,7 +48,7 @@
             justify-content: space-between;
         }
 
-        /* Siatka rubryk dokumentu morskiego — powiększone czcionki */
+        /* Siatka rubryk dokumentu morskiego */
         .mar-table {
             border: 1.8px solid #0f172a;
             border-collapse: collapse;
@@ -57,43 +57,43 @@
         }
         .mar-cell {
             border: 1px solid #334155;
-            padding: 6px 8px;
+            padding: 5px 7px;
             vertical-align: top;
             position: relative;
             overflow-wrap: break-word;
             word-break: break-word;
         }
         .m-lbl {
-            font-size: 10px;
+            font-size: 8.5px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.02em;
             color: #334155;
-            line-height: 1.25;
+            line-height: 1.2;
             display: block;
         }
         .m-sub {
-            font-size: 9px;
+            font-size: 7.5px;
             font-weight: 500;
             color: #64748b;
-            line-height: 1.2;
+            line-height: 1.15;
         }
         .m-val {
-            font-size: 13px;
+            font-size: 11px;
             font-weight: 600;
             color: #0f172a;
             margin-top: 2px;
-            min-height: 18px;
-            line-height: 1.35;
+            min-height: 15px;
+            line-height: 1.3;
             white-space: pre-line;
         }
         .m-mono {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+            font-size: 10.5px;
             font-weight: 700;
         }
 
-        /* Specjalny układ wzorowany na konosamencie Hapag-Lloyd / BIMCO — powiększone czcionki */
+        /* Specjalny układ wzorowany na konosamencie Hapag-Lloyd / BIMCO */
         .hl-table {
             border: 1.5px solid #0f172a;
             border-collapse: collapse;
@@ -102,24 +102,24 @@
         }
         .hl-cell {
             border: 1px solid #475569;
-            padding: 5px 7px;
+            padding: 4px 6px;
             vertical-align: top;
             overflow-wrap: break-word;
         }
         .hl-lbl {
-            font-size: 9px;
+            font-size: 7.5px;
             color: #475569;
             font-weight: 600;
-            line-height: 1.2;
+            line-height: 1.15;
             display: block;
         }
         .hl-val {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 11.5px;
+            font-size: 10px;
             font-weight: 700;
             color: #0f172a;
             margin-top: 2px;
-            line-height: 1.3;
+            line-height: 1.25;
             white-space: pre-line;
         }
 
@@ -159,13 +159,13 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 24px;
-            height: 24px;
+            width: 20px;
+            height: 20px;
             border-radius: 9999px;
             font-family: 'JetBrains Mono', monospace;
             font-style: italic;
             font-weight: 800;
-            font-size: 13px;
+            font-size: 12px;
             line-height: 1;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -174,7 +174,7 @@
 
         /* Podpis odręczny ucznia */
         .student-signature-img {
-            max-height: 46px;
+            max-height: 42px;
             max-width: 100%;
             object-fit: contain;
             display: block;
@@ -236,7 +236,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans text-[16px] sm:text-[17px] antialiased selection:bg-sky-200 selection:text-slate-900">
+<body class="bg-slate-100 text-slate-800 font-sans text-[15px] antialiased selection:bg-sky-200 selection:text-slate-900">
 
     <!-- POWIADOMIENIA TOAST -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -246,25 +246,25 @@
         <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full border border-slate-200 overflow-hidden">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <span class="px-2.5 py-0.5 bg-sky-500 text-slate-950 text-xs font-extrabold rounded font-mono">ML • PIN</span>
-                    <h3 class="font-bold text-base">Źródło strony zablokowane</h3>
+                    <span class="px-2 py-0.5 bg-sky-500 text-slate-950 text-xs font-extrabold rounded font-mono">ML • PIN</span>
+                    <h3 class="font-bold text-sm">Źródło strony zablokowane</h3>
                 </div>
                 <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition" aria-label="Zamknij">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <form onsubmit="submitPinUnlock(event)" class="p-5 space-y-4">
-                <p class="text-sm text-slate-600 leading-relaxed">
+                <p class="text-xs text-slate-600 leading-relaxed">
                     Podgląd źródła strony jest chroniony przed podejrzeniem rozwiązań zadań przez uczniów. Wprowadź 4-cyfrowy kod PIN nauczyciela:
                 </p>
                 <div>
-                    <label for="pin-input-field" class="block text-sm font-bold text-slate-700 mb-1">Kod PIN</label>
-                    <input type="password" id="pin-input-field" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full px-3.5 py-2.5 text-center font-mono text-xl tracking-[0.4em] font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
-                    <p id="pin-error-msg" class="hidden text-sm font-semibold text-rose-600 mt-1.5">Nieprawidłowy kod PIN.</p>
+                    <label for="pin-input-field" class="block text-xs font-bold text-slate-700 mb-1">Kod PIN</label>
+                    <input type="password" id="pin-input-field" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full px-3.5 py-2.5 text-center font-mono text-lg tracking-[0.4em] font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                    <p id="pin-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1.5">Nieprawidłowy kod PIN.</p>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-1">
-                    <button type="button" onclick="closePinModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Anuluj</button>
-                    <button type="submit" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-extrabold rounded-xl shadow transition">Odblokuj</button>
+                    <button type="button" onclick="closePinModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Anuluj</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold rounded-xl shadow transition">Odblokuj</button>
                 </div>
             </form>
         </div>
@@ -276,19 +276,19 @@
 
             <!-- Marka ROB-LOG -->
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow ring-2 ring-sky-300/40 select-none">
+                <div class="w-10 h-10 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-base flex items-center justify-center shadow ring-2 ring-sky-300/40 select-none">
                     ML
                 </div>
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="font-bold text-lg sm:text-xl tracking-tight leading-none">
+                        <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">
                             Generator Morskich Dokumentów Przewozowych ROB-LOG
                         </h1>
-                        <span class="px-2 py-0.5 text-xs font-mono font-extrabold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">
+                        <span class="px-2 py-0.5 text-[10px] font-mono font-extrabold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">
                             7 DOKUMENTÓW • DWUTOROWY
                         </span>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    <p class="text-xs text-slate-400 mt-0.5">
                         Wypełnianie dwutorowe: formularz po lewej ↔ klikalne rubryki bezpośrednio w dokumencie A4
                     </p>
                 </div>
@@ -296,29 +296,29 @@
 
             <!-- PRZYCISKI AKCJI -->
             <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="loadExampleForCurrentMode()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                <button type="button" onclick="loadExampleForCurrentMode()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>Wczytaj wzór</span>
                 </button>
 
-                <button type="button" onclick="clearFormForStudent()" class="px-3.5 py-2 bg-slate-800 hover:bg-rose-950/70 hover:text-rose-200 hover:border-rose-700 text-slate-200 text-sm font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                <button type="button" onclick="clearFormForStudent()" class="px-3 py-2 bg-slate-800 hover:bg-rose-950/70 hover:text-rose-200 hover:border-rose-700 text-slate-200 text-xs sm:text-sm font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     <span>Wyczyść arkusz</span>
                 </button>
 
                 <div class="flex items-center bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
-                    <button type="button" onclick="exportJSON()" title="Eksportuj do pliku JSON" class="px-3 py-2 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition flex items-center gap-1.5 border-r border-slate-700">
+                    <button type="button" onclick="exportJSON()" title="Eksportuj do pliku JSON" class="px-2.5 py-2 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1 border-r border-slate-700">
                         <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         <span class="hidden md:inline">Zapisz JSON</span>
                     </button>
-                    <label title="Importuj plik JSON" class="px-3 py-2 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <label title="Importuj plik JSON" class="px-2.5 py-2 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
                         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                         <span class="hidden md:inline">Wczytaj JSON</span>
                         <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="importJSON(event)">
                     </label>
                 </div>
 
-                <button type="button" onclick="window.print()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold rounded-xl shadow transition flex items-center gap-1.5">
+                <button type="button" onclick="window.print()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold rounded-xl shadow transition flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                     <span>Drukuj / PDF</span>
                 </button>
@@ -328,25 +328,25 @@
         <!-- PASEK WYBORU JEDNEGO Z 7 DOKUMENTÓW MORSKICH -->
         <div class="bg-slate-950 border-t border-slate-800 px-4 py-2 overflow-x-auto">
             <div class="max-w-[1920px] mx-auto flex items-center gap-1.5 min-w-max" role="tablist">
-                <button type="button" onclick="switchDocumentMode('BL')" id="tab-mode-BL" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                <button type="button" onclick="switchDocumentMode('BL')" id="tab-mode-BL" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
                     1. Konosament (B/L)
                 </button>
-                <button type="button" onclick="switchDocumentMode('MR')" id="tab-mode-MR" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                <button type="button" onclick="switchDocumentMode('MR')" id="tab-mode-MR" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
                     2. Kwit sternika (Mate's Receipt)
                 </button>
-                <button type="button" onclick="switchDocumentMode('LL')" id="tab-mode-LL" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                <button type="button" onclick="switchDocumentMode('LL')" id="tab-mode-LL" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
                     3. Lista załadowcza (Loading List)
                 </button>
-                <button type="button" onclick="switchDocumentMode('BN')" id="tab-mode-BN" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                <button type="button" onclick="switchDocumentMode('BN')" id="tab-mode-BN" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
                     4. Nota bukingowa (Booking Note)
                 </button>
-                <button type="button" onclick="switchDocumentMode('CM')" id="tab-mode-CM" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                <button type="button" onclick="switchDocumentMode('CM')" id="tab-mode-CM" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
                     5. Manifest ładunkowy (Cargo Manifest)
                 </button>
-                <button type="button" onclick="switchDocumentMode('NOR')" id="tab-mode-NOR" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                <button type="button" onclick="switchDocumentMode('NOR')" id="tab-mode-NOR" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
                     6. Nota gotowości (Notice of Readiness)
                 </button>
-                <button type="button" onclick="switchDocumentMode('CP')" id="tab-mode-CP" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                <button type="button" onclick="switchDocumentMode('CP')" id="tab-mode-CP" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
                     7. Czarter (Charter Party)
                 </button>
             </div>
@@ -354,60 +354,60 @@
     </header>
 
     <!-- PRZEŁĄCZNIK WIDOKU MOBILNEGO -->
-    <div id="mobile-tabs" class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 sticky top-[112px] z-20 no-print">
-        <button type="button" onclick="switchMobileView('form')" id="mob-btn-form" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm">
+    <div id="mobile-tabs" class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 sticky top-[104px] z-20 no-print">
+        <button type="button" onclick="switchMobileView('form')" id="mob-btn-form" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm">
             1. Treść zadania i Formularz
         </button>
-        <button type="button" onclick="switchMobileView('preview')" id="mob-btn-preview" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600">
+        <button type="button" onclick="switchMobileView('preview')" id="mob-btn-preview" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">
             2. Dokument A4 (Klikalny)
         </button>
     </div>
 
     <!-- GŁÓWNY OBSZAR ROBOCZY -->
-    <main id="main-workspace" class="max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-112px)]">
+    <main id="main-workspace" class="max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-105px)]">
 
         <!-- LEWA KOLUMNA: TREŚCI ZADAŃ I FORMULARZ -->
-        <section id="form-column" class="lg:col-span-5 xl:col-span-5 p-4 sm:p-5 space-y-4 lg:h-[calc(100vh-112px)] lg:overflow-y-auto border-r border-slate-200 bg-slate-50/80">
+        <section id="form-column" class="lg:col-span-5 xl:col-span-5 p-4 sm:p-5 space-y-4 lg:h-[calc(100vh-105px)] lg:overflow-y-auto border-r border-slate-200 bg-slate-50/80">
 
             <!-- MODUŁ TREŚCI ZADAŃ ĆWICZENIOWYCH -->
-            <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3.5 border border-slate-800">
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3 border border-slate-800">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded bg-sky-500 text-slate-950 font-mono font-extrabold text-xs sm:text-sm">ZADANIA</span>
-                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-400">
+                        <span class="px-2 py-0.5 rounded bg-sky-500 text-slate-950 font-mono font-extrabold text-xs">ZADANIA</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">
                             Ćwiczenia praktyczne — Technikum Logistyczne
                         </span>
                     </div>
                     <button type="button" onclick="toggleBubble('bubble-task')" title="Rozwiń podpowiedź (i)" class="info-btn bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-400/50">i</button>
                 </div>
 
-                <div id="bubble-task" class="hidden rounded-xl bg-sky-500/15 border border-sky-400/40 p-3.5 text-sm text-sky-100 leading-relaxed">
-                    <strong class="text-sky-300 block mb-1">Wypełnianie dwutorowe (dla wszystkich 7 dokumentów):</strong>
+                <div id="bubble-task" class="hidden rounded-xl bg-sky-500/15 border border-sky-400/40 p-3 text-xs text-sky-100 leading-relaxed">
+                    <strong class="text-sky-300 block mb-0.5">Wypełnianie dwutorowe (dla wszystkich 7 dokumentów):</strong>
                     Każdy dokument możesz wypełniać <strong>dwutorowo</strong>: wpisując dane w polach formularza po lewej stronie <strong>LUB</strong> klikając bezpośrednio w odpowiednią rubrykę na arkuszu A4 po prawej stronie. Oba widoki są ze sobą w pełni zsynchronizowane w czasie rzeczywistym (włącznie z sumowaniem mas i objętości oraz generowaniem PDF).
                 </div>
 
                 <div>
-                    <label for="student-task-select" class="block text-sm font-semibold text-slate-300 mb-1.5">
+                    <label for="student-task-select" class="block text-xs font-semibold text-slate-300 mb-1">
                         Wybierz zadanie dla aktywnego dokumentu:
                     </label>
-                    <select id="student-task-select" onchange="selectStudentTask(this.value)" class="w-full px-3.5 py-2.5 text-sm sm:text-[15px] font-medium bg-slate-800 text-white border border-slate-700 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
+                    <select id="student-task-select" onchange="selectStudentTask(this.value)" class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-slate-800 text-white border border-slate-700 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
                     </select>
                 </div>
 
                 <!-- Karta aktywnego zadania -->
-                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span id="exercise-task-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30"></span>
-                        <span id="exercise-task-level" class="text-xs sm:text-sm font-mono text-slate-400"></span>
+                        <span id="exercise-task-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30"></span>
+                        <span id="exercise-task-level" class="text-[11px] font-mono text-slate-400"></span>
                     </div>
-                    <h3 id="exercise-task-title" class="text-base sm:text-[17px] font-bold text-white leading-snug"></h3>
-                    <p id="exercise-task-description" class="text-sm sm:text-[15.5px] text-slate-200 leading-relaxed"></p>
-                    <div id="exercise-task-points" class="text-sm sm:text-[15px] text-slate-300 bg-slate-900/90 border border-slate-800/90 rounded-lg p-3 space-y-2 leading-relaxed"></div>
-                    <div class="flex flex-wrap items-center gap-2.5 pt-1.5">
-                        <button type="button" onclick="clearFormForStudent()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold rounded-lg transition">
+                    <h3 id="exercise-task-title" class="text-sm font-bold text-white"></h3>
+                    <p id="exercise-task-description" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed"></p>
+                    <div id="exercise-task-points" class="text-xs text-slate-300 bg-slate-900/90 border border-slate-800/90 rounded-lg p-2.5 space-y-1"></div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" onclick="clearFormForStudent()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold rounded-lg transition">
                             Rozwiązuję samodzielnie (czyść)
                         </button>
-                        <button type="button" onclick="loadExampleForCurrentMode()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold rounded-lg transition">
+                        <button type="button" onclick="loadExampleForCurrentMode()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-lg transition">
                             Wczytaj wzór wypełnienia
                         </button>
                     </div>
@@ -415,51 +415,51 @@
             </div>
 
             <!-- PASEK POSTĘPU WYPEŁNIENIA -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between mb-2">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600">Kompletność dokumentu</span>
-                        <span id="validation-badge" class="px-3 py-0.5 text-sm font-bold rounded-full bg-rose-100 text-rose-800">0%</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Kompletność dokumentu</span>
+                        <span id="validation-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-800">0%</span>
                     </div>
-                    <span id="active-doc-code-badge" class="text-xs sm:text-sm font-mono font-bold text-sky-700">B/L</span>
+                    <span id="active-doc-code-badge" class="text-[11px] font-mono font-bold text-sky-700">B/L</span>
                 </div>
-                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-3">
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-2.5">
                     <div id="validation-progress" class="bg-rose-500 h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
                 </div>
-                <div id="validation-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs sm:text-sm"></div>
+                <div id="validation-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs"></div>
             </div>
 
             <!-- SEKCJA 1: STRONY TRANSAKCJI / PODMIOTY -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">1</span>
-                        <h2 id="sec1-title" class="font-bold text-sm sm:text-base">Strony umowy i uczestnicy przewozu</h2>
+                <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center">1</span>
+                        <h2 id="sec1-title" class="font-bold text-sm">Strony umowy i uczestnicy przewozu</h2>
                     </div>
                     <button type="button" onclick="toggleBubble('bubble-sec1')" class="info-btn bg-slate-800 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-slate-700">i</button>
                 </div>
-                <div class="p-4 space-y-3.5">
-                    <div id="bubble-sec1" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3.5 text-sm text-sky-950 leading-relaxed"></div>
+                <div class="p-4 space-y-3">
+                    <div id="bubble-sec1" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 leading-relaxed"></div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label id="lbl-partyA" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Załadowca (Shipper) *</label>
-                            <textarea rows="3" data-field="partyA" placeholder="Pełna nazwa, adres, telefon, NIP/VAT..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                            <label id="lbl-partyA" class="block text-xs font-semibold text-slate-700 mb-1">Załadowca (Shipper) *</label>
+                            <textarea rows="3" data-field="partyA" placeholder="Pełna nazwa, adres, telefon, NIP/VAT..." class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
                         </div>
                         <div>
-                            <label id="lbl-partyB" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Odbiorca (Consignee) *</label>
-                            <textarea rows="3" data-field="partyB" placeholder="Dane odbiorcy lub TO THE ORDER..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                            <label id="lbl-partyB" class="block text-xs font-semibold text-slate-700 mb-1">Odbiorca (Consignee) *</label>
+                            <textarea rows="3" data-field="partyB" placeholder="Dane odbiorcy lub TO THE ORDER..." class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div id="wrap-partyC">
-                            <label id="lbl-partyC" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Podmiot powiadamiany (Notify Address)</label>
-                            <textarea rows="3" data-field="partyC" placeholder="Dane firmy powiadamianej o przybyciu..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                            <label id="lbl-partyC" class="block text-xs font-semibold text-slate-700 mb-1">Podmiot powiadamiany (Notify Address)</label>
+                            <textarea rows="3" data-field="partyC" placeholder="Dane firmy powiadamianej o przybyciu..." class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
                         </div>
                         <div id="wrap-partyD">
-                            <label id="lbl-partyD" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Armator / Przewoźnik / Agent (Carrier / Agent)</label>
-                            <textarea rows="3" data-field="partyD" placeholder="Nazwa armatora, agenta lub spedytora..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                            <label id="lbl-partyD" class="block text-xs font-semibold text-slate-700 mb-1">Armator / Przewoźnik / Agent (Carrier / Agent)</label>
+                            <textarea rows="3" data-field="partyD" placeholder="Nazwa armatora, agenta lub spedytora..." class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
                         </div>
                     </div>
                 </div>
@@ -467,61 +467,61 @@
 
             <!-- SEKCJA 2: STATEK, REJS, PORTY I NUMERY REFERENCYJNE -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">2</span>
-                        <h2 id="sec2-title" class="font-bold text-sm sm:text-base">Statek, porty i dane rejsu</h2>
+                <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center">2</span>
+                        <h2 id="sec2-title" class="font-bold text-sm">Statek, porty i dane rejsu</h2>
                     </div>
                     <button type="button" onclick="toggleBubble('bubble-sec2')" class="info-btn bg-slate-800 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-slate-700">i</button>
                 </div>
-                <div class="p-4 space-y-3.5">
-                    <div id="bubble-sec2" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3.5 text-sm text-sky-950 leading-relaxed"></div>
+                <div class="p-4 space-y-3">
+                    <div id="bubble-sec2" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 leading-relaxed"></div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label id="lbl-docNumber" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nr dokumentu (B/L No.) *</label>
-                            <input type="text" data-field="docNumber" placeholder="np. HLCUMVD201201995" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-docNumber" class="block text-xs font-semibold text-slate-700 mb-1">Nr dokumentu (B/L No.) *</label>
+                            <input type="text" data-field="docNumber" placeholder="np. HLCUMVD201201995" class="mar-input w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                         <div>
-                            <label id="lbl-refNumber" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nr referencyjny / rezerwacji</label>
-                            <input type="text" data-field="refNumber" placeholder="np. 87467382" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-refNumber" class="block text-xs font-semibold text-slate-700 mb-1">Nr referencyjny / rezerwacji</label>
+                            <input type="text" data-field="refNumber" placeholder="np. 87467382" class="mar-input w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                         <div>
-                            <label id="lbl-pageInfo" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Oryginały / Strona</label>
-                            <input type="text" data-field="pageInfo" placeholder="np. 3/3 ORIGINAL" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-pageInfo" class="block text-xs font-semibold text-slate-700 mb-1">Oryginały / Strona</label>
+                            <input type="text" data-field="pageInfo" placeholder="np. 3/3 ORIGINAL" class="mar-input w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label id="lbl-vesselName" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nazwa statku (Vessel) *</label>
-                            <input type="text" data-field="vesselName" placeholder="np. M/V MSC MICHELA" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-vesselName" class="block text-xs font-semibold text-slate-700 mb-1">Nazwa statku (Vessel) *</label>
+                            <input type="text" data-field="vesselName" placeholder="np. M/V MSC MICHELA" class="mar-input w-full px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                         <div>
-                            <label id="lbl-voyageNo" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nr podróży / Bandera / IMO</label>
-                            <input type="text" data-field="voyageNo" placeholder="np. NA051R / Panama" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label id="lbl-portLoading" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Port załadunku (Port of Loading) *</label>
-                            <input type="text" data-field="portLoading" placeholder="np. MONTEVIDEO" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
-                        </div>
-                        <div>
-                            <label id="lbl-portDischarge" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Port wyładunku (Port of Discharge) *</label>
-                            <input type="text" data-field="portDischarge" placeholder="np. GDYNIA" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-voyageNo" class="block text-xs font-semibold text-slate-700 mb-1">Nr podróży / Bandera / IMO</label>
+                            <input type="text" data-field="voyageNo" placeholder="np. NA051R / Panama" class="mar-input w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                     </div>
 
-                    <div id="extra-route-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label id="lbl-placeReceipt" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Miejsce przyjęcia (Place of Receipt)</label>
-                            <input type="text" data-field="placeReceipt" placeholder="Opcjonalnie (np. Terminal BCT)" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-portLoading" class="block text-xs font-semibold text-slate-700 mb-1">Port załadunku (Port of Loading) *</label>
+                            <input type="text" data-field="portLoading" placeholder="np. MONTEVIDEO" class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                         <div>
-                            <label id="lbl-placeDelivery" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Miejsce dostawy / Termin (Delivery / ETA)</label>
-                            <input type="text" data-field="placeDelivery" placeholder="np. Gdynia / ETD 16.12.2026" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-portDischarge" class="block text-xs font-semibold text-slate-700 mb-1">Port wyładunku (Port of Discharge) *</label>
+                            <input type="text" data-field="portDischarge" placeholder="np. GDYNIA" class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div id="extra-route-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-placeReceipt" class="block text-xs font-semibold text-slate-700 mb-1">Miejsce przyjęcia (Place of Receipt)</label>
+                            <input type="text" data-field="placeReceipt" placeholder="Opcjonalnie (np. Terminal BCT)" class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-placeDelivery" class="block text-xs font-semibold text-slate-700 mb-1">Miejsce dostawy / Termin (Delivery / ETA)</label>
+                            <input type="text" data-field="placeDelivery" placeholder="np. Gdynia / ETD 16.12.2026" class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                     </div>
                 </div>
@@ -529,32 +529,32 @@
 
             <!-- SEKCJA 3: POZYCJE ŁADUNKOWE / KONTENERY / PARTIE TOWARU -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">3</span>
-                        <h2 id="sec3-title" class="font-bold text-sm sm:text-base">Specyfikacja ładunku i kontenerów</h2>
+                <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center">3</span>
+                        <h2 id="sec3-title" class="font-bold text-sm">Specyfikacja ładunku i kontenerów</h2>
                     </div>
-                    <button type="button" onclick="addCargoRow()" class="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold rounded-lg transition">
+                    <button type="button" onclick="addCargoRow()" class="px-2.5 py-1 bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold rounded-lg transition">
                         + Dodaj pozycję
                     </button>
                 </div>
-                <div class="p-4 space-y-3.5">
-                    <div id="cargo-rows-editor" class="space-y-3"></div>
+                <div class="p-4 space-y-3">
+                    <div id="cargo-rows-editor" class="space-y-2.5"></div>
 
-                    <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-sky-950">
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-sky-950">
                         <span>Pozycji: <span id="ui-cargo-count" class="font-mono">1</span></span>
                         <span>Suma masy brutto: <span id="ui-total-gross" class="font-mono">0,000 kg</span></span>
                         <span>Suma objętości: <span id="ui-total-vol" class="font-mono">0,000 m³</span></span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
-                            <label id="lbl-cargoNotes" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Klauzule ładunkowe / Tara / Uwagi</label>
-                            <textarea rows="2" data-field="cargoNotes" placeholder="np. *SLAC = Shipper's Load, Stow, Weight and Count..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
+                            <label id="lbl-cargoNotes" class="block text-xs font-semibold text-slate-700 mb-1">Klauzule ładunkowe / Tara / Uwagi</label>
+                            <textarea rows="2" data-field="cargoNotes" placeholder="np. *SLAC = Shipper's Load, Stow, Weight and Count..." class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
                         </div>
                         <div>
-                            <label id="lbl-movementTerms" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Warunki przewozu / Incoterms / Movement</label>
-                            <textarea rows="2" data-field="movementTerms" placeholder="np. FCL/FCL, CIF Gdynia, Freight Prepaid..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
+                            <label id="lbl-movementTerms" class="block text-xs font-semibold text-slate-700 mb-1">Warunki przewozu / Incoterms / Movement</label>
+                            <textarea rows="2" data-field="movementTerms" placeholder="np. FCL/FCL, CIF Gdynia, Freight Prepaid..." class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
                         </div>
                     </div>
                 </div>
@@ -562,56 +562,56 @@
 
             <!-- SEKCJA 4: WARUNKI FINANSOWE / CZARTEROWE / NOTA GOTOWOŚCI / PODPIS -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">4</span>
-                        <h2 id="sec4-title" class="font-bold text-sm sm:text-base">Warunki frachtowe, terminy i podpisy</h2>
+                <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center">4</span>
+                        <h2 id="sec4-title" class="font-bold text-sm">Warunki frachtowe, terminy i podpisy</h2>
                     </div>
                     <button type="button" onclick="toggleBubble('bubble-sec4')" class="info-btn bg-slate-800 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-slate-700">i</button>
                 </div>
-                <div class="p-4 space-y-3.5">
-                    <div id="bubble-sec4" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3.5 text-sm text-sky-950 leading-relaxed"></div>
+                <div class="p-4 space-y-3">
+                    <div id="bubble-sec4" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 leading-relaxed"></div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label id="lbl-freightTerms" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Stawka / Płatność frachtu</label>
-                            <input type="text" data-field="freightTerms" placeholder="np. ORIGIN / Prepaid / 2450 USD" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-freightTerms" class="block text-xs font-semibold text-slate-700 mb-1">Stawka / Płatność frachtu</label>
+                            <input type="text" data-field="freightTerms" placeholder="np. ORIGIN / Prepaid / 2450 USD" class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                         <div>
-                            <label id="lbl-laytimeTerms" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Laytime / Demurrage / Gotowość</label>
-                            <input type="text" data-field="laytimeTerms" placeholder="np. 72h SHINC / 12 000 USD/d" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-laytimeTerms" class="block text-xs font-semibold text-slate-700 mb-1">Laytime / Demurrage / Gotowość</label>
+                            <input type="text" data-field="laytimeTerms" placeholder="np. 72h SHINC / 12 000 USD/d" class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                         <div>
-                            <label id="lbl-issuePlaceDate" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Miejsce i data wystawienia *</label>
-                            <input type="text" data-field="issuePlaceDate" placeholder="np. MONTEVIDEO, 16.DEC.2026" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                            <label id="lbl-issuePlaceDate" class="block text-xs font-semibold text-slate-700 mb-1">Miejsce i data wystawienia *</label>
+                            <input type="text" data-field="issuePlaceDate" placeholder="np. MONTEVIDEO, 16.DEC.2026" class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label id="lbl-specialClauses" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Postanowienia szczegółowe / Oświadczenie kapitana lub stron</label>
-                        <textarea rows="2" data-field="specialClauses" placeholder="Dodatkowe klauzule, godzina złożenia NOR, warunki czarteru..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
+                        <label id="lbl-specialClauses" class="block text-xs font-semibold text-slate-700 mb-1">Postanowienia szczegółowe / Oświadczenie kapitana lub stron</label>
+                        <textarea rows="2" data-field="specialClauses" placeholder="Dodatkowe klauzule, godzina złożenia NOR, warunki czarteru..." class="mar-input w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
                     </div>
 
                     <!-- PODPIS UCZNIA -->
-                    <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+                    <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">Podpis ucznia wystawiającego dokument</span>
-                            <span class="text-xs font-mono text-sky-900 bg-sky-200/70 px-2 py-0.5 rounded">Tekst + Odręczny</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Podpis ucznia wystawiającego dokument</span>
+                            <span class="text-[10px] font-mono text-sky-900 bg-sky-200/70 px-2 py-0.5 rounded">Tekst + Odręczny</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Imię, nazwisko i klasa *</label>
-                                <input type="text" data-field="studentName" placeholder="np. Jan Kowalski, kl. 4TL" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-white border border-sky-300 rounded-xl outline-none">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Imię, nazwisko i klasa *</label>
+                                <input type="text" data-field="studentName" placeholder="np. Jan Kowalski, kl. 4TL" class="mar-input w-full px-3 py-2 text-xs bg-white border border-sky-300 rounded-xl outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Funkcja w zadaniu</label>
-                                <input type="text" data-field="studentRole" placeholder="np. Agent morski / Kapitan / Spedytor" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-white border border-sky-300 rounded-xl outline-none">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Funkcja w zadaniu</label>
+                                <input type="text" data-field="studentRole" placeholder="np. Agent morski / Kapitan / Spedytor" class="mar-input w-full px-3 py-2 text-xs bg-white border border-sky-300 rounded-xl outline-none">
                             </div>
                         </div>
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <label class="text-xs sm:text-sm font-semibold text-slate-700">Podpis odręczny (myszką lub palcem)</label>
-                                <button type="button" onclick="clearSignatureCanvas()" class="text-xs sm:text-sm font-semibold text-rose-700 hover:text-rose-900 underline">Wyczyść podpis</button>
+                                <label class="text-xs font-semibold text-slate-700">Podpis odręczny (myszką lub palcem)</label>
+                                <button type="button" onclick="clearSignatureCanvas()" class="text-xs font-semibold text-rose-700 hover:text-rose-900 underline">Wyczyść podpis</button>
                             </div>
                             <div class="bg-white border-2 border-dashed border-sky-400 rounded-xl overflow-hidden">
                                 <canvas id="student-signature-canvas" width="440" height="86" class="w-full h-20 block cursor-crosshair touch-none"></canvas>
@@ -620,22 +620,22 @@
                     </div>
 
                     <!-- WYSYŁKA PDF E-MAILEM -->
-                    <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
+                    <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-950">Wyślij PDF na e-mail prowadzącego</span>
-                            <span class="text-xs font-mono font-bold text-emerald-900 bg-emerald-200/80 px-2 py-0.5 rounded">Kopia dla ucznia</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">Wyślij PDF na e-mail prowadzącego</span>
+                            <span class="text-[10px] font-mono font-bold text-emerald-900 bg-emerald-200/80 px-2 py-0.5 rounded">Kopia dla ucznia</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
-                                <label for="student-email-input" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Twój e-mail (uczeń) *</label>
-                                <input type="email" id="student-email-input" data-field="studentEmail" placeholder="uczen@szkola.pl" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-white border border-emerald-300 rounded-xl outline-none">
+                                <label for="student-email-input" class="block text-xs font-semibold text-slate-700 mb-1">Twój e-mail (uczeń) *</label>
+                                <input type="email" id="student-email-input" data-field="studentEmail" placeholder="uczen@szkola.pl" class="mar-input w-full px-3 py-2 text-xs bg-white border border-emerald-300 rounded-xl outline-none">
                             </div>
                             <div>
-                                <label for="locked-teacher-email" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Odbiorca (zablokowany)</label>
-                                <input type="text" id="locked-teacher-email" value="logistyka.robert.c@gmail.com" readonly tabindex="-1" class="w-full px-3.5 py-2 text-xs sm:text-sm font-mono font-bold bg-slate-200/90 text-slate-700 border border-slate-300 rounded-xl cursor-not-allowed select-none">
+                                <label for="locked-teacher-email" class="block text-xs font-semibold text-slate-700 mb-1">Odbiorca (zablokowany)</label>
+                                <input type="text" id="locked-teacher-email" value="logistyka.robert.c@gmail.com" readonly tabindex="-1" class="w-full px-3 py-2 text-xs font-mono font-bold bg-slate-200/90 text-slate-700 border border-slate-300 rounded-xl cursor-not-allowed select-none">
                             </div>
                         </div>
-                        <button type="button" id="send-pdf-email-btn" onclick="sendPdfToTeacher()" class="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm sm:text-base font-extrabold rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <button type="button" id="send-pdf-email-btn" onclick="sendPdfToTeacher()" class="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow transition flex items-center justify-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             <span>Wyślij PDF na logistyka.robert.c@gmail.com</span>
                         </button>
@@ -646,17 +646,17 @@
         </section>
 
         <!-- PRAWA KOLUMNA: PODGLĄD I BEZPOŚREDNIA EDYCJA DOKUMENTU A4 NA ŻYWO -->
-        <section id="preview-column" class="hidden lg:block lg:col-span-7 xl:col-span-7 bg-slate-200/80 p-4 sm:p-6 lg:h-[calc(100vh-112px)] lg:overflow-y-auto">
-            <div id="preview-toolbar" class="max-w-[210mm] mx-auto mb-3 bg-white p-3 rounded-2xl border border-slate-300 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
+        <section id="preview-column" class="hidden lg:block lg:col-span-7 xl:col-span-7 bg-slate-200/80 p-4 sm:p-6 lg:h-[calc(100vh-105px)] lg:overflow-y-auto">
+            <div id="preview-toolbar" class="max-w-[210mm] mx-auto mb-3 bg-white p-2.5 rounded-2xl border border-slate-300 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
                 <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-slate-900 text-sky-400 font-mono font-extrabold text-xs">ML</span>
-                    <span id="preview-doc-title" class="text-xs sm:text-sm font-bold text-slate-800">BILL OF LADING — KONOSAMENT MORSKI</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-900 text-sky-400 font-mono font-extrabold text-[10px]">ML</span>
+                    <span id="preview-doc-title" class="text-xs font-bold text-slate-800">BILL OF LADING — KONOSAMENT MORSKI</span>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" onclick="addCargoRow()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-lg transition">
+                    <button type="button" onclick="addCargoRow()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] rounded-lg transition">
                         + Wiersz ładunku na arkuszu
                     </button>
-                    <span class="text-xs font-mono px-2.5 py-1 rounded bg-sky-50 text-sky-800 border border-sky-200 font-semibold">
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 font-semibold">
                         ✎ Kliknij dowolne pole na arkuszu, aby wpisać
                     </span>
                 </div>
@@ -746,7 +746,7 @@
                 lblPartyC: 'Podmiot powiadamiany (Notify Address)',
                 lblPartyD: 'Agent spedytorski / Armator (Forwarding Agent / Carrier)',
                 lblDocNumber: 'Numer konosamentu (B/L No.) *',
-                lblRefNumber: 'Numer referencyjny armatora (Carrier's Ref.)',
+                lblRefNumber: 'Numer referencyjny armatora (Carrier\'s Ref.)',
                 lblPageInfo: 'Liczba oryginałów / Strona (np. 3/3 ORIGINAL)',
                 lblVesselName: 'Statek (Vessel) *',
                 lblVoyageNo: 'Numer podróży (Voyage No.)',
@@ -775,7 +775,7 @@
                 lblPartyB: 'Odbiorca / Spedytor portowy (Consignee / Forwarder) *',
                 lblPartyC: 'Przedsiębiorstwo przeładunkowe / Sztauer (Stevedore)',
                 lblPartyD: 'Armator / Kapitanat statku (Carrier / Master)',
-                lblDocNumber: 'Numer kwitu sternika (Mate's Receipt No.) *',
+                lblDocNumber: 'Numer kwitu sternika (Mate\'s Receipt No.) *',
                 lblRefNumber: 'Nr noty bukingowej / zlecenia załadunkowego',
                 lblPageInfo: 'Status dokumentu (np. ORIGINAL / CLEAN)',
                 lblVesselName: 'Nazwa statku (M/V) *',
@@ -789,7 +789,7 @@
                 lblFreightTerms: 'Podstawa wydania konosamentu (Exchangeable for B/L)',
                 lblLaytimeTerms: 'Liczba sztuk / palet potwierdzona przez liczmana',
                 lblIssuePlaceDate: 'Port i data podpisania przez I oficera *',
-                lblSpecialClauses: 'Oświadczenie I oficera pokładowego (Chief Officer's Declaration)',
+                lblSpecialClauses: 'Oświadczenie I oficera pokładowego (Chief Officer\'s Declaration)',
                 hint1: 'Kwit sternika to tymczasowe pokwitowanie przyjęcia towaru na statek podpisane przez I oficera (Chief Mate). Na jego podstawie wystawia się później konosament (B/L).',
                 hint2: 'Podaj nazwę statku, numer nabrzeża, port załadunku, port docelowy oraz dokładne punkty operacyjne.',
                 hint4: 'Jeżeli opakowania są uszkodzone lub zawilgocone, I oficer wpisuje tu zastrzeżenia – wtedy wystawiony później konosament będzie konosamentem nieczystym (Dirty/Foul B/L).'
@@ -852,7 +852,7 @@
                 lblSpecialClauses: 'Warunki anulowania bukingu i klauzule dodatkowe',
                 hint1: 'Nota bukingowa to umowa rezerwacji przestrzeni ładunkowej na statku zawarta między załadowcą/spedytorem a armatorem (lub jego agentem).',
                 hint2: 'Podaj numer rezerwacji (Booking No.), nazwę statku, porty, pełne adresy Gate Out i Gate In oraz adresy dostaw.',
-                hint4: 'Określ stawkę frachtową (np. 2 450 USD / 40'HC + BAF), sposób płatności (Prepaid/Collect) oraz warunki załadunku (Liner Terms / FIOS).'
+                hint4: 'Określ stawkę frachtową (np. 2 450 USD / 40\'HC + BAF), sposób płatności (Prepaid/Collect) oraz warunki załadunku (Liner Terms / FIOS).'
             },
             CM: {
                 code: 'C/M',
@@ -879,7 +879,7 @@
                 lblFreightTerms: 'Łączna liczba opakowań / kontenerów na manifeście',
                 lblLaytimeTerms: 'Łączna masa brutto ładunku na statku',
                 lblIssuePlaceDate: 'Miejsce i data sporządzenia manifestu *',
-                lblSpecialClauses: 'Klauzula prawdziwości danych (Master's / Agent's Certification)',
+                lblSpecialClauses: 'Klauzula prawdziwości danych (Master\'s / Agent\'s Certification)',
                 hint1: 'Manifest ładunkowy to oficjalny wykaz całego ładunku przewożonego na statku między portami, sporządzany na podstawie wystawionych konosamentów (B/L).',
                 hint2: 'Manifest służy m.in. do odprawy celnej statku (przywóz/wywóz) oraz rozliczeń portowych.',
                 hint4: 'W pozycjach manifestu wpisuj kolejno numery B/L, załadowców/odbiorców, numery kontenerów, opis towarów i wagi brutto.'
@@ -928,7 +928,7 @@
                 lblDocNumber: 'Numer umowy czarterowej (C/P No.) *',
                 lblRefNumber: 'Rodzaj czarteru (Voyage Charter / Time Charter)',
                 lblPageInfo: 'Pozycja statku w chwili zawarcia C/P',
-                lblVesselName: 'Nazwa statku (Vessel's Name) *',
+                lblVesselName: 'Nazwa statku (Vessel\'s Name) *',
                 lblVoyageNo: 'Nośność DWT / Pojemność ładowni (GT/NT/Hold Cap.)',
                 lblPortLoading: 'Port załadunku (Loading Port / Range) *',
                 lblPortDischarge: 'Port wyładunku (Discharging Port / Range) *',
@@ -970,19 +970,19 @@
                     {
                         marks: 'FDCU 0102738\nSEAL:\nHLD11651208',
                         packages: '960 BAGS',
-                        description: '1 CONT. 40\x27X9\x276" HIGH CUBE CONT. SLAC*\nFORAGE SEED ON BAGS OF 25 KG EACH ONE.\nNET WEIGHT 24.000 KG',
+                        description: '1 CONT. 40\'X9\'6" HIGH CUBE CONT. SLAC*\nFORAGE SEED ON BAGS OF 25 KG EACH ONE.\nNET WEIGHT 24.000 KG',
                         grossWeight: '24077.000',
                         measurement: '65.000'
                     },
                     {
                         marks: 'BMOU 6647336\nSEAL:\nHLD11651354',
                         packages: '960 BAGS',
-                        description: '1 CONT. 40\x27X9\x276" HIGH CUBE CONT. SLAC*\nFORAGE SEED ON BAGS OF 25 KG EACH ONE.\nNET WEIGHT 24.000 KG',
+                        description: '1 CONT. 40\'X9\'6" HIGH CUBE CONT. SLAC*\nFORAGE SEED ON BAGS OF 25 KG EACH ONE.\nNET WEIGHT 24.000 KG',
                         grossWeight: '24077.000',
                         measurement: '65.000'
                     }
                 ],
-                cargoNotes: '*SLAC = Shipper\x27s Load, Stow, Weight and Count\nTARE WEIGHT: FDCU 0102738 = 3700,000 KGM | BMOU 6647336 = 3850,000 KGM',
+                cargoNotes: '*SLAC = Shipper\'s Load, Stow, Weight and Count\nTARE WEIGHT: FDCU 0102738 = 3700,000 KGM | BMOU 6647336 = 3850,000 KGM',
                 movementTerms: 'FCL/FCL | Total No. of Containers received by the Carrier: 2',
                 freightTerms: 'ORIGIN (Freight Prepaid)',
                 laytimeTerms: 'EUR / USD',
@@ -1037,21 +1037,21 @@
                     {
                         marks: 'MSCU 4920184 / SEAL: PL88120',
                         packages: '24 PALLETS',
-                        description: '40\x27HC — Meble tapicerowane (HS 940161) — POD: ANTWERP',
+                        description: '40\'HC — Meble tapicerowane (HS 940161) — POD: ANTWERP',
                         grossWeight: '18450.000',
                         measurement: '64.000'
                     },
                     {
                         marks: 'MEDU 7319042 / SEAL: PL88129',
                         packages: '18 CRATES',
-                        description: '40\x27DV — Części maszyn rolniczych (HS 843390) — POD: ROTTERDAM',
+                        description: '40\'DV — Części maszyn rolniczych (HS 843390) — POD: ROTTERDAM',
                         grossWeight: '22180.000',
                         measurement: '52.000'
                     }
                 ],
                 cargoNotes: 'Wszystkie kontenery posiadają certyfikat VGM (SOLAS) oraz status celny MRN zwolniony do wywozu.',
                 movementTerms: 'FCL/FCL — Zatwierdzono do planu sztauerskiego (Bayplan)',
-                freightTerms: '2 kontenery 40\x27 (4 TEU)',
+                freightTerms: '2 kontenery 40\' (4 TEU)',
                 laytimeTerms: 'Łączne VGM: 40 630 kg',
                 issuePlaceDate: 'GDYNIA, 20.11.2026',
                 specialClauses: 'Final Loading List zatwierdzona przez Agenta Morskiego i przekazana na terminal BCT.'
@@ -1072,7 +1072,7 @@
                 placeDelivery: 'ETD Gdańsk: 15.12.2026',
                 cargoItems: [
                     {
-                        marks: '3 x 40\x27HC Dry Van',
+                        marks: '3 x 40\'HC Dry Van',
                         packages: '60 BIG-BAGS',
                         description: 'Tworzywa sztuczne w granulacie (polietylen, towar neutralny, non-DG)',
                         grossWeight: '73500.000',
@@ -1081,7 +1081,7 @@
                 ],
                 cargoNotes: 'Wymagane czyste, suche kontenery klasy Food/Clean Grade. Załadunek na placu załadowcy.',
                 movementTerms: 'FCL/FCL — Liner Terms',
-                freightTerms: '1 850 USD / 40\x27HC All-In (Prepaid)',
+                freightTerms: '1 850 USD / 40\'HC All-In (Prepaid)',
                 laytimeTerms: '7 dni wolnych od demurrage w porcie wyładunku',
                 issuePlaceDate: 'GDYNIA, 02.12.2026',
                 specialClauses: 'Rezerwacja wiążąca po potwierdzeniu przez obie strony; wystawienie B/L po załadunku.'
@@ -1177,7 +1177,7 @@
                     }
                 ],
                 cargoNotes: 'FIOST (Free In, Out, Stowed and Trimmed) — koszty załadunku, sztauowania i wyładunku po stronie Czarterującego.',
-                movementTerms: '+/- 5% MOLOO (More or Less in Owners\x27 Option)',
+                movementTerms: '+/- 5% MOLOO (More or Less in Owners\' Option)',
                 freightTerms: '31,00 USD / MT FIOST (95% płatne w ciągu 3 dni od podpisania B/L)',
                 laytimeTerms: 'Załadunek: 4 000 t/dobę SHINC | Wyładunek: 3 500 t/dobę SHEX | Demurrage: 11 500 USD/dobę | Despatch: 5 750 USD/dobę',
                 issuePlaceDate: 'GDYNIA, 25.11.2026',
@@ -1200,7 +1200,7 @@
                     description: 'Wystaw konosament morski (B/L) na podstawie instrukcji wysyłkowej eksportera: Pomorska Fabryka Mebli Sp. z o.o. (ul. Morska 114, 81-225 Gdynia, Polska, tel. +48 58 621 44 10, NIP PL5861102233) wysyła partię mebli do odbiorcy w USA: Atlantic Home Living Inc. (450 Lexington Ave, New York, NY 10017, USA, tel. +1 212 555 0194). Odbiorca ma być wpisany jako podmiot powiadamiany (Notify), a konosament ma być wystawiony na zlecenie (TO THE ORDER).',
                     points: [
                         '<strong>Armator, statek i porty:</strong> przewoźnik Maersk Line (agent: Maersk Polska Sp. z o.o., Gdynia), statek <em>M/V MAERSK GDAŃSK</em>, podróż <em>448W</em>, port załadunku <em>GDYNIA</em>, port wyładunku <em>NEW YORK</em>.',
-                        '<strong>Kontener i towar:</strong> kontener <em>MSKU 9041827</em> (plomba <em>ML-PL-44109</em>), 1 x 40\x27HC (SLAC), 320 kartonów z meblami pokojowymi (HS 940350), masa brutto <em>16 850,000 kg</em>, objętość <em>64,500 m³</em>, warunki <em>FCL/FCL</em>.',
+                        '<strong>Kontener i towar:</strong> kontener <em>MSKU 9041827</em> (plomba <em>ML-PL-44109</em>), 1 x 40\'HC (SLAC), 320 kartonów z meblami pokojowymi (HS 940350), masa brutto <em>16 850,000 kg</em>, objętość <em>64,500 m³</em>, warunki <em>FCL/FCL</em>.',
                         '<strong>Fracht i wystawienie:</strong> nr B/L <em>MAEU260941827</em>, ref. <em>9941028</em>, fracht płatny w porcie załadunku (<em>ORIGIN / Freight Prepaid</em>), wystawiono w Gdyni dnia <em>10.12.2026</em> w komplecie <em>3/3 ORIGINAL</em>.'
                     ]
                 },
@@ -1212,7 +1212,7 @@
                     description: 'Sporządź bezpośredni konosament armatorski (Master B/L) dla przesyłki nadawanej przez Dragon Tech Electronics Co., Ltd. (88 Pudong Avenue, Shanghai 200120, China, tel. +86 21 5888 9900) dla bezpośredniego odbiorcy w Polsce: EuroElectro Dystrybucja S.A. (ul. Logistyczna 12, 80-180 Gdańsk, Polska, NIP PL9571128844, tel. +48 58 340 12 00).',
                     points: [
                         '<strong>Armator, statek i porty:</strong> przewoźnik COSCO Shipping Lines, statek <em>M/V COSCO SHIPPING UNIVERSE</em>, podróż <em>032W</em>, port załadunku <em>SHANGHAI</em>, port wyładunku <em>GDAŃSK (Baltic Hub)</em>.',
-                        '<strong>Kontener i towar:</strong> kontener <em>CSNU 6182940</em> (plomba <em>COS882194</em>), 1 x 20\x27DV, 18 palet podzespołów komputerowych, masa brutto <em>11 420,000 kg</em>, objętość <em>28,400 m³</em>, warunki <em>FCL/FCL</em>.',
+                        '<strong>Kontener i towar:</strong> kontener <em>CSNU 6182940</em> (plomba <em>COS882194</em>), 1 x 20\'DV, 18 palet podzespołów komputerowych, masa brutto <em>11 420,000 kg</em>, objętość <em>28,400 m³</em>, warunki <em>FCL/FCL</em>.',
                         '<strong>Fracht i wystawienie:</strong> nr B/L <em>COSU6391827410</em>, fracht płatny przy odbiorze w porcie przeznaczenia (<em>DESTINATION / Freight Collect</em>), wystawiono w Szanghaju dnia <em>04.12.2026</em> (3 oryginały).'
                     ]
                 },
@@ -1235,7 +1235,7 @@
                     title: 'Zadanie 4: Konosament (B/L) dla zlecenia MSCU 482910-4 — części maszyn rolniczych do Lubawy',
                     description: 'Sporządź konosament dla operacji kontenerowej zleceniodawcy Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, kontakt: Marek Kowalski, tel. +48 58 620 44 10), realizowanej przez przewoźnika Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L) dla odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, kontakt: Anna Zielińska, tel. +48 89 645 21 00).',
                     points: [
-                        '<strong>Kontener, plomba i masy (VGM):</strong> kontener <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC), plomba <em>PL-9845120</em>, armator <em>MSC (Mediterranean Shipping Company)</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>; 22 palety EUR z częściami zamiennymi do maszyn rolniczych; waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>.',
+                        '<strong>Kontener, plomba i masy (VGM):</strong> kontener <em>MSCU 482910-4</em> (40\' High Cube – 40HC), plomba <em>PL-9845120</em>, armator <em>MSC (Mediterranean Shipping Company)</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>; 22 palety EUR z częściami zamiennymi do maszyn rolniczych; waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>.',
                         '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>Agro-Tech Centrum Dystrybucyjne Sp. z o.o., ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (termin zwrotu 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
                         '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; sprawdzenie stanu technicznego i plomby przed wyjazdem z Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie przed zwrotem na depot.'
                     ]
@@ -1247,7 +1247,7 @@
                     badge: 'ZADANIE 1 • KWIT STERNIKA (M/R)',
                     level: 'Żegluga konwencjonalna (drobnicowa)',
                     title: 'Zadanie 1: Czysty kwit sternika — załadunek blach stalowych w Szczecinie',
-                    description: 'Sporządź kwit sternika (Mate\x27s Receipt) potwierdzający przyjęcie na statek <em>M/V ODRA TRADER</em> (podróż <em>08/2026</em>, Nabrzeże Czeskie w Szczecinie) partii blach stalowych nadawanych przez Huta Śląsk S.A. (ul. Hutnicza 5, 40-001 Katowice) dla odbiorcy Skandia Steel AB (Malmö, Szwecja).',
+                    description: 'Sporządź kwit sternika (Mate\'s Receipt) potwierdzający przyjęcie na statek <em>M/V ODRA TRADER</em> (podróż <em>08/2026</em>, Nabrzeże Czeskie w Szczecinie) partii blach stalowych nadawanych przez Huta Śląsk S.A. (ul. Hutnicza 5, 40-001 Katowice) dla odbiorcy Skandia Steel AB (Malmö, Szwecja).',
                     points: [
                         '<strong>Ładunek:</strong> 65 wiązek blach stalowych gorącowalcowanych (ozn. <em>HS-MAL-01..65</em>), masa brutto <em>182 000,000 kg</em>, objętość <em>42,000 m³</em>, załadowane do ładowni nr 1.',
                         '<strong>Stan ładunku:</strong> towar przeliczony przez liczmana portowego, przyjęty bez zastrzeżeń (Clean on board).',
@@ -1283,7 +1283,7 @@
                     badge: 'ZADANIE 4 • KWIT STERNIKA (M/R) — ZLECENIE KONTENEROWE',
                     level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
                     title: 'Zadanie 4: Kwit sternika dla kontenera MSCU 482910-4 — części maszyn rolniczych',
-                    description: 'Sporządź kwit sternika dla przesyłki 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\x27HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), nadawanej przez Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10) i przewożonej przez Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; zestaw GDA 4589K + naczepa GDA 9912L) do odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    description: 'Sporządź kwit sternika dla przesyłki 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\'HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), nadawanej przez Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10) i przewożonej przez Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; zestaw GDA 4589K + naczepa GDA 9912L) do odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
                     points: [
                         '<strong>Wagi i parametry kontenera:</strong> waga netto <em>18 450 kg</em>, waga brutto towaru <em>19 000 kg</em>, tara kontenera <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>; armator <em>MSC (Mediterranean Shipping Company)</em>.',
                         '<strong>Punkty Gate Out, dostawy i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); rozładunek: <em>Agro-Tech Centrum Dystrybucyjne Sp. z o.o., ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (termin zwrotu 11.12.2026 do godz. 14:00, ref. <em>RET-MSC-77412</em>).',
@@ -1299,7 +1299,7 @@
                     title: 'Zadanie 1: Lista załadowcza na statek dowozowy (feeder) w Gdyni',
                     description: 'Jako agent morski (Baltic Liner Agency Sp. z o.o., Gdynia) sporządź końcową listę załadowczą (Final Loading List) dla operatora terminalu BCT w Gdyni dla statku <em>M/V FEEDER EXPRESS</em> (rejs <em>FE2612</em>, Nabrzeże Helskie I) płynącego do Hamburga.',
                     points: [
-                        '<strong>Pozycje na liście:</strong> 1) Kontener <em>HLXU 4120984</em> (plomba <em>HLD9012</em>), 40\x27HC, 22 palety wyrobów szklanych, VGM/brutto <em>19 200,000 kg</em>, <em>62,000 m³</em>; 2) Kontener <em>HLXU 2094811</em> (plomba <em>HLD9018</em>), 20\x27DV, 14 skrzyń narzędzi, VGM/brutto <em>14 600,000 kg</em>, <em>26,500 m³</em>.',
+                        '<strong>Pozycje na liście:</strong> 1) Kontener <em>HLXU 4120984</em> (plomba <em>HLD9012</em>), 40\'HC, 22 palety wyrobów szklanych, VGM/brutto <em>19 200,000 kg</em>, <em>62,000 m³</em>; 2) Kontener <em>HLXU 2094811</em> (plomba <em>HLD9018</em>), 20\'DV, 14 skrzyń narzędzi, VGM/brutto <em>14 600,000 kg</em>, <em>26,500 m³</em>.',
                         '<strong>Terminy i status:</strong> cut-off <em>11.12.2026 godz. 15:00</em>, ETD <em>12.12.2026 godz. 08:00</em>, wszystkie kontenery odprawione celnie (status ECS/MRN OK).',
                         '<strong>Wystawienie:</strong> nr listy <em>LL-GDY-2026-410</em>, miejsce i data: <em>GDYNIA, 11.12.2026</em>.'
                     ]
@@ -1311,7 +1311,7 @@
                     title: 'Zadanie 2: Lista załadowcza z kontenerem chłodniczym (Reefer) w Gdańsku',
                     description: 'Przygotuj listę załadowczą dla terminalu Baltic Hub Gdańsk dla statku <em>M/V OCEAN EAGLE</em> (rejs <em>OE-88W</em>) na relacji Gdańsk – Felixstowe.',
                     points: [
-                        '<strong>Pozycje na liście:</strong> 1) Kontener chłodniczy <em>MSCU 8841205</em> (40\x27RH, plomba <em>RF-1102</em>, temp. ustawiona <em>-18°C</em>), 26 palet mrożonych owoców, VGM <em>23 400,000 kg</em>, <em>58,000 m³</em>; 2) Kontener <em>MSCU 4401928</em> (40\x27DV, plomba <em>DV-1109</em>), 20 palet opakowań kartonowych, VGM <em>12 800,000 kg</em>, <em>54,000 m³</em>.',
+                        '<strong>Pozycje na liście:</strong> 1) Kontener chłodniczy <em>MSCU 8841205</em> (40\'RH, plomba <em>RF-1102</em>, temp. ustawiona <em>-18°C</em>), 26 palet mrożonych owoców, VGM <em>23 400,000 kg</em>, <em>58,000 m³</em>; 2) Kontener <em>MSCU 4401928</em> (40\'DV, plomba <em>DV-1109</em>), 20 palet opakowań kartonowych, VGM <em>12 800,000 kg</em>, <em>54,000 m³</em>.',
                         '<strong>Uwagi specjalne:</strong> zaznacz konieczność podłączenia kontenera chłodniczego do zasilania na statku.',
                         '<strong>Wystawienie:</strong> nr listy <em>LL-GDN-2026-715</em>, miejsce i data: <em>GDAŃSK, 13.12.2026</em>.'
                     ]
@@ -1332,7 +1332,7 @@
                     badge: 'ZADANIE 4 • LISTA ZAŁADOWCZA (L/L) — ZLECENIE KONTENEROWE',
                     level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
                     title: 'Zadanie 4: Lista załadowcza dla kontenera MSCU 482910-4 — trasa Gdańsk – Lubawa – Gdańsk',
-                    description: 'Sporządź listę załadowczą obejmującą kontener <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>) dla zleceniodawcy Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10) i przewoźnika Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L).',
+                    description: 'Sporządź listę załadowczą obejmującą kontener <em>MSCU 482910-4</em> (40\' High Cube – 40HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>) dla zleceniodawcy Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10) i przewoźnika Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L).',
                     points: [
                         '<strong>Ładunek i masy:</strong> 22 palety EUR z częściami zamiennymi do maszyn rolniczych (armator <em>MSC</em>); waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, VGM <em>22 900 kg</em>.',
                         '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>Agro-Tech Centrum Dystrybucyjne Sp. z o.o., ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30, kontakt Anna Zielińska, tel. +48 89 645 21 00); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
@@ -1345,12 +1345,12 @@
                     id: 'bn-1',
                     badge: 'ZADANIE 1 • NOTA BUKINGOWA (B/N)',
                     level: 'Rezerwacja przestrzeni kontenerowej FCL',
-                    title: 'Zadanie 1: Nota bukingowa na 2 kontenery 40\x27HC z Gdańska do Nowego Jorku',
+                    title: 'Zadanie 1: Nota bukingowa na 2 kontenery 40\'HC z Gdańska do Nowego Jorku',
                     description: 'Jako spedytor reprezentujący eksportera: Kujawska Fabryka Maszyn Spożywczych S.A. (ul. Toruńska 80, 85-023 Bydgoszcz) zarezerwuj przestrzeń ładunkową u armatora Hapag-Lloyd Polska Sp. z o.o. (Gdynia) na statek <em>M/V BERLIN EXPRESS</em> (podróż <em>19W</em>).',
                     points: [
                         '<strong>Trasa i terminy:</strong> port załadunku <em>GDAŃSK (Baltic Hub)</em>, port wyładunku <em>NEW YORK</em>, pobranie pustych kontenerów z depot w Gdańsku od <em>14.12.2026</em>, ETD <em>20.12.2026</em>.',
-                        '<strong>Ładunek i sprzęt:</strong> 2 x 40\x27HC Dry Van, 28 skrzyń z liniami pakującymi, masa brutto <em>34 000,000 kg</em>, objętość <em>122,000 m³</em>.',
-                        '<strong>Warunki i fracht:</strong> nr bukingu <em>HLCUBN2608841</em>, warunki <em>FCL/FCL</em>, fracht <em>2 650 USD / 40\x27HC (Prepaid)</em>, 10 dni wolnych od demurrage, data wystawienia: <em>GDYNIA, 05.12.2026</em>.'
+                        '<strong>Ładunek i sprzęt:</strong> 2 x 40\'HC Dry Van, 28 skrzyń z liniami pakującymi, masa brutto <em>34 000,000 kg</em>, objętość <em>122,000 m³</em>.',
+                        '<strong>Warunki i fracht:</strong> nr bukingu <em>HLCUBN2608841</em>, warunki <em>FCL/FCL</em>, fracht <em>2 650 USD / 40\'HC (Prepaid)</em>, 10 dni wolnych od demurrage, data wystawienia: <em>GDYNIA, 05.12.2026</em>.'
                     ]
                 },
                 {
@@ -1372,8 +1372,8 @@
                     title: 'Zadanie 3: Nota bukingowa na eksport mleka w proszku z Gdyni do Busan',
                     description: 'Sporządź notę bukingową dla spółdzielni mleczarskiej: Mazurska Spółdzielnia Mleczarska (ul. Kolejowa 4, 11-700 Mrągowo) u armatora ONE (Ocean Network Express) na statek <em>M/V ONE OLYMPUS</em> (podróż <em>065E</em>).',
                     points: [
-                        '<strong>Ładunek i kontenery:</strong> 3 x 20\x27DV (Food Grade), 1 800 worków po 25 kg pełnego mleka w proszku, masa brutto <em>45 540,000 kg</em>, objętość <em>81,000 m³</em>.',
-                        '<strong>Trasa i fracht:</strong> <em>GDYNIA -> BUSAN (Korea Południowa)</em>, ETD <em>22.12.2026</em>, stawka <em>1 420 USD / 20\x27DV (Prepaid)</em>, nr bukingu <em>ONEBKG261904</em>, data <em>GDYNIA, 09.12.2026</em>.'
+                        '<strong>Ładunek i kontenery:</strong> 3 x 20\'DV (Food Grade), 1 800 worków po 25 kg pełnego mleka w proszku, masa brutto <em>45 540,000 kg</em>, objętość <em>81,000 m³</em>.',
+                        '<strong>Trasa i fracht:</strong> <em>GDYNIA -> BUSAN (Korea Południowa)</em>, ETD <em>22.12.2026</em>, stawka <em>1 420 USD / 20\'DV (Prepaid)</em>, nr bukingu <em>ONEBKG261904</em>, data <em>GDYNIA, 09.12.2026</em>.'
                     ]
                 },
                 {
@@ -1383,7 +1383,7 @@
                     title: 'Zadanie 4: Nota bukingowa dla zlecenia MSCU 482910-4 — części maszyn rolniczych do Lubawy',
                     description: 'Wystaw notę bukingową na podstawie rezerwacji <em>MSCUGDN20268841</em> (kod PIN <em>849201</em>) u armatora <em>MSC (Mediterranean Shipping Company)</em> dla zleceniodawcy Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), z obsługą drogową Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; pojazd GDA 4589K + naczepa GDA 9912L) i odbiorcą Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
                     points: [
-                        '<strong>Kontener, plomba i masy:</strong> <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC), plomba <em>PL-9845120</em>, 22 palety EUR (części zamienne do maszyn rolniczych); waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, VGM <em>22 900 kg</em>.',
+                        '<strong>Kontener, plomba i masy:</strong> <em>MSCU 482910-4</em> (40\' High Cube – 40HC), plomba <em>PL-9845120</em>, 22 palety EUR (części zamienne do maszyn rolniczych); waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, VGM <em>22 900 kg</em>.',
                         '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (termin zwrotu 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
                         '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; kontrola stanu technicznego i plomby przed wyjazdem z Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie.'
                     ]
@@ -1428,7 +1428,7 @@
                     badge: 'ZADANIE 4 • MANIFEST ŁADUNKOWY (C/M) — ZLECENIE KONTENEROWE',
                     level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
                     title: 'Zadanie 4: Manifest ładunkowy dla kontenera MSCU 482910-4 — części maszyn rolniczych',
-                    description: 'Sporządź manifest ładunkowy dla ładunku w kontenerze <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC, plomba <em>PL-9845120</em>, armator <em>MSC (Mediterranean Shipping Company)</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), nadawanego przez Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewożonego przez Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; zestaw GDA 4589K + naczepa GDA 9912L) do odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    description: 'Sporządź manifest ładunkowy dla ładunku w kontenerze <em>MSCU 482910-4</em> (40\' High Cube – 40HC, plomba <em>PL-9845120</em>, armator <em>MSC (Mediterranean Shipping Company)</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), nadawanego przez Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewożonego przez Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; zestaw GDA 4589K + naczepa GDA 9912L) do odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
                     points: [
                         '<strong>Towar i masy:</strong> 22 palety EUR z częściami zamiennymi do maszyn rolniczych; waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>.',
                         '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
@@ -1476,7 +1476,7 @@
                     badge: 'ZADANIE 4 • NOTA GOTOWOŚCI (NOR) — ZLECENIE KONTENEROWE',
                     level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
                     title: 'Zadanie 4: Nota gotowości / awizacja operacji dla kontenera MSCU 482910-4',
-                    description: 'Sporządź notę gotowości i harmonogram operacji dla ładunku 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\x27HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), zlecenie Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewoźnik Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L), odbiorca Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    description: 'Sporządź notę gotowości i harmonogram operacji dla ładunku 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\'HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), zlecenie Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewoźnik Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L), odbiorca Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
                     points: [
                         '<strong>Wagi i parametry:</strong> waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, VGM <em>22 900 kg</em>; armator <em>MSC (Mediterranean Shipping Company)</em>.',
                         '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); awizacja rozładunku: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
@@ -1526,7 +1526,7 @@
                     badge: 'ZADANIE 4 • CZARTER (CHARTER PARTY) — ZLECENIE KONTENEROWE',
                     level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
                     title: 'Zadanie 4: Umowa / zlecenie przewozowe dla kontenera MSCU 482910-4 — Lubawa',
-                    description: 'Uzupełnij warunki przewozowe dla ładunku 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), zleceniodawca Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewoźnik Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; pojazd GDA 4589K + naczepa GDA 9912L), odbiorca Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    description: 'Uzupełnij warunki przewozowe dla ładunku 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\' High Cube – 40HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), zleceniodawca Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewoźnik Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; pojazd GDA 4589K + naczepa GDA 9912L), odbiorca Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
                     points: [
                         '<strong>Wagi i armator:</strong> waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>; armator <em>MSC (Mediterranean Shipping Company)</em>.',
                         '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
@@ -1663,6 +1663,7 @@
             if (!target) return;
 
             target.querySelectorAll('.doc-editable').forEach((el) => {
+                // Obsługa Enter w polach jednoliniowych
                 el.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' && el.dataset.multiline !== 'true') {
                         e.preventDefault();
@@ -1670,6 +1671,7 @@
                     }
                 });
 
+                // Wklejanie czystego tekstu (bez stylów HTML)
                 el.addEventListener('paste', (e) => {
                     e.preventDefault();
                     const text = (e.clipboardData || window.clipboardData).getData('text/plain');
@@ -1677,6 +1679,7 @@
                     document.execCommand('insertText', false, normalized);
                 });
 
+                // Synchronizacja w czasie rzeczywistym z formularzem po lewej stronie
                 el.addEventListener('input', () => {
                     const rawText = el.innerText.replace(/\u00A0/g, ' ');
                     const cleanVal = el.dataset.multiline === 'true'
@@ -1718,6 +1721,7 @@
                     }
                 });
 
+                // Po opuszczeniu pola liczbowego w dokumencie A4 formatujemy je do 3 miejsc po przecinku
                 el.addEventListener('blur', () => {
                     if (el.dataset.cargoRow !== undefined) {
                         const idx = parseInt(el.dataset.cargoRow, 10);
@@ -1736,33 +1740,33 @@
             if (!host) return;
 
             host.innerHTML = formState.cargoItems.map((item, idx) => `
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm font-extrabold text-sky-900">Pozycja ładunkowa #${idx + 1}</span>
-                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" class="text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-800">Usuń</button>` : ''}
+                        <span class="text-xs font-extrabold text-sky-900">Pozycja ładunkowa #${idx + 1}</span>
+                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" class="text-[11px] font-bold text-rose-600 hover:text-rose-800">Usuń</button>` : ''}
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Nr kontenera / Plomba / Znaki</label>
-                            <textarea rows="2" data-cargo-idx="${idx}" data-cargo-key="marks" oninput="updateCargoRow(${idx}, \x27marks\x27, this.value)" placeholder="np. MSCU 482910-4 / SEAL: PL-9845120" class="w-full px-3 py-2 text-sm sm:text-[15px] font-mono bg-white border border-slate-300 rounded-lg outline-none">${esc(item.marks, '')}</textarea>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nr kontenera / Plomba / Znaki</label>
+                            <textarea rows="2" data-cargo-idx="${idx}" data-cargo-key="marks" oninput="updateCargoRow(${idx}, 'marks', this.value)" placeholder="np. MSCU 482910-4 / SEAL: PL-9845120" class="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg outline-none">${esc(item.marks, '')}</textarea>
                         </div>
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Liczba i rodzaj opakowań</label>
-                            <input type="text" data-cargo-idx="${idx}" data-cargo-key="packages" value="${esc(item.packages, '')}" oninput="updateCargoRow(${idx}, \x27packages\x27, this.value)" placeholder="np. 22 PALLETS EUR / 960 BAGS" class="w-full px-3 py-2 text-sm sm:text-[15px] bg-white border border-slate-300 rounded-lg outline-none">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Liczba i rodzaj opakowań</label>
+                            <input type="text" data-cargo-idx="${idx}" data-cargo-key="packages" value="${esc(item.packages, '')}" oninput="updateCargoRow(${idx}, 'packages', this.value)" placeholder="np. 22 PALLETS EUR / 960 BAGS" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg outline-none">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Opis towaru (Description of Goods)</label>
-                        <textarea rows="2" data-cargo-idx="${idx}" data-cargo-key="description" oninput="updateCargoRow(${idx}, \x27description\x27, this.value)" placeholder="Dokładny opis towaru, typ kontenera, waga netto, HS..." class="w-full px-3 py-2 text-sm sm:text-[15px] bg-white border border-slate-300 rounded-lg outline-none">${esc(item.description, '')}</textarea>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Opis towaru (Description of Goods)</label>
+                        <textarea rows="2" data-cargo-idx="${idx}" data-cargo-key="description" oninput="updateCargoRow(${idx}, 'description', this.value)" placeholder="Dokładny opis towaru, typ kontenera, waga netto, HS..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg outline-none">${esc(item.description, '')}</textarea>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Masa brutto [kg]</label>
-                            <input type="number" step="0.001" data-cargo-idx="${idx}" data-cargo-key="grossWeight" value="${esc(item.grossWeight, '')}" oninput="updateCargoRow(${idx}, \x27grossWeight\x27, this.value)" placeholder="np. 22900.000" class="w-full px-3 py-2 text-sm sm:text-[15px] font-mono bg-white border border-slate-300 rounded-lg outline-none">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Masa brutto [kg]</label>
+                            <input type="number" step="0.001" data-cargo-idx="${idx}" data-cargo-key="grossWeight" value="${esc(item.grossWeight, '')}" oninput="updateCargoRow(${idx}, 'grossWeight', this.value)" placeholder="np. 22900.000" class="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Objętość [m³ / MTQ]</label>
-                            <input type="number" step="0.001" data-cargo-idx="${idx}" data-cargo-key="measurement" value="${esc(item.measurement, '')}" oninput="updateCargoRow(${idx}, \x27measurement\x27, this.value)" placeholder="np. 76.000" class="w-full px-3 py-2 text-sm sm:text-[15px] font-mono bg-white border border-slate-300 rounded-lg outline-none">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Objętość [m³ / MTQ]</label>
+                            <input type="number" step="0.001" data-cargo-idx="${idx}" data-cargo-key="measurement" value="${esc(item.measurement, '')}" oninput="updateCargoRow(${idx}, 'measurement', this.value)" placeholder="np. 76.000" class="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg outline-none">
                         </div>
                     </div>
                 </div>
@@ -1861,7 +1865,7 @@
             document.getElementById('exercise-task-title').textContent = task.title;
             document.getElementById('exercise-task-description').innerHTML = task.description;
             document.getElementById('exercise-task-points').innerHTML = task.points
-                .map((p) => `<div class="flex items-start gap-2"><span class="text-sky-400 font-bold text-base leading-none mt-0.5">•</span><span>${p}</span></div>`)
+                .map((p) => `<div class="flex items-start gap-1.5"><span class="text-sky-400 font-bold">•</span><span>${p}</span></div>`)
                 .join('');
 
             if (!silent) {
@@ -1992,11 +1996,11 @@
                 ? `<img src="${formState.studentHandSignatureDataUrl}" alt="Podpis odręczny" class="student-signature-img">`
                 : `<div class="h-8 border-b border-dotted border-slate-400"></div>`;
             return `
-            <div class="mt-1.5 pt-1.5 border-t border-slate-300">
-                <div class="text-[9.5px] font-mono uppercase text-slate-600 font-bold flex flex-wrap items-center gap-1">
+            <div class="mt-1.5 pt-1 border-t border-slate-300">
+                <div class="text-[8px] font-mono uppercase text-slate-600 font-bold flex flex-wrap items-center gap-1">
                     <span>${esc(labelPrefix)}:</span>
-                    <span contenteditable="true" data-doc-field="studentName" data-placeholder="Imię, nazwisko, klasa" class="doc-editable doc-editable-inline text-slate-950 font-sans text-[11.5px]">${esc(formState.studentName, '')}</span>
-                    <span>(</span><span contenteditable="true" data-doc-field="studentRole" data-placeholder="Funkcja" class="doc-editable doc-editable-inline text-slate-800 font-sans text-[10.5px]">${esc(formState.studentRole, '')}</span><span>)</span>
+                    <span contenteditable="true" data-doc-field="studentName" data-placeholder="Imię, nazwisko, klasa" class="doc-editable doc-editable-inline text-slate-950 font-sans text-[10px]">${esc(formState.studentName, '')}</span>
+                    <span>(</span><span contenteditable="true" data-doc-field="studentRole" data-placeholder="Funkcja" class="doc-editable doc-editable-inline text-slate-800 font-sans text-[9px]">${esc(formState.studentRole, '')}</span><span>)</span>
                 </div>
                 ${sigImg}
             </div>`;
@@ -2024,21 +2028,21 @@
         function renderBillOfLadingSheet(totals) {
             const rowsHTML = formState.cargoItems.map((it, idx) => `
                 <tr class="align-top group">
-                    <td class="p-2 border-r border-slate-300 font-mono text-[11px] font-bold whitespace-pre-line">
-                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="marks" data-multiline="true" data-placeholder="Nr kontenera / Plomba" class="doc-editable doc-editable-block min-h-[28px]">${esc(it.marks, '')}</div>
+                    <td class="p-1.5 border-r border-slate-300 font-mono text-[9.5px] font-bold whitespace-pre-line">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="marks" data-multiline="true" data-placeholder="Nr kontenera / Plomba" class="doc-editable doc-editable-block min-h-[26px]">${esc(it.marks, '')}</div>
                     </td>
-                    <td class="p-2 border-r border-slate-300 font-mono text-[11px] font-bold whitespace-pre-line">
+                    <td class="p-1.5 border-r border-slate-300 font-mono text-[9.5px] font-bold whitespace-pre-line">
                         <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="packages" data-placeholder="Opakowania (np. 22 PALLETS)" class="doc-editable doc-editable-block text-sky-950 mb-0.5">${esc(it.packages, '')}</div>
-                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="description" data-multiline="true" data-placeholder="Opis towaru..." class="doc-editable doc-editable-block min-h-[22px]">${esc(it.description, '')}</div>
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="description" data-multiline="true" data-placeholder="Opis towaru..." class="doc-editable doc-editable-block min-h-[20px]">${esc(it.description, '')}</div>
                     </td>
-                    <td class="p-2 border-r border-slate-300 font-mono text-[11px] font-bold text-right whitespace-nowrap">
+                    <td class="p-1.5 border-r border-slate-300 font-mono text-[9.5px] font-bold text-right whitespace-nowrap">
                         <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="grossWeight" data-placeholder="0,000" class="doc-editable doc-editable-block text-right">${it.grossWeight ? fmtNum3(parseNumericInput(it.grossWeight)) : ''}</div>
-                        <span class="text-[9px] text-slate-500">KGM</span>
+                        <span class="text-[8px] text-slate-500">KGM</span>
                     </td>
-                    <td class="p-2 font-mono text-[11px] font-bold text-right whitespace-nowrap relative">
+                    <td class="p-1.5 font-mono text-[9.5px] font-bold text-right whitespace-nowrap relative">
                         <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="measurement" data-placeholder="0,000" class="doc-editable doc-editable-block text-right">${it.measurement ? fmtNum3(parseNumericInput(it.measurement)) : ''}</div>
-                        <span class="text-[9px] text-slate-500">MTQ</span>
-                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" title="Usuń pozycję" class="doc-row-controls mt-1 text-[10px] text-rose-600 hover:text-rose-800 font-sans font-bold underline block ml-auto">Usuń</button>` : ''}
+                        <span class="text-[8px] text-slate-500">MTQ</span>
+                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" title="Usuń pozycję" class="doc-row-controls mt-1 text-[9px] text-rose-600 hover:text-rose-800 font-sans font-bold underline block ml-auto">Usuń</button>` : ''}
                     </td>
                 </tr>
             `).join('');
@@ -2046,16 +2050,16 @@
             return `
             <article class="a4-sheet">
                 <div>
-                    <div class="flex items-end justify-between border-b-2 border-slate-900 pb-2 mb-1.5">
+                    <div class="flex items-end justify-between border-b-2 border-slate-900 pb-1.5 mb-1">
                         <div>
-                            <span class="text-[9.5px] font-semibold text-slate-600 block">Carrier / Przewoźnik morski</span>
-                            <span class="text-lg font-extrabold tracking-tight text-slate-950">Bill of Lading</span>
+                            <span class="text-[8px] font-semibold text-slate-600 block">Carrier / Przewoźnik morski</span>
+                            <span class="text-base font-extrabold tracking-tight text-slate-950">Bill of Lading</span>
                         </div>
                         <div class="text-center">
-                            <span class="text-[10px] font-semibold text-slate-600">Multimodal Transport or Port to Port Shipment</span>
+                            <span class="text-[8.5px] font-semibold text-slate-600">Multimodal Transport or Port to Port Shipment</span>
                         </div>
                         <div class="text-right">
-                            <span class="inline-block px-2.5 py-0.5 bg-sky-900 text-white font-extrabold text-xs tracking-wide rounded">MARITIME B/L</span>
+                            <span class="inline-block px-2 py-0.5 bg-sky-900 text-white font-extrabold text-[10px] tracking-wide rounded">MARITIME B/L</span>
                         </div>
                     </div>
 
@@ -2063,15 +2067,15 @@
                         <tr>
                             <td class="hl-cell w-[50%]" rowspan="2">
                                 <span class="hl-lbl">Shipper:</span>
-                                <div contenteditable="true" data-doc-field="partyA" data-multiline="true" data-placeholder="Kliknij i wpisz załadowcę..." class="hl-val doc-editable doc-editable-block min-h-[56px]">${esc(formState.partyA, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyA" data-multiline="true" data-placeholder="Kliknij i wpisz załadowcę..." class="hl-val doc-editable doc-editable-block min-h-[54px]">${esc(formState.partyA, '')}</div>
                             </td>
                             <td class="hl-cell w-[50%]">
-                                <div class="grid grid-cols-12 gap-1.5">
-                                    <div class="col-span-4 border-r border-slate-300 pr-1.5">
-                                        <span class="hl-lbl">Carrier\x27s Reference:</span>
+                                <div class="grid grid-cols-12 gap-1">
+                                    <div class="col-span-4 border-r border-slate-300 pr-1">
+                                        <span class="hl-lbl">Carrier's Reference:</span>
                                         <div contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr ref." class="hl-val doc-editable doc-editable-block">${esc(formState.refNumber, '')}</div>
                                     </div>
-                                    <div class="col-span-5 border-r border-slate-300 pr-1.5">
+                                    <div class="col-span-5 border-r border-slate-300 pr-1">
                                         <span class="hl-lbl">B/L-No.:</span>
                                         <div contenteditable="true" data-doc-field="docNumber" data-placeholder="Nr B/L" class="hl-val doc-editable doc-editable-block">${esc(formState.docNumber, '')}</div>
                                     </div>
@@ -2085,43 +2089,43 @@
                         <tr>
                             <td class="hl-cell">
                                 <span class="hl-lbl">Export References:</span>
-                                <div contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr eksportowy / bukingu" class="hl-val doc-editable doc-editable-block min-h-[18px]">${esc(formState.refNumber, '')}</div>
+                                <div contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr eksportowy / bukingu" class="hl-val doc-editable doc-editable-block min-h-[16px]">${esc(formState.refNumber, '')}</div>
                             </td>
                         </tr>
                         <tr>
                             <td class="hl-cell">
                                 <span class="hl-lbl">Consignee (not negotiable unless consigned to order):</span>
-                                <div contenteditable="true" data-doc-field="partyB" data-multiline="true" data-placeholder="Kliknij i wpisz odbiorcę lub TO THE ORDER..." class="hl-val doc-editable doc-editable-block min-h-[36px]">${esc(formState.partyB, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyB" data-multiline="true" data-placeholder="Kliknij i wpisz odbiorcę lub TO THE ORDER..." class="hl-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.partyB, '')}</div>
                             </td>
                             <td class="hl-cell">
                                 <span class="hl-lbl">Forwarding Agent / Carrier Details:</span>
-                                <div contenteditable="true" data-doc-field="partyD" data-multiline="true" data-placeholder="Kliknij i wpisz agenta / armatora..." class="hl-val doc-editable doc-editable-block min-h-[36px]">${esc(formState.partyD, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyD" data-multiline="true" data-placeholder="Kliknij i wpisz agenta / armatora..." class="hl-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.partyD, '')}</div>
                             </td>
                         </tr>
                         <tr>
                             <td class="hl-cell" rowspan="2">
                                 <span class="hl-lbl">Notify Address (Carrier not responsible for failure to notify):</span>
-                                <div contenteditable="true" data-doc-field="partyC" data-multiline="true" data-placeholder="Kliknij i wpisz podmiot powiadamiany..." class="hl-val doc-editable doc-editable-block min-h-[50px]">${esc(formState.partyC, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyC" data-multiline="true" data-placeholder="Kliknij i wpisz podmiot powiadamiany..." class="hl-val doc-editable doc-editable-block min-h-[48px]">${esc(formState.partyC, '')}</div>
                             </td>
                             <td class="hl-cell">
-                                <span class="hl-lbl">Consignee\x27s Reference:</span>
-                                <div class="hl-val min-h-[16px]">—</div>
+                                <span class="hl-lbl">Consignee's Reference:</span>
+                                <div class="hl-val min-h-[14px]">—</div>
                             </td>
                         </tr>
                         <tr>
                             <td class="hl-cell">
                                 <span class="hl-lbl">Place of Receipt / Gate Out:</span>
-                                <div contenteditable="true" data-doc-field="placeReceipt" data-placeholder="Miejsce przyjęcia / Gate Out" class="hl-val doc-editable doc-editable-block min-h-[18px]">${esc(formState.placeReceipt, '')}</div>
+                                <div contenteditable="true" data-doc-field="placeReceipt" data-placeholder="Miejsce przyjęcia / Gate Out" class="hl-val doc-editable doc-editable-block min-h-[16px]">${esc(formState.placeReceipt, '')}</div>
                             </td>
                         </tr>
                         <tr>
                             <td class="hl-cell">
-                                <div class="grid grid-cols-12 gap-1.5">
+                                <div class="grid grid-cols-12 gap-1">
                                     <div class="col-span-8">
                                         <span class="hl-lbl">Vessel(s):</span>
                                         <div contenteditable="true" data-doc-field="vesselName" data-placeholder="Nazwa statku" class="hl-val doc-editable doc-editable-block">${esc(formState.vesselName, '')}</div>
                                     </div>
-                                    <div class="col-span-4 border-l border-slate-300 pl-2">
+                                    <div class="col-span-4 border-l border-slate-300 pl-1.5">
                                         <span class="hl-lbl">Voyage-No.:</span>
                                         <div contenteditable="true" data-doc-field="voyageNo" data-placeholder="Nr rejsu" class="hl-val doc-editable doc-editable-block">${esc(formState.voyageNo, '')}</div>
                                     </div>
@@ -2139,7 +2143,7 @@
                             </td>
                             <td class="hl-cell" rowspan="2">
                                 <span class="hl-lbl">Movement / Terms:</span>
-                                <div contenteditable="true" data-doc-field="movementTerms" data-multiline="true" data-placeholder="Warunki przewozu / Incoterms..." class="hl-val doc-editable doc-editable-block min-h-[30px]">${esc(formState.movementTerms, '')}</div>
+                                <div contenteditable="true" data-doc-field="movementTerms" data-multiline="true" data-placeholder="Warunki przewozu / Incoterms..." class="hl-val doc-editable doc-editable-block min-h-[28px]">${esc(formState.movementTerms, '')}</div>
                             </td>
                         </tr>
                         <tr>
@@ -2152,11 +2156,11 @@
 
                     <table class="hl-table border-t-0">
                         <thead>
-                            <tr class="bg-slate-100 border-b border-slate-600 text-[9px] text-slate-700">
-                                <th class="p-1.5 border-r border-slate-400 text-left w-[24%]">Container Nos., Seal Nos., Marks and Nos.</th>
-                                <th class="p-1.5 border-r border-slate-400 text-left w-[48%]">Number and Kind of Packages, Description of Goods</th>
-                                <th class="p-1.5 border-r border-slate-400 text-right w-[14%]">Gross Weight</th>
-                                <th class="p-1.5 text-right w-[14%]">Measurement</th>
+                            <tr class="bg-slate-100 border-b border-slate-600 text-[7.5px] text-slate-700">
+                                <th class="p-1 border-r border-slate-400 text-left w-[24%]">Container Nos., Seal Nos., Marks and Nos.</th>
+                                <th class="p-1 border-r border-slate-400 text-left w-[48%]">Number and Kind of Packages, Description of Goods</th>
+                                <th class="p-1 border-r border-slate-400 text-right w-[14%]">Gross Weight</th>
+                                <th class="p-1 text-right w-[14%]">Measurement</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -2164,13 +2168,13 @@
                         </tbody>
                         <tfoot>
                             <tr class="border-t border-slate-400 bg-slate-50/70">
-                                <td class="p-2 border-r border-slate-300 font-mono text-[10px]" colspan="2">
-                                    <div contenteditable="true" data-doc-field="cargoNotes" data-multiline="true" data-placeholder="Klauzule ładunkowe / Tara / Uwagi..." class="doc-editable doc-editable-block whitespace-pre-line font-semibold text-slate-800 min-h-[22px]">${esc(formState.cargoNotes, '')}</div>
+                                <td class="p-1.5 border-r border-slate-300 font-mono text-[8.5px]" colspan="2">
+                                    <div contenteditable="true" data-doc-field="cargoNotes" data-multiline="true" data-placeholder="Klauzule ładunkowe / Tara / Uwagi..." class="doc-editable doc-editable-block whitespace-pre-line font-semibold text-slate-800 min-h-[20px]">${esc(formState.cargoNotes, '')}</div>
                                 </td>
-                                <td id="doc-total-gross" class="p-2 border-r border-slate-300 font-mono text-[11px] font-extrabold text-right">
+                                <td id="doc-total-gross" class="p-1.5 border-r border-slate-300 font-mono text-[9.5px] font-extrabold text-right">
                                     TOTAL:<br>${fmtNum3(totals.gross)} KGM
                                 </td>
-                                <td id="doc-total-vol" class="p-2 font-mono text-[11px] font-extrabold text-right">
+                                <td id="doc-total-vol" class="p-1.5 font-mono text-[9.5px] font-extrabold text-right">
                                     TOTAL:<br>${fmtNum3(totals.vol)} MTQ
                                 </td>
                             </tr>
@@ -2190,20 +2194,20 @@
                                         <div contenteditable="true" data-doc-field="laytimeTerms" data-placeholder="Waluta / opłaty" class="hl-val doc-editable doc-editable-block">${esc(formState.laytimeTerms, '')}</div>
                                     </div>
                                 </div>
-                                <div class="mt-2.5 pt-2 border-t border-slate-300 text-[9px] text-slate-600">
+                                <div class="mt-2 pt-1.5 border-t border-slate-300 text-[7.5px] text-slate-500">
                                     Total Freight Prepaid / Collect:
-                                    <span id="doc-bl-freight-alt" contenteditable="true" data-doc-field="freightTerms" data-placeholder="Płatność frachtu" class="doc-editable doc-editable-inline font-bold text-slate-900 text-[11px]">${esc(formState.freightTerms, '')}</span>
+                                    <span id="doc-bl-freight-alt" contenteditable="true" data-doc-field="freightTerms" data-placeholder="Płatność frachtu" class="doc-editable doc-editable-inline font-bold text-slate-900">${esc(formState.freightTerms, '')}</span>
                                 </div>
                             </td>
                             <td class="hl-cell w-[50%]">
                                 <div class="flex justify-between items-center mb-1">
-                                    <span class="text-[8.5px] text-slate-500">Above Particulars as declared by Shipper.</span>
-                                    <span class="font-mono font-extrabold text-[11px] tracking-wider border border-slate-800 px-2 py-0.5">ORIGINAL</span>
+                                    <span class="text-[7px] text-slate-500">Above Particulars as declared by Shipper.</span>
+                                    <span class="font-mono font-extrabold text-[10px] tracking-wider border border-slate-800 px-1.5 py-0.2">ORIGINAL</span>
                                 </div>
-                                <p class="text-[8px] leading-snug text-slate-600 mb-2">
+                                <p class="text-[6.8px] leading-tight text-slate-600 mb-1.5">
                                     RECEIVED by the Carrier from the Shipper in apparent good order and condition unless otherwise noted herein, the total number or quantity of Containers/Packages indicated above for Carriage subject to the terms and conditions hereof.
                                 </p>
-                                <div class="grid grid-cols-2 gap-2 border-t border-slate-300 pt-1.5">
+                                <div class="grid grid-cols-2 gap-2 border-t border-slate-300 pt-1">
                                     <div>
                                         <span class="hl-lbl">Place and date of issue:</span>
                                         <div contenteditable="true" data-doc-field="issuePlaceDate" data-placeholder="Miejsce i data" class="hl-val doc-editable doc-editable-block">${esc(formState.issuePlaceDate, '')}</div>
@@ -2216,7 +2220,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="mt-2 pt-1.5 border-t border-slate-300">
+                                <div class="mt-1.5 pt-1 border-t border-slate-300">
                                     <div contenteditable="true" data-doc-field="specialClauses" data-placeholder="FOR ABOVE NAMED CARRIER (AS AGENT)" class="hl-lbl doc-editable doc-editable-block">${esc(formState.specialClauses, '')}</div>
                                     ${renderStudentSignHTML('Podpis wystawcy / ucznia')}
                                 </div>
@@ -2225,7 +2229,7 @@
                     </table>
                 </div>
 
-                <div class="flex justify-between text-[9.5px] font-mono text-slate-500 pt-1.5">
+                <div class="flex justify-between text-[8px] font-mono text-slate-400 pt-1">
                     <span>ROB-LOG • Maritime Bill of Lading (B/L)</span>
                     <span>Nr B/L: <span id="doc-footer-number">${esc(formState.docNumber)}</span></span>
                 </div>
@@ -2235,23 +2239,23 @@
         function renderStandardMaritimeSheet(cfg, totals) {
             const cargoRows = formState.cargoItems.map((it, idx) => `
                 <tr>
-                    <td class="mar-cell text-center font-mono text-[11.5px]">
+                    <td class="mar-cell text-center font-mono text-[10px]">
                         ${idx + 1}
-                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" title="Usuń wiersz" class="doc-row-controls block mx-auto mt-1 text-[10px] text-rose-600 hover:text-rose-800 font-sans font-bold">✕</button>` : ''}
+                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" title="Usuń wiersz" class="doc-row-controls block mx-auto mt-0.5 text-[9px] text-rose-600 hover:text-rose-800 font-sans font-bold">✕</button>` : ''}
                     </td>
-                    <td class="mar-cell font-mono text-[11px] font-bold whitespace-pre-line">
-                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="marks" data-multiline="true" data-placeholder="Kontener / Znaki" class="doc-editable doc-editable-block min-h-[22px]">${esc(it.marks, '')}</div>
+                    <td class="mar-cell font-mono text-[9.5px] font-bold whitespace-pre-line">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="marks" data-multiline="true" data-placeholder="Kontener / Znaki" class="doc-editable doc-editable-block min-h-[20px]">${esc(it.marks, '')}</div>
                     </td>
-                    <td class="mar-cell font-mono text-[11px] text-center">
+                    <td class="mar-cell font-mono text-[9.5px] text-center">
                         <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="packages" data-placeholder="Opakowania" class="doc-editable doc-editable-block">${esc(it.packages, '')}</div>
                     </td>
-                    <td class="mar-cell text-[12px] whitespace-pre-line">
-                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="description" data-multiline="true" data-placeholder="Opis towaru..." class="doc-editable doc-editable-block min-h-[22px]">${esc(it.description, '')}</div>
+                    <td class="mar-cell text-[10px] whitespace-pre-line">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="description" data-multiline="true" data-placeholder="Opis towaru..." class="doc-editable doc-editable-block min-h-[20px]">${esc(it.description, '')}</div>
                     </td>
-                    <td class="mar-cell font-mono text-[11px] text-right font-bold">
+                    <td class="mar-cell font-mono text-[9.5px] text-right font-bold">
                         <span contenteditable="true" data-cargo-row="${idx}" data-cargo-col="grossWeight" data-placeholder="0,000" class="doc-editable doc-editable-inline text-right">${it.grossWeight ? fmtNum3(parseNumericInput(it.grossWeight)) : ''}</span> kg
                     </td>
-                    <td class="mar-cell font-mono text-[11px] text-right">
+                    <td class="mar-cell font-mono text-[9.5px] text-right">
                         <span contenteditable="true" data-cargo-row="${idx}" data-cargo-col="measurement" data-placeholder="0,000" class="doc-editable doc-editable-inline text-right">${it.measurement ? fmtNum3(parseNumericInput(it.measurement)) : ''}</span> m³
                     </td>
                 </tr>
@@ -2260,19 +2264,19 @@
             return `
             <article class="a4-sheet">
                 <div>
-                    <div class="border-2 border-slate-900 border-b-0 p-3.5 bg-slate-50 flex items-center justify-between gap-3">
+                    <div class="border-2 border-slate-900 border-b-0 p-3 bg-slate-50 flex items-center justify-between gap-3">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-mono font-extrabold text-xs">${cfg.code}</span>
-                                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-600">ROB-LOG • DOKUMENTACJA TRANSPORTU MORSKIEGO</span>
+                                <span class="px-1.5 py-0.5 rounded bg-sky-600 text-white font-mono font-extrabold text-[10px]">${cfg.code}</span>
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500">ROB-LOG • DOKUMENTACJA TRANSPORTU MORSKIEGO</span>
                             </div>
-                            <h2 class="text-lg font-extrabold text-slate-950 mt-1">${cfg.fullTitle}</h2>
+                            <h2 class="text-base font-extrabold text-slate-950 mt-1">${cfg.fullTitle}</h2>
                         </div>
-                        <div class="text-right border-l border-slate-300 pl-3.5">
+                        <div class="text-right border-l border-slate-300 pl-3">
                             <span class="m-lbl">${esc(cfg.lblDocNumber.replace(' *', ''))}</span>
-                            <div contenteditable="true" data-doc-field="docNumber" data-placeholder="Nr dokumentu" class="m-mono doc-editable doc-editable-inline text-sm text-slate-950">${esc(formState.docNumber, '')}</div>
+                            <div contenteditable="true" data-doc-field="docNumber" data-placeholder="Nr dokumentu" class="m-mono doc-editable doc-editable-inline text-xs text-slate-950">${esc(formState.docNumber, '')}</div>
                             <div class="mt-1">
-                                <span contenteditable="true" data-doc-field="pageInfo" data-placeholder="ORIGINAL" class="doc-editable inline-block px-2.5 py-0.5 bg-white border border-slate-400 rounded font-mono text-[10.5px] font-bold">${esc(formState.pageInfo, '')}</span>
+                                <span contenteditable="true" data-doc-field="pageInfo" data-placeholder="ORIGINAL" class="doc-editable inline-block px-2 py-0.5 bg-white border border-slate-400 rounded font-mono text-[9px] font-bold">${esc(formState.pageInfo, '')}</span>
                             </div>
                         </div>
                     </div>
@@ -2281,21 +2285,21 @@
                         <tr>
                             <td class="mar-cell w-[50%]">
                                 <span class="m-lbl">${esc(cfg.lblPartyA.replace(' *', ''))}</span>
-                                <div contenteditable="true" data-doc-field="partyA" data-multiline="true" data-placeholder="Kliknij i wpisz dane strony A..." class="m-val doc-editable doc-editable-block min-h-[46px]">${esc(formState.partyA, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyA" data-multiline="true" data-placeholder="Kliknij i wpisz dane strony A..." class="m-val doc-editable doc-editable-block min-h-[42px]">${esc(formState.partyA, '')}</div>
                             </td>
                             <td class="mar-cell w-[50%]">
                                 <span class="m-lbl">${esc(cfg.lblPartyB.replace(' *', ''))}</span>
-                                <div contenteditable="true" data-doc-field="partyB" data-multiline="true" data-placeholder="Kliknij i wpisz dane strony B..." class="m-val doc-editable doc-editable-block min-h-[46px]">${esc(formState.partyB, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyB" data-multiline="true" data-placeholder="Kliknij i wpisz dane strony B..." class="m-val doc-editable doc-editable-block min-h-[42px]">${esc(formState.partyB, '')}</div>
                             </td>
                         </tr>
                         <tr>
                             <td class="mar-cell">
                                 <span class="m-lbl">${esc(cfg.lblPartyC)}</span>
-                                <div contenteditable="true" data-doc-field="partyC" data-multiline="true" data-placeholder="Kliknij i uzupełnij..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.partyC, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyC" data-multiline="true" data-placeholder="Kliknij i uzupełnij..." class="m-val doc-editable doc-editable-block min-h-[30px]">${esc(formState.partyC, '')}</div>
                             </td>
                             <td class="mar-cell">
                                 <span class="m-lbl">${esc(cfg.lblPartyD)}</span>
-                                <div contenteditable="true" data-doc-field="partyD" data-multiline="true" data-placeholder="Kliknij i uzupełnij..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.partyD, '')}</div>
+                                <div contenteditable="true" data-doc-field="partyD" data-multiline="true" data-placeholder="Kliknij i uzupełnij..." class="m-val doc-editable doc-editable-block min-h-[30px]">${esc(formState.partyD, '')}</div>
                             </td>
                         </tr>
                         <tr class="bg-slate-50">
@@ -2332,7 +2336,7 @@
 
                     <table class="mar-table border-t-0">
                         <thead>
-                            <tr class="bg-slate-100 text-[10px] font-bold uppercase text-slate-700">
+                            <tr class="bg-slate-100 text-[8.5px] font-bold uppercase text-slate-700">
                                 <th class="mar-cell w-[6%] text-center">Lp.</th>
                                 <th class="mar-cell w-[22%] text-left">Kontener / Znaki / Plomby</th>
                                 <th class="mar-cell w-[14%] text-center">Opakowania</th>
@@ -2345,7 +2349,7 @@
                             ${cargoRows}
                         </tbody>
                         <tfoot>
-                            <tr class="bg-slate-50 font-bold text-[11.5px]">
+                            <tr class="bg-slate-50 font-bold">
                                 <td id="doc-total-count" class="mar-cell text-right" colspan="4">RAZEM NA DOKUMENCIE (${totals.count} poz.):</td>
                                 <td id="doc-total-gross" class="mar-cell text-right m-mono">${fmtNum3(totals.gross)} kg</td>
                                 <td id="doc-total-vol" class="mar-cell text-right m-mono">${fmtNum3(totals.vol)} m³</td>
@@ -2357,11 +2361,11 @@
                         <tr>
                             <td class="mar-cell w-[50%]">
                                 <span class="m-lbl">${esc(cfg.lblCargoNotes)}</span>
-                                <div contenteditable="true" data-doc-field="cargoNotes" data-multiline="true" data-placeholder="Klauzule ładunkowe / Uwagi..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.cargoNotes, '')}</div>
+                                <div contenteditable="true" data-doc-field="cargoNotes" data-multiline="true" data-placeholder="Klauzule ładunkowe / Uwagi..." class="m-val doc-editable doc-editable-block min-h-[32px]">${esc(formState.cargoNotes, '')}</div>
                             </td>
                             <td class="mar-cell w-[50%]">
                                 <span class="m-lbl">${esc(cfg.lblMovementTerms)}</span>
-                                <div contenteditable="true" data-doc-field="movementTerms" data-multiline="true" data-placeholder="Warunki przewozu / Incoterms..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.movementTerms, '')}</div>
+                                <div contenteditable="true" data-doc-field="movementTerms" data-multiline="true" data-placeholder="Warunki przewozu / Incoterms..." class="m-val doc-editable doc-editable-block min-h-[32px]">${esc(formState.movementTerms, '')}</div>
                             </td>
                         </tr>
                         <tr>
@@ -2377,21 +2381,21 @@
                         <tr>
                             <td class="mar-cell" colspan="2">
                                 <span class="m-lbl">${esc(cfg.lblSpecialClauses)}</span>
-                                <div contenteditable="true" data-doc-field="specialClauses" data-multiline="true" data-placeholder="Postanowienia szczegółowe / Oświadczenie..." class="m-val doc-editable doc-editable-block min-h-[28px]">${esc(formState.specialClauses, '')}</div>
+                                <div contenteditable="true" data-doc-field="specialClauses" data-multiline="true" data-placeholder="Postanowienia szczegółowe / Oświadczenie..." class="m-val doc-editable doc-editable-block min-h-[26px]">${esc(formState.specialClauses, '')}</div>
                             </td>
                         </tr>
                         <tr>
                             <td class="mar-cell">
                                 <span class="m-lbl">${esc(cfg.lblIssuePlaceDate.replace(' *', ''))}</span>
                                 <div contenteditable="true" data-doc-field="issuePlaceDate" data-placeholder="Miejsce i data wystawienia" class="m-val doc-editable doc-editable-block font-bold">${esc(formState.issuePlaceDate, '')}</div>
-                                <div class="text-[10px] font-mono text-slate-600 mt-1">
-                                    Nr ref.: <span contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr ref." class="doc-editable doc-editable-inline text-slate-900 font-bold">${esc(formState.refNumber, '')}</span>
+                                <div class="text-[8.5px] font-mono text-slate-500 mt-1">
+                                    Nr ref.: <span contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr ref." class="doc-editable doc-editable-inline text-slate-800">${esc(formState.refNumber, '')}</span>
                                 </div>
                                 ${renderStudentSignHTML('Podpis wystawcy / ucznia')}
                             </td>
                             <td class="mar-cell">
                                 <span class="m-lbl">Potwierdzenie drugiej strony / Pieczęć portowa / Kapitana</span>
-                                <div class="h-16 mt-2 border border-dashed border-slate-400 rounded flex items-center justify-center text-[10px] font-mono text-slate-500 text-center">
+                                <div class="h-16 mt-2 border border-dashed border-slate-400 rounded flex items-center justify-center text-[8.5px] font-mono text-slate-500 text-center">
                                     <div>
                                         STEMPEL I PODPIS UPOWAŻNIONEJ OSOBY<br>
                                         <span id="doc-stamp-number">(${cfg.code} — ${esc(formState.docNumber)})</span>
@@ -2402,7 +2406,7 @@
                     </table>
                 </div>
 
-                <div class="flex justify-between text-[9.5px] font-mono text-slate-500 pt-1.5">
+                <div class="flex justify-between text-[8px] font-mono text-slate-400 pt-1">
                     <span>ROB-LOG • ${cfg.fullTitle}</span>
                     <span>Dokument nr: <span id="doc-footer-number">${esc(formState.docNumber)}</span></span>
                 </div>
@@ -2432,11 +2436,11 @@
             prog.style.width = `${pct}%`;
             badge.textContent = `${pct}%`;
             prog.className = `h-full transition-all duration-300 rounded-full ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : 'bg-rose-500'}`;
-            badge.className = `px-3 py-0.5 text-sm font-bold rounded-full ${pct === 100 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}`;
+            badge.className = `px-2.5 py-0.5 text-xs font-bold rounded-full ${pct === 100 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}`;
 
             document.getElementById('validation-checklist').innerHTML = checks.map((c) => `
-                <div class="flex items-center gap-2 ${c.ok ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">
-                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs ${c.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'}">${c.ok ? '✓' : '•'}</span>
+                <div class="flex items-center gap-1.5 ${c.ok ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${c.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'}">${c.ok ? '✓' : '•'}</span>
                     <span class="truncate">${c.label}</span>
                 </div>
             `).join('');
@@ -2611,13 +2615,13 @@
             if (view === 'form') {
                 formCol.classList.remove('hidden');
                 previewCol.classList.add('hidden');
-                btnForm.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm';
-                btnPreview.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600';
+                btnForm.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm';
+                btnPreview.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
             } else {
                 formCol.classList.add('hidden');
                 previewCol.classList.remove('hidden');
-                btnPreview.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm';
-                btnForm.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600';
+                btnPreview.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm';
+                btnForm.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
             }
         }
 
@@ -2625,7 +2629,7 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const border = type === 'success' ? 'border-emerald-500' : type === 'error' ? 'border-rose-500' : 'border-sky-500';
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl bg-slate-900 text-white border-l-4 ${border} shadow-xl text-sm font-medium transition-all duration-300`;
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl bg-slate-900 text-white border-l-4 ${border} shadow-xl text-xs font-medium transition-all duration-300`;
             toast.textContent = msg;
             container.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3400);

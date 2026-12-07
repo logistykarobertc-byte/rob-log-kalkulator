@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML — Generator Morskich Dokumentów Przewozowych ROB-LOG (Dwutorowy)</title>
+    <!-- Ikona ML w karcie przeglądarki -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='2' y='2' width='28' height='28' rx='5.5' fill='none' stroke='%230284c7' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%2338bdf8' font-family='Arial,sans-serif' font-weight='800' font-size='13'%3EML%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 9px; height: 9px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Arkusz A4 w podglądzie */
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.16), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+            margin: 0 auto 24px auto;
+            padding: 8mm;
+            box-sizing: border-box;
+            position: relative;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Siatka rubryk dokumentu morskiego — powiększone czcionki */
+        .mar-table {
+            border: 1.8px solid #0f172a;
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+        }
+        .mar-cell {
+            border: 1px solid #334155;
+            padding: 6px 8px;
+            vertical-align: top;
+            position: relative;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        .m-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: #334155;
+            line-height: 1.25;
+            display: block;
+        }
+        .m-sub {
+            font-size: 9px;
+            font-weight: 500;
+            color: #64748b;
+            line-height: 1.2;
+        }
+        .m-val {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-top: 2px;
+            min-height: 18px;
+            line-height: 1.35;
+            white-space: pre-line;
+        }
+        .m-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Specjalny układ wzorowany na konosamencie Hapag-Lloyd / BIMCO — powiększone czcionki */
+        .hl-table {
+            border: 1.5px solid #0f172a;
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+        }
+        .hl-cell {
+            border: 1px solid #475569;
+            padding: 5px 7px;
+            vertical-align: top;
+            overflow-wrap: break-word;
+        }
+        .hl-lbl {
+            font-size: 9px;
+            color: #475569;
+            font-weight: 600;
+            line-height: 1.2;
+            display: block;
+        }
+        .hl-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 2px;
+            line-height: 1.3;
+            white-space: pre-line;
+        }
+
+        /* Edytowalne pola bezpośrednio w dokumencie A4 (dwutorowość) */
+        .doc-editable {
+            cursor: text;
+            border-radius: 3px;
+            transition: background-color 0.14s ease, box-shadow 0.14s ease;
+            outline: none;
+            min-width: 18px;
+        }
+        .doc-editable:hover {
+            background-color: rgba(14, 165, 233, 0.09);
+            box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.35);
+        }
+        .doc-editable:focus {
+            background-color: rgba(224, 242, 254, 0.65);
+            box-shadow: inset 0 0 0 1.5px #0284c7;
+        }
+        .doc-editable:empty::before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            font-weight: 400;
+            font-style: italic;
+        }
+        .doc-editable-inline {
+            display: inline-block;
+            padding: 0 2px;
+        }
+        .doc-editable-block {
+            display: block;
+            padding: 1px 2px;
+        }
+
+        /* Przycisk chmurki podpowiedzi "i" */
+        .info-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-style: italic;
+            font-weight: 800;
+            font-size: 13px;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        /* Podpis odręczny ucznia */
+        .student-signature-img {
+            max-height: 46px;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+            margin: 2px auto 0 auto;
+        }
+
+        @media screen and (max-width: 1420px) {
+            .a4-wrapper { overflow-x: auto; padding-bottom: 1rem; }
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, header, #form-column, #mobile-tabs, #toast-container, #pin-lock-modal, #preview-toolbar, .doc-row-controls {
+                display: none !important;
+            }
+            .doc-editable, .doc-editable:hover, .doc-editable:focus {
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+            .doc-editable:empty::before {
+                content: "—" !important;
+                color: #0f172a !important;
+                font-style: normal !important;
+            }
+            #main-workspace, #preview-column, .a4-wrapper, #sheets-render-target {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            .a4-sheet {
+                display: flex !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                padding: 8mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+            }
+            .a4-sheet:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans text-[16px] sm:text-[17px] antialiased selection:bg-sky-200 selection:text-slate-900">
+
+    <!-- POWIADOMIENIA TOAST -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MODAL BLOKADY ŹRÓDŁA STRONY (PIN 0000) -->
+    <div id="pin-lock-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-0.5 bg-sky-500 text-slate-950 text-xs font-extrabold rounded font-mono">ML • PIN</span>
+                    <h3 class="font-bold text-base">Źródło strony zablokowane</h3>
+                </div>
+                <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition" aria-label="Zamknij">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="submitPinUnlock(event)" class="p-5 space-y-4">
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Podgląd źródła strony jest chroniony przed podejrzeniem rozwiązań zadań przez uczniów. Wprowadź 4-cyfrowy kod PIN nauczyciela:
+                </p>
+                <div>
+                    <label for="pin-input-field" class="block text-sm font-bold text-slate-700 mb-1">Kod PIN</label>
+                    <input type="password" id="pin-input-field" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full px-3.5 py-2.5 text-center font-mono text-xl tracking-[0.4em] font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                    <p id="pin-error-msg" class="hidden text-sm font-semibold text-rose-600 mt-1.5">Nieprawidłowy kod PIN.</p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closePinModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Anuluj</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-extrabold rounded-xl shadow transition">Odblokuj</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GÓRNY PASEK NAWIGACYJNY ROB-LOG MORSKI -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg no-print">
+        <div class="max-w-[1920px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+
+            <!-- Marka ROB-LOG -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow ring-2 ring-sky-300/40 select-none">
+                    ML
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-bold text-lg sm:text-xl tracking-tight leading-none">
+                            Generator Morskich Dokumentów Przewozowych ROB-LOG
+                        </h1>
+                        <span class="px-2 py-0.5 text-xs font-mono font-extrabold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">
+                            7 DOKUMENTÓW • DWUTOROWY
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Wypełnianie dwutorowe: formularz po lewej ↔ klikalne rubryki bezpośrednio w dokumencie A4
+                    </p>
+                </div>
+            </div>
+
+            <!-- PRZYCISKI AKCJI -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="loadExampleForCurrentMode()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Wczytaj wzór</span>
+                </button>
+
+                <button type="button" onclick="clearFormForStudent()" class="px-3.5 py-2 bg-slate-800 hover:bg-rose-950/70 hover:text-rose-200 hover:border-rose-700 text-slate-200 text-sm font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Wyczyść arkusz</span>
+                </button>
+
+                <div class="flex items-center bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+                    <button type="button" onclick="exportJSON()" title="Eksportuj do pliku JSON" class="px-3 py-2 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition flex items-center gap-1.5 border-r border-slate-700">
+                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span class="hidden md:inline">Zapisz JSON</span>
+                    </button>
+                    <label title="Importuj plik JSON" class="px-3 py-2 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span class="hidden md:inline">Wczytaj JSON</span>
+                        <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                </div>
+
+                <button type="button" onclick="window.print()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold rounded-xl shadow transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Drukuj / PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- PASEK WYBORU JEDNEGO Z 7 DOKUMENTÓW MORSKICH -->
+        <div class="bg-slate-950 border-t border-slate-800 px-4 py-2 overflow-x-auto">
+            <div class="max-w-[1920px] mx-auto flex items-center gap-1.5 min-w-max" role="tablist">
+                <button type="button" onclick="switchDocumentMode('BL')" id="tab-mode-BL" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    1. Konosament (B/L)
+                </button>
+                <button type="button" onclick="switchDocumentMode('MR')" id="tab-mode-MR" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    2. Kwit sternika (Mate's Receipt)
+                </button>
+                <button type="button" onclick="switchDocumentMode('LL')" id="tab-mode-LL" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    3. Lista załadowcza (Loading List)
+                </button>
+                <button type="button" onclick="switchDocumentMode('BN')" id="tab-mode-BN" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    4. Nota bukingowa (Booking Note)
+                </button>
+                <button type="button" onclick="switchDocumentMode('CM')" id="tab-mode-CM" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    5. Manifest ładunkowy (Cargo Manifest)
+                </button>
+                <button type="button" onclick="switchDocumentMode('NOR')" id="tab-mode-NOR" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    6. Nota gotowości (Notice of Readiness)
+                </button>
+                <button type="button" onclick="switchDocumentMode('CP')" id="tab-mode-CP" class="mode-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    7. Czarter (Charter Party)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- PRZEŁĄCZNIK WIDOKU MOBILNEGO -->
+    <div id="mobile-tabs" class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 sticky top-[112px] z-20 no-print">
+        <button type="button" onclick="switchMobileView('form')" id="mob-btn-form" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm">
+            1. Treść zadania i Formularz
+        </button>
+        <button type="button" onclick="switchMobileView('preview')" id="mob-btn-preview" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600">
+            2. Dokument A4 (Klikalny)
+        </button>
+    </div>
+
+    <!-- GŁÓWNY OBSZAR ROBOCZY -->
+    <main id="main-workspace" class="max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-112px)]">
+
+        <!-- LEWA KOLUMNA: TREŚCI ZADAŃ I FORMULARZ -->
+        <section id="form-column" class="lg:col-span-5 xl:col-span-5 p-4 sm:p-5 space-y-4 lg:h-[calc(100vh-112px)] lg:overflow-y-auto border-r border-slate-200 bg-slate-50/80">
+
+            <!-- MODUŁ TREŚCI ZADAŃ ĆWICZENIOWYCH -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3.5 border border-slate-800">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded bg-sky-500 text-slate-950 font-mono font-extrabold text-xs sm:text-sm">ZADANIA</span>
+                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-400">
+                            Ćwiczenia praktyczne — Technikum Logistyczne
+                        </span>
+                    </div>
+                    <button type="button" onclick="toggleBubble('bubble-task')" title="Rozwiń podpowiedź (i)" class="info-btn bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-400/50">i</button>
+                </div>
+
+                <div id="bubble-task" class="hidden rounded-xl bg-sky-500/15 border border-sky-400/40 p-3.5 text-sm text-sky-100 leading-relaxed">
+                    <strong class="text-sky-300 block mb-1">Wypełnianie dwutorowe (dla wszystkich 7 dokumentów):</strong>
+                    Każdy dokument możesz wypełniać <strong>dwutorowo</strong>: wpisując dane w polach formularza po lewej stronie <strong>LUB</strong> klikając bezpośrednio w odpowiednią rubrykę na arkuszu A4 po prawej stronie. Oba widoki są ze sobą w pełni zsynchronizowane w czasie rzeczywistym (włącznie z sumowaniem mas i objętości oraz generowaniem PDF).
+                </div>
+
+                <div>
+                    <label for="student-task-select" class="block text-sm font-semibold text-slate-300 mb-1.5">
+                        Wybierz zadanie dla aktywnego dokumentu:
+                    </label>
+                    <select id="student-task-select" onchange="selectStudentTask(this.value)" class="w-full px-3.5 py-2.5 text-sm sm:text-[15px] font-medium bg-slate-800 text-white border border-slate-700 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
+                    </select>
+                </div>
+
+                <!-- Karta aktywnego zadania -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="exercise-task-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30"></span>
+                        <span id="exercise-task-level" class="text-xs sm:text-sm font-mono text-slate-400"></span>
+                    </div>
+                    <h3 id="exercise-task-title" class="text-base sm:text-[17px] font-bold text-white leading-snug"></h3>
+                    <p id="exercise-task-description" class="text-sm sm:text-[15.5px] text-slate-200 leading-relaxed"></p>
+                    <div id="exercise-task-points" class="text-sm sm:text-[15px] text-slate-300 bg-slate-900/90 border border-slate-800/90 rounded-lg p-3 space-y-2 leading-relaxed"></div>
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1.5">
+                        <button type="button" onclick="clearFormForStudent()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold rounded-lg transition">
+                            Rozwiązuję samodzielnie (czyść)
+                        </button>
+                        <button type="button" onclick="loadExampleForCurrentMode()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold rounded-lg transition">
+                            Wczytaj wzór wypełnienia
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASEK POSTĘPU WYPEŁNIENIA -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600">Kompletność dokumentu</span>
+                        <span id="validation-badge" class="px-3 py-0.5 text-sm font-bold rounded-full bg-rose-100 text-rose-800">0%</span>
+                    </div>
+                    <span id="active-doc-code-badge" class="text-xs sm:text-sm font-mono font-bold text-sky-700">B/L</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-3">
+                    <div id="validation-progress" class="bg-rose-500 h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+                <div id="validation-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs sm:text-sm"></div>
+            </div>
+
+            <!-- SEKCJA 1: STRONY TRANSAKCJI / PODMIOTY -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">1</span>
+                        <h2 id="sec1-title" class="font-bold text-sm sm:text-base">Strony umowy i uczestnicy przewozu</h2>
+                    </div>
+                    <button type="button" onclick="toggleBubble('bubble-sec1')" class="info-btn bg-slate-800 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-slate-700">i</button>
+                </div>
+                <div class="p-4 space-y-3.5">
+                    <div id="bubble-sec1" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3.5 text-sm text-sky-950 leading-relaxed"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label id="lbl-partyA" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Załadowca (Shipper) *</label>
+                            <textarea rows="3" data-field="partyA" placeholder="Pełna nazwa, adres, telefon, NIP/VAT..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label id="lbl-partyB" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Odbiorca (Consignee) *</label>
+                            <textarea rows="3" data-field="partyB" placeholder="Dane odbiorcy lub TO THE ORDER..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div id="wrap-partyC">
+                            <label id="lbl-partyC" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Podmiot powiadamiany (Notify Address)</label>
+                            <textarea rows="3" data-field="partyC" placeholder="Dane firmy powiadamianej o przybyciu..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                        </div>
+                        <div id="wrap-partyD">
+                            <label id="lbl-partyD" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Armator / Przewoźnik / Agent (Carrier / Agent)</label>
+                            <textarea rows="3" data-field="partyD" placeholder="Nazwa armatora, agenta lub spedytora..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500/30 outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKCJA 2: STATEK, REJS, PORTY I NUMERY REFERENCYJNE -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">2</span>
+                        <h2 id="sec2-title" class="font-bold text-sm sm:text-base">Statek, porty i dane rejsu</h2>
+                    </div>
+                    <button type="button" onclick="toggleBubble('bubble-sec2')" class="info-btn bg-slate-800 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-slate-700">i</button>
+                </div>
+                <div class="p-4 space-y-3.5">
+                    <div id="bubble-sec2" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3.5 text-sm text-sky-950 leading-relaxed"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label id="lbl-docNumber" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nr dokumentu (B/L No.) *</label>
+                            <input type="text" data-field="docNumber" placeholder="np. HLCUMVD201201995" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-refNumber" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nr referencyjny / rezerwacji</label>
+                            <input type="text" data-field="refNumber" placeholder="np. 87467382" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-pageInfo" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Oryginały / Strona</label>
+                            <input type="text" data-field="pageInfo" placeholder="np. 3/3 ORIGINAL" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label id="lbl-vesselName" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nazwa statku (Vessel) *</label>
+                            <input type="text" data-field="vesselName" placeholder="np. M/V MSC MICHELA" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-voyageNo" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nr podróży / Bandera / IMO</label>
+                            <input type="text" data-field="voyageNo" placeholder="np. NA051R / Panama" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label id="lbl-portLoading" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Port załadunku (Port of Loading) *</label>
+                            <input type="text" data-field="portLoading" placeholder="np. MONTEVIDEO" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-portDischarge" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Port wyładunku (Port of Discharge) *</label>
+                            <input type="text" data-field="portDischarge" placeholder="np. GDYNIA" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div id="extra-route-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label id="lbl-placeReceipt" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Miejsce przyjęcia (Place of Receipt)</label>
+                            <input type="text" data-field="placeReceipt" placeholder="Opcjonalnie (np. Terminal BCT)" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-placeDelivery" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Miejsce dostawy / Termin (Delivery / ETA)</label>
+                            <input type="text" data-field="placeDelivery" placeholder="np. Gdynia / ETD 16.12.2026" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKCJA 3: POZYCJE ŁADUNKOWE / KONTENERY / PARTIE TOWARU -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">3</span>
+                        <h2 id="sec3-title" class="font-bold text-sm sm:text-base">Specyfikacja ładunku i kontenerów</h2>
+                    </div>
+                    <button type="button" onclick="addCargoRow()" class="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold rounded-lg transition">
+                        + Dodaj pozycję
+                    </button>
+                </div>
+                <div class="p-4 space-y-3.5">
+                    <div id="cargo-rows-editor" class="space-y-3"></div>
+
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-sky-950">
+                        <span>Pozycji: <span id="ui-cargo-count" class="font-mono">1</span></span>
+                        <span>Suma masy brutto: <span id="ui-total-gross" class="font-mono">0,000 kg</span></span>
+                        <span>Suma objętości: <span id="ui-total-vol" class="font-mono">0,000 m³</span></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                        <div>
+                            <label id="lbl-cargoNotes" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Klauzule ładunkowe / Tara / Uwagi</label>
+                            <textarea rows="2" data-field="cargoNotes" placeholder="np. *SLAC = Shipper's Load, Stow, Weight and Count..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label id="lbl-movementTerms" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Warunki przewozu / Incoterms / Movement</label>
+                            <textarea rows="2" data-field="movementTerms" placeholder="np. FCL/FCL, CIF Gdynia, Freight Prepaid..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKCJA 4: WARUNKI FINANSOWE / CZARTEROWE / NOTA GOTOWOŚCI / PODPIS -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center">4</span>
+                        <h2 id="sec4-title" class="font-bold text-sm sm:text-base">Warunki frachtowe, terminy i podpisy</h2>
+                    </div>
+                    <button type="button" onclick="toggleBubble('bubble-sec4')" class="info-btn bg-slate-800 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-slate-700">i</button>
+                </div>
+                <div class="p-4 space-y-3.5">
+                    <div id="bubble-sec4" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3.5 text-sm text-sky-950 leading-relaxed"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label id="lbl-freightTerms" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Stawka / Płatność frachtu</label>
+                            <input type="text" data-field="freightTerms" placeholder="np. ORIGIN / Prepaid / 2450 USD" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-laytimeTerms" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Laytime / Demurrage / Gotowość</label>
+                            <input type="text" data-field="laytimeTerms" placeholder="np. 72h SHINC / 12 000 USD/d" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-issuePlaceDate" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Miejsce i data wystawienia *</label>
+                            <input type="text" data-field="issuePlaceDate" placeholder="np. MONTEVIDEO, 16.DEC.2026" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label id="lbl-specialClauses" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Postanowienia szczegółowe / Oświadczenie kapitana lub stron</label>
+                        <textarea rows="2" data-field="specialClauses" placeholder="Dodatkowe klauzule, godzina złożenia NOR, warunki czarteru..." class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none"></textarea>
+                    </div>
+
+                    <!-- PODPIS UCZNIA -->
+                    <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">Podpis ucznia wystawiającego dokument</span>
+                            <span class="text-xs font-mono text-sky-900 bg-sky-200/70 px-2 py-0.5 rounded">Tekst + Odręczny</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Imię, nazwisko i klasa *</label>
+                                <input type="text" data-field="studentName" placeholder="np. Jan Kowalski, kl. 4TL" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-white border border-sky-300 rounded-xl outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Funkcja w zadaniu</label>
+                                <input type="text" data-field="studentRole" placeholder="np. Agent morski / Kapitan / Spedytor" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-white border border-sky-300 rounded-xl outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-700">Podpis odręczny (myszką lub palcem)</label>
+                                <button type="button" onclick="clearSignatureCanvas()" class="text-xs sm:text-sm font-semibold text-rose-700 hover:text-rose-900 underline">Wyczyść podpis</button>
+                            </div>
+                            <div class="bg-white border-2 border-dashed border-sky-400 rounded-xl overflow-hidden">
+                                <canvas id="student-signature-canvas" width="440" height="86" class="w-full h-20 block cursor-crosshair touch-none"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WYSYŁKA PDF E-MAILEM -->
+                    <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-950">Wyślij PDF na e-mail prowadzącego</span>
+                            <span class="text-xs font-mono font-bold text-emerald-900 bg-emerald-200/80 px-2 py-0.5 rounded">Kopia dla ucznia</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="student-email-input" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Twój e-mail (uczeń) *</label>
+                                <input type="email" id="student-email-input" data-field="studentEmail" placeholder="uczen@szkola.pl" class="mar-input w-full px-3.5 py-2 text-sm sm:text-[15px] bg-white border border-emerald-300 rounded-xl outline-none">
+                            </div>
+                            <div>
+                                <label for="locked-teacher-email" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Odbiorca (zablokowany)</label>
+                                <input type="text" id="locked-teacher-email" value="logistyka.robert.c@gmail.com" readonly tabindex="-1" class="w-full px-3.5 py-2 text-xs sm:text-sm font-mono font-bold bg-slate-200/90 text-slate-700 border border-slate-300 rounded-xl cursor-not-allowed select-none">
+                            </div>
+                        </div>
+                        <button type="button" id="send-pdf-email-btn" onclick="sendPdfToTeacher()" class="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm sm:text-base font-extrabold rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <span>Wyślij PDF na logistyka.robert.c@gmail.com</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PRAWA KOLUMNA: PODGLĄD I BEZPOŚREDNIA EDYCJA DOKUMENTU A4 NA ŻYWO -->
+        <section id="preview-column" class="hidden lg:block lg:col-span-7 xl:col-span-7 bg-slate-200/80 p-4 sm:p-6 lg:h-[calc(100vh-112px)] lg:overflow-y-auto">
+            <div id="preview-toolbar" class="max-w-[210mm] mx-auto mb-3 bg-white p-3 rounded-2xl border border-slate-300 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-slate-900 text-sky-400 font-mono font-extrabold text-xs">ML</span>
+                    <span id="preview-doc-title" class="text-xs sm:text-sm font-bold text-slate-800">BILL OF LADING — KONOSAMENT MORSKI</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="addCargoRow()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-lg transition">
+                        + Wiersz ładunku na arkuszu
+                    </button>
+                    <span class="text-xs font-mono px-2.5 py-1 rounded bg-sky-50 text-sky-800 border border-sky-200 font-semibold">
+                        ✎ Kliknij dowolne pole na arkuszu, aby wpisać
+                    </span>
+                </div>
+            </div>
+
+            <div class="a4-wrapper">
+                <div id="sheets-render-target"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * 0. BLOKADA PODGLĄDU ŹRÓDŁA (PIN: 0000)
+         * ============================================================================
+         */
+        const SOURCE_UNLOCK_PIN = '0000';
+        let isSourceUnlocked = false;
+
+        function openPinModal() {
+            const modal = document.getElementById('pin-lock-modal');
+            const input = document.getElementById('pin-input-field');
+            const err = document.getElementById('pin-error-msg');
+            if (!modal || !input) return;
+            input.value = '';
+            if (err) err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 40);
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('pin-lock-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitPinUnlock(e) {
+            e.preventDefault();
+            const input = document.getElementById('pin-input-field');
+            const err = document.getElementById('pin-error-msg');
+            if (input && input.value.trim() === SOURCE_UNLOCK_PIN) {
+                isSourceUnlocked = true;
+                closePinModal();
+                showToast('Źródło strony odblokowane.', 'success');
+            } else if (err) {
+                err.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        document.addEventListener('contextmenu', (e) => {
+            if (isSourceUnlocked) return;
+            e.preventDefault();
+            openPinModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (isSourceUnlocked) return;
+            const key = String(e.key || '').toLowerCase();
+            const ctrl = e.ctrlKey || e.metaKey;
+            if ((ctrl && (key === 'u' || key === 's')) || e.key === 'F12' || (ctrl && e.shiftKey && ['i', 'j', 'c', 'k'].includes(key))) {
+                e.preventDefault();
+                openPinModal();
+            }
+        }, true);
+
+        /**
+         * ============================================================================
+         * 1. KONFIGURACJA 7 DOKUMENTÓW MORSKICH (ETYKIETY, POLA, PODPOWIEDZI)
+         * ============================================================================
+         */
+        const DOC_CONFIGS = {
+            BL: {
+                code: 'B/L',
+                fullTitle: 'BILL OF LADING — KONOSAMENT MORSKI',
+                sec1: 'Strony konosamentu (Shipper, Consignee, Notify, Carrier)',
+                sec2: 'Statek, podróż, porty i numery B/L',
+                sec3: 'Kontenery, opakowania, opis towaru, waga i objętość',
+                sec4: 'Warunki frachtowe, oryginały B/L i podpis wystawcy',
+                lblPartyA: 'Załadowca (Shipper) *',
+                lblPartyB: 'Odbiorca (Consignee — np. TO THE ORDER) *',
+                lblPartyC: 'Podmiot powiadamiany (Notify Address)',
+                lblPartyD: 'Agent spedytorski / Armator (Forwarding Agent / Carrier)',
+                lblDocNumber: 'Numer konosamentu (B/L No.) *',
+                lblRefNumber: 'Numer referencyjny armatora (Carrier's Ref.)',
+                lblPageInfo: 'Liczba oryginałów / Strona (np. 3/3 ORIGINAL)',
+                lblVesselName: 'Statek (Vessel) *',
+                lblVoyageNo: 'Numer podróży (Voyage No.)',
+                lblPortLoading: 'Port załadunku (Port of Loading) *',
+                lblPortDischarge: 'Port wyładunku (Port of Discharge) *',
+                lblPlaceReceipt: 'Miejsce przyjęcia / Gate Out (Place of Receipt)',
+                lblPlaceDelivery: 'Miejsce dostawy / Rozładunek / Gate In',
+                lblCargoNotes: 'Klauzula SLAC / Tara kontenerów / Instrukcje',
+                lblMovementTerms: 'Warunki przewozu / Incoterms / Movement',
+                lblFreightTerms: 'Miejsce płatności / Fracht (Freight payable at)',
+                lblLaytimeTerms: 'Dodatkowe opłaty / Waluta (Currency)',
+                lblIssuePlaceDate: 'Miejsce i data wystawienia (Place and date of issue) *',
+                lblSpecialClauses: 'Klauzula podpisu armatora / agenta (For above named carrier)',
+                hint1: 'W konosamencie na zlecenie w polu Consignee wpisujemy <strong>TO THE ORDER</strong>, a pełne dane faktycznego odbiorcy (importera) umieszczamy w polu <strong>Notify Address</strong>.',
+                hint2: 'Wpisz dokładny numer B/L, nazwę statku, numer podróży, porty oraz pełne dane miejsca podjęcia (Gate Out), rozładunku i zwrotu kontenera (Gate In).',
+                hint4: 'Wskaż gdzie płatny jest fracht (np. <em>ORIGIN / Freight Prepaid</em> lub <em>DESTINATION / Freight Collect</em>), liczbę wystawionych oryginałów (np. 3/3) oraz miejsce i datę wystawienia B/L.'
+            },
+            MR: {
+                code: 'M/R',
+                fullTitle: "MATE'S RECEIPT — KWIT STERNIKA",
+                sec1: 'Załadowca, statek i odbiorca dokumentu',
+                sec2: 'Statek, nabrzeże, porty i numer kwitu sternika',
+                sec3: 'Partia ładunku przyjęta na statek (sztuki, opis, masa, objętość)',
+                sec4: 'Uwagi o stanie ładunku (klauzule) i podpis I oficera (Chief Mate)',
+                lblPartyA: 'Załadowca / Eksporter (Shipper) *',
+                lblPartyB: 'Odbiorca / Spedytor portowy (Consignee / Forwarder) *',
+                lblPartyC: 'Przedsiębiorstwo przeładunkowe / Sztauer (Stevedore)',
+                lblPartyD: 'Armator / Kapitanat statku (Carrier / Master)',
+                lblDocNumber: 'Numer kwitu sternika (Mate's Receipt No.) *',
+                lblRefNumber: 'Nr noty bukingowej / zlecenia załadunkowego',
+                lblPageInfo: 'Status dokumentu (np. ORIGINAL / CLEAN)',
+                lblVesselName: 'Nazwa statku (M/V) *',
+                lblVoyageNo: 'Nr podróży / Nabrzeże (Voyage / Berth)',
+                lblPortLoading: 'Port załadunku (Port of Loading) *',
+                lblPortDischarge: 'Port przeznaczenia (Port of Destination) *',
+                lblPlaceReceipt: 'Ładownia / Pokład / Gate Out',
+                lblPlaceDelivery: 'Data i godzina zakończenia załadunku / Gate In',
+                lblCargoNotes: 'Zastrzeżenia co do stanu opakowań (Remarks on condition)',
+                lblMovementTerms: 'Sposób załadunku / Sztauowanie (Stowage Terms)',
+                lblFreightTerms: 'Podstawa wydania konosamentu (Exchangeable for B/L)',
+                lblLaytimeTerms: 'Liczba sztuk / palet potwierdzona przez liczmana',
+                lblIssuePlaceDate: 'Port i data podpisania przez I oficera *',
+                lblSpecialClauses: 'Oświadczenie I oficera pokładowego (Chief Officer's Declaration)',
+                hint1: 'Kwit sternika to tymczasowe pokwitowanie przyjęcia towaru na statek podpisane przez I oficera (Chief Mate). Na jego podstawie wystawia się później konosament (B/L).',
+                hint2: 'Podaj nazwę statku, numer nabrzeża, port załadunku, port docelowy oraz dokładne punkty operacyjne.',
+                hint4: 'Jeżeli opakowania są uszkodzone lub zawilgocone, I oficer wpisuje tu zastrzeżenia – wtedy wystawiony później konosament będzie konosamentem nieczystym (Dirty/Foul B/L).'
+            },
+            LL: {
+                code: 'L/L',
+                fullTitle: 'LOADING LIST — LISTA ZAŁADOWCZA',
+                sec1: 'Agent portowy, armator i operator terminalu',
+                sec2: 'Statek, rejs, okno załadunkowe i porty',
+                sec3: 'Wykaz kontenerów / partii towaru do załadunku na statek',
+                sec4: 'Zestawienie zbiorcze (TEU, masa całkowita) i zatwierdzenie',
+                lblPartyA: 'Agent morski / Spedytor sporządzający listę *',
+                lblPartyB: 'Operator terminalu portowego (Terminal Operator) *',
+                lblPartyC: 'Armator / Przewoźnik morski (Carrier / Line)',
+                lblPartyD: 'Kapitan statku / Planista sztauerski (Master / Stowage Planner)',
+                lblDocNumber: 'Numer listy załadowczej (Loading List No.) *',
+                lblRefNumber: 'Nr zawinięcia statku (Port Call ID)',
+                lblPageInfo: 'Wersja listy (np. FINAL LOADING LIST)',
+                lblVesselName: 'Nazwa statku (Vessel) *',
+                lblVoyageNo: 'Nr podróży / Terminal / Nabrzeże',
+                lblPortLoading: 'Port załadunku (Port of Loading) *',
+                lblPortDischarge: 'Porty wyładunku (Ports of Discharge) *',
+                lblPlaceReceipt: 'Gate Out / Cut-off celny i kontenerowy',
+                lblPlaceDelivery: 'Gate In / Adres dostawy / Planowany ETD',
+                lblCargoNotes: 'Ładunki specjalne / Kontenery / Instrukcje',
+                lblMovementTerms: 'Status odprawy celnej (Customs Cleared / T1 / ECS)',
+                lblFreightTerms: 'Łączna liczba kontenerów / sztuk na liście',
+                lblLaytimeTerms: 'Suma VGM (Verified Gross Mass)',
+                lblIssuePlaceDate: 'Miejsce i data zamknięcia listy załadowczej *',
+                lblSpecialClauses: 'Uwagi operacyjne dla terminalu i statku',
+                hint1: 'Lista załadowcza to zbiorcze zestawienie wszystkich przesyłek/kontenerów przeznaczonych do załadowania na konkretny statek w danym porcie.',
+                hint2: 'Wpisz dane statku, termin zamknięcia listy (cut-off), port załadunku oraz kompletne adresy Gate Out / Gate In i dostaw.',
+                hint4: 'Zwróć uwagę na zweryfikowaną masę brutto kontenerów (VGM) wymaganą konwencją SOLAS przed załadunkiem na statek.'
+            },
+            BN: {
+                code: 'B/N',
+                fullTitle: 'BOOKING NOTE — NOTA BUKINGOWA',
+                sec1: 'Bukujący (Frachtujący) i Przewoźnik morski (Armator)',
+                sec2: 'Statek, trasa, okno załadunkowe (Laycan) i nr bukingu',
+                sec3: 'Zarezerwowana przestrzeń ładunkowa / kontenery i towar',
+                sec4: 'Stawka frachtowa, warunki FIOS / Liner Terms i akceptacja',
+                lblPartyA: 'Bukujący / Załadowca / Spedytor (Merchant / Shipper) *',
+                lblPartyB: 'Przewoźnik morski / Armator (Carrier) *',
+                lblPartyC: 'Agent bukujący (Booking Agent)',
+                lblPartyD: 'Odbiorca / Płatnik frachtu (Freight Payer)',
+                lblDocNumber: 'Numer bukingu (Booking Reference No.) *',
+                lblRefNumber: 'Nr taryfy / kontraktu serwisowego',
+                lblPageInfo: 'Typ serwisu (np. LINER / CONLINER)',
+                lblVesselName: 'Awizowany statek (Nominated Vessel) *',
+                lblVoyageNo: 'Nr podróży / Serwis liniowy (Voyage / Service)',
+                lblPortLoading: 'Port załadunku (Port of Loading) *',
+                lblPortDischarge: 'Port wyładunku (Port of Discharge) *',
+                lblPlaceReceipt: 'Miejsce podjęcia kontenera (Gate Out)',
+                lblPlaceDelivery: 'Miejsce dostawy i zwrotu kontenera (Gate In)',
+                lblCargoNotes: 'Wymagania sprzętowe / Kontenery / Instrukcje',
+                lblMovementTerms: 'Warunki gestii załadunkowo-wyładunkowej (np. FCL/FCL, FILO, FIOS)',
+                lblFreightTerms: 'Uzgodniona stawka frachtowa (Freight Rate & BAF/CAF) *',
+                lblLaytimeTerms: 'Wolny czas od demurrage / detention (Free Time)',
+                lblIssuePlaceDate: 'Miejsce i data potwierdzenia bukingu *',
+                lblSpecialClauses: 'Warunki anulowania bukingu i klauzule dodatkowe',
+                hint1: 'Nota bukingowa to umowa rezerwacji przestrzeni ładunkowej na statku zawarta między załadowcą/spedytorem a armatorem (lub jego agentem).',
+                hint2: 'Podaj numer rezerwacji (Booking No.), nazwę statku, porty, pełne adresy Gate Out i Gate In oraz adresy dostaw.',
+                hint4: 'Określ stawkę frachtową (np. 2 450 USD / 40'HC + BAF), sposób płatności (Prepaid/Collect) oraz warunki załadunku (Liner Terms / FIOS).'
+            },
+            CM: {
+                code: 'C/M',
+                fullTitle: 'CARGO MANIFEST — MANIFEST ŁADUNKOWY',
+                sec1: 'Armator, kapitan statku i agent portowy',
+                sec2: 'Statek, bandera, IMO, rejs i relacja portowa',
+                sec3: 'Wykaz wszystkich konosamentów (B/L) i ładunków na statku',
+                sec4: 'Podsumowanie manifestu i oświadczenie kapitana / agenta',
+                lblPartyA: 'Armator / Przewoźnik morski (Owner / Carrier) *',
+                lblPartyB: 'Agent portowy w porcie wyładunku (Port Agent) *',
+                lblPartyC: 'Kapitan statku (Master of the Vessel)',
+                lblPartyD: 'Organ celny / Kapitanat portu (Customs / Port Authority)',
+                lblDocNumber: 'Numer manifestu ładunkowego (Manifest No.) *',
+                lblRefNumber: 'Nr zgłoszenia celnego / MRN / ENS',
+                lblPageInfo: 'Rodzaj manifestu (np. INWARD / OUTWARD MANIFEST)',
+                lblVesselName: 'Nazwa statku (Name of Vessel) *',
+                lblVoyageNo: 'Bandera / Nr IMO / Nr rejsu (Flag / IMO / Voyage)',
+                lblPortLoading: 'Port załadunku (Port of Loading) *',
+                lblPortDischarge: 'Port wyładunku (Port of Discharge) *',
+                lblPlaceReceipt: 'Gate Out / Data wyjścia z portu załadunku',
+                lblPlaceDelivery: 'Gate In / Adres dostawy / Planowane ETA',
+                lblCargoNotes: 'Zestawienie ładunków / Kontenery / Instrukcje',
+                lblMovementTerms: 'Liczba pozycji konosamentowych (Total B/Ls)',
+                lblFreightTerms: 'Łączna liczba opakowań / kontenerów na manifeście',
+                lblLaytimeTerms: 'Łączna masa brutto ładunku na statku',
+                lblIssuePlaceDate: 'Miejsce i data sporządzenia manifestu *',
+                lblSpecialClauses: 'Klauzula prawdziwości danych (Master's / Agent's Certification)',
+                hint1: 'Manifest ładunkowy to oficjalny wykaz całego ładunku przewożonego na statku między portami, sporządzany na podstawie wystawionych konosamentów (B/L).',
+                hint2: 'Manifest służy m.in. do odprawy celnej statku (przywóz/wywóz) oraz rozliczeń portowych.',
+                hint4: 'W pozycjach manifestu wpisuj kolejno numery B/L, załadowców/odbiorców, numery kontenerów, opis towarów i wagi brutto.'
+            },
+            NOR: {
+                code: 'NOR',
+                fullTitle: 'NOTICE OF READINESS (NOR) — NOTA GOTOWOŚCI',
+                sec1: 'Kapitan statku (Armator) oraz Czarterujący / Załadowca / Odbiorca',
+                sec2: 'Statek, pozycja kotwicowiska/nabrzeża i port operacji',
+                sec3: 'Specyfikacja ładunku objętego gotowością do załadunku/wyładunku',
+                sec4: 'Dokładny czas złożenia i przyjęcia NOR (rozpoczęcie Laytime)',
+                lblPartyA: 'Kapitan statku / Armator składający NOR (Master / Owners) *',
+                lblPartyB: 'Czarterujący / Załadowca / Odbiorca (Charterers / Receivers) *',
+                lblPartyC: 'Agent portowy odbierający / przekazujący NOR (Port Agents)',
+                lblPartyD: 'Podstawa umowna (Umowa czarterowa z dnia / C/P Date)',
+                lblDocNumber: 'Numer Noty Gotowości (NOR Ref. No.) *',
+                lblRefNumber: 'Rodzaj operacji (LOADING / DISCHARGING)',
+                lblPageInfo: 'Status statku (ARRIVED SHIP / WIBON)',
+                lblVesselName: 'Nazwa statku (M/V) *',
+                lblVoyageNo: 'DWT / GRT / Nr podróży',
+                lblPortLoading: 'Port operacji (Port of Loading / Discharging) *',
+                lblPortDischarge: 'Miejsce postoju (Anchorage / Berth No.) *',
+                lblPlaceReceipt: 'Data i godzina przybycia na redę / nabrzeże / Gate Out',
+                lblPlaceDelivery: 'Data i godzina Free Pratique / Gate In / Adres dostawy',
+                lblCargoNotes: 'Gotowość ładowni / Kontenery / Instrukcje',
+                lblMovementTerms: 'Klauzula gotowości (WIBON / WIPON / WIFPON / WCCON)',
+                lblFreightTerms: 'Data i godzina złożenia NOR (NOR Tendered) *',
+                lblLaytimeTerms: 'Data i godzina przyjęcia NOR (NOR Accepted)',
+                lblIssuePlaceDate: 'Port i data podpisania Noty Gotowości *',
+                lblSpecialClauses: 'Oświadczenie kapitana o pełnej gotowości statku we wszystkich aspektach',
+                hint1: 'Nota gotowości (NOR) to pisemne zawiadomienie kapitana statku skierowane do czarterującego/odbiorcy, że statek przybył do portu i jest w pełni gotowy do rozpoczęcia załadunku lub wyładunku.',
+                hint2: 'Złożenie i przyjęcie NOR uruchamia bieg okresu ładowania/wyładunku (Laytime) zgodnie z umową czarterową.',
+                hint4: 'Podaj dokładną datę oraz godzinę (np. 14.12.2026, godz. 08:30 UTC) złożenia i przyjęcia Noty Gotowości.'
+            },
+            CP: {
+                code: 'C/P',
+                fullTitle: 'CHARTER PARTY (GENCON) — UMOWA CZARTEROWA',
+                sec1: 'Armator (Owners) oraz Czarterujący (Charterers)',
+                sec2: 'Statek, pozycja, Laycan i porty załadunku/wyładunku',
+                sec3: 'Ładunek czarterowy (ilość, tolerancja MOLOO/CHOPT, opis)',
+                sec4: 'Stawka frachtu, Laytime, Demurrage, Despatch i prowizja maklerska',
+                lblPartyA: 'Armator / Właściciel statku (Owners) *',
+                lblPartyB: 'Czarterujący (Charterers) *',
+                lblPartyC: 'Makler morski / Pośrednik (Shipbroker)',
+                lblPartyD: 'Formularz wzorcowy (np. BIMCO GENCON 1994)',
+                lblDocNumber: 'Numer umowy czarterowej (C/P No.) *',
+                lblRefNumber: 'Rodzaj czarteru (Voyage Charter / Time Charter)',
+                lblPageInfo: 'Pozycja statku w chwili zawarcia C/P',
+                lblVesselName: 'Nazwa statku (Vessel's Name) *',
+                lblVoyageNo: 'Nośność DWT / Pojemność ładowni (GT/NT/Hold Cap.)',
+                lblPortLoading: 'Port załadunku (Loading Port / Range) *',
+                lblPortDischarge: 'Port wyładunku (Discharging Port / Range) *',
+                lblPlaceReceipt: 'Laycan / Miejsce podjęcia (Gate Out)',
+                lblPlaceDelivery: 'Cancelling Date / Rozładunek / Gate In',
+                lblCargoNotes: 'Warunki załadunku i wyładunku (np. FIOST) / Instrukcje',
+                lblMovementTerms: 'Tolerancja ilościowa ładunku (np. +/- 5% MOLOO)',
+                lblFreightTerms: 'Stawka frachtowa i sposób płatności (Freight Rate & Payment) *',
+                lblLaytimeTerms: 'Laytime, Demurrage (przestojowe) i Despatch (premia) *',
+                lblIssuePlaceDate: 'Miejsce i data zawarcia umowy czarterowej *',
+                lblSpecialClauses: 'Klauzula arbitrażowa, prawo właściwe i prowizja maklerska (Brokerage)',
+                hint1: 'Czarter (Charter Party) to umowa najmu całego statku lub jego określonej przestrzeni ładunkowej (najczęściej w żegludze trampowej do przewozu ładunków masowych).',
+                hint2: 'Określ dane statku (DWT), porty oraz przedział czasowy podstawienia statku pod załadunek (Laycan) lub punkty Gate Out / Gate In.',
+                hint4: 'Wpisz stawkę frachtową (np. 28,50 USD/t FIOST), dozwolony czas postoju (Laytime, np. 72h SHINC), stawkę przestoju (Demurrage) oraz premię za pośpiech (Despatch).'
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. NIEZALEŻNE WZORY WYPEŁNIENIA (M.IN. KONOSAMENT HAPAG-LLOYD Z ZAŁĄCZNIKA)
+         * ============================================================================
+         */
+        const INDEPENDENT_EXAMPLES = {
+            BL: {
+                partyA: 'AGROPICK S.A.\nDIVINA COMEDIA 1522\nTEL : +598 26003886\nC.P: 11.500 MONTEVIDEO\nURUGUAY',
+                partyB: 'TO THE ORDER',
+                partyC: 'APZ SP.ZO.O,\nUL. ARMII KRAJOWEJ 3/13, PL -10-072\nOLSTYN\nPL 7393880182\nPOLAND',
+                partyD: 'TERRAMAR LOGISTICA S.R.L\nJUAN CARLOS GOMEZ1445\nMONTEVIDEO MONTEVIDEO 11000 URUGUAY\n(Carrier: Hapag-Lloyd Aktiengesellschaft, Hamburg)',
+                docNumber: 'HLCUMVD201201995',
+                refNumber: '87467382',
+                pageInfo: '1/3 ORIGINAL',
+                vesselName: 'MSC MICHELA',
+                voyageNo: 'NA051R',
+                portLoading: 'MONTEVIDEO',
+                portDischarge: 'GDYNIA',
+                placeReceipt: '',
+                placeDelivery: '',
+                cargoItems: [
+                    {
+                        marks: 'FDCU 0102738\nSEAL:\nHLD11651208',
+                        packages: '960 BAGS',
+                        description: '1 CONT. 40\x27X9\x276" HIGH CUBE CONT. SLAC*\nFORAGE SEED ON BAGS OF 25 KG EACH ONE.\nNET WEIGHT 24.000 KG',
+                        grossWeight: '24077.000',
+                        measurement: '65.000'
+                    },
+                    {
+                        marks: 'BMOU 6647336\nSEAL:\nHLD11651354',
+                        packages: '960 BAGS',
+                        description: '1 CONT. 40\x27X9\x276" HIGH CUBE CONT. SLAC*\nFORAGE SEED ON BAGS OF 25 KG EACH ONE.\nNET WEIGHT 24.000 KG',
+                        grossWeight: '24077.000',
+                        measurement: '65.000'
+                    }
+                ],
+                cargoNotes: '*SLAC = Shipper\x27s Load, Stow, Weight and Count\nTARE WEIGHT: FDCU 0102738 = 3700,000 KGM | BMOU 6647336 = 3850,000 KGM',
+                movementTerms: 'FCL/FCL | Total No. of Containers received by the Carrier: 2',
+                freightTerms: 'ORIGIN (Freight Prepaid)',
+                laytimeTerms: 'EUR / USD',
+                issuePlaceDate: 'MONTEVIDEO, 16.DEC.2020',
+                specialClauses: 'FOR ABOVE NAMED CARRIER: HAPAG-LLOYD URUGUAY (AS AGENT)'
+            },
+            MR: {
+                partyA: 'BALTIC TIMBER EXPORT SP. Z O.O.\nul. Przemysłowa 14, 70-800 Szczecin, Poland',
+                partyB: 'NORDIC WOOD IMPORT AB\nHamngatan 22, 411 14 Göteborg, Sweden',
+                partyC: 'Zarząd Morskich Portów Szczecin i Świnoujście — Rejon Przeładunkowy Łasztownia',
+                partyD: 'M/V "BALTIC SPIRIT" — Master & Chief Officer',
+                docNumber: 'MR-SZC-2026-088',
+                refNumber: 'BN-4410-SZC',
+                pageInfo: 'ORIGINAL — CLEAN ON BOARD',
+                vesselName: 'M/V BALTIC SPIRIT',
+                voyageNo: 'VOY. 14/2026 | Nabrzeże Starówka',
+                portLoading: 'SZCZECIN, POLAND',
+                portDischarge: 'GÖTEBORG, SWEDEN',
+                placeReceipt: 'Ładownia nr 2 (Hold No. 2)',
+                placeDelivery: '18.11.2026, godz. 16:40',
+                cargoItems: [
+                    {
+                        marks: 'BTE-GOT-01..48',
+                        packages: '48 BUNDLES',
+                        description: 'Tarcica sosnowa suszona komorowo, paczkowana i taśmowana stalowo',
+                        grossWeight: '62400.000',
+                        measurement: '98.500'
+                    }
+                ],
+                cargoNotes: 'Ładunek przyjęty na statek w widocznym dobrym stanie i kondycji (Apparent good order and condition). Bez zastrzeżeń.',
+                movementTerms: 'FIOST — sztauowanie pod nadzorem I oficera',
+                freightTerms: 'Dokument stanowi podstawę do wystawienia konosamentu B/L',
+                laytimeTerms: '48 paczek przeliczonych przez liczmana portowego',
+                issuePlaceDate: 'SZCZECIN, 18.11.2026',
+                specialClauses: 'Received on board in apparent good order and condition. Chief Officer signature.'
+            },
+            LL: {
+                partyA: 'POLFRACHT AGENCJA MORSKA SP. Z O.O.\nul. Pułaskiego 8, 81-368 Gdynia',
+                partyB: 'BCT — Bałtycki Terminal Kontenerowy Sp. z o.o., Gdynia',
+                partyC: 'MSC Mediterranean Shipping Company S.A.',
+                partyD: 'Master & Chief Planner — M/V MSC BALTICA',
+                docNumber: 'LL-GDY-2026-312',
+                refNumber: 'CALL-ID: GDY90812',
+                pageInfo: 'FINAL LOADING LIST',
+                vesselName: 'M/V MSC BALTICA',
+                voyageNo: 'VOY. NX644W | Nabrzeże Helskie I',
+                portLoading: 'GDYNIA (PLGDY)',
+                portDischarge: 'ANTWERP (BEANR) / ROTTERDAM (NLRTM)',
+                placeReceipt: 'Cut-off: 20.11.2026 14:00',
+                placeDelivery: 'ETD: 21.11.2026 06:00',
+                cargoItems: [
+                    {
+                        marks: 'MSCU 4920184 / SEAL: PL88120',
+                        packages: '24 PALLETS',
+                        description: '40\x27HC — Meble tapicerowane (HS 940161) — POD: ANTWERP',
+                        grossWeight: '18450.000',
+                        measurement: '64.000'
+                    },
+                    {
+                        marks: 'MEDU 7319042 / SEAL: PL88129',
+                        packages: '18 CRATES',
+                        description: '40\x27DV — Części maszyn rolniczych (HS 843390) — POD: ROTTERDAM',
+                        grossWeight: '22180.000',
+                        measurement: '52.000'
+                    }
+                ],
+                cargoNotes: 'Wszystkie kontenery posiadają certyfikat VGM (SOLAS) oraz status celny MRN zwolniony do wywozu.',
+                movementTerms: 'FCL/FCL — Zatwierdzono do planu sztauerskiego (Bayplan)',
+                freightTerms: '2 kontenery 40\x27 (4 TEU)',
+                laytimeTerms: 'Łączne VGM: 40 630 kg',
+                issuePlaceDate: 'GDYNIA, 20.11.2026',
+                specialClauses: 'Final Loading List zatwierdzona przez Agenta Morskiego i przekazana na terminal BCT.'
+            },
+            BN: {
+                partyA: 'POMORSKIE ZAKŁADY CHEMICZNE SP. Z O.O.\nul. Kwiatkowskiego 40, 81-156 Gdynia',
+                partyB: 'CMA CGM POLSKA SP. Z O.O. (jako Agent CMA CGM S.A.)\nul. Śląska 35/37, 81-310 Gdynia',
+                partyC: 'CMA CGM Booking Desk — Gdynia',
+                partyD: 'Załadowca (Freight Prepaid)',
+                docNumber: 'BN-CMA-2609184',
+                refNumber: 'CONTRACT-SC-2026/88',
+                pageInfo: 'LINER BOOKING NOTE',
+                vesselName: 'M/V CMA CGM VELA',
+                voyageNo: 'VOY. 0FL92W1MA (FAL1 Service)',
+                portLoading: 'GDAŃSK (DCT / Baltic Hub)',
+                portDischarge: 'SINGAPORE (SGSIN)',
+                placeReceipt: 'Depot Baltic Hub Gdańsk (od 10.12.2026)',
+                placeDelivery: 'ETD Gdańsk: 15.12.2026',
+                cargoItems: [
+                    {
+                        marks: '3 x 40\x27HC Dry Van',
+                        packages: '60 BIG-BAGS',
+                        description: 'Tworzywa sztuczne w granulacie (polietylen, towar neutralny, non-DG)',
+                        grossWeight: '73500.000',
+                        measurement: '195.000'
+                    }
+                ],
+                cargoNotes: 'Wymagane czyste, suche kontenery klasy Food/Clean Grade. Załadunek na placu załadowcy.',
+                movementTerms: 'FCL/FCL — Liner Terms',
+                freightTerms: '1 850 USD / 40\x27HC All-In (Prepaid)',
+                laytimeTerms: '7 dni wolnych od demurrage w porcie wyładunku',
+                issuePlaceDate: 'GDYNIA, 02.12.2026',
+                specialClauses: 'Rezerwacja wiążąca po potwierdzeniu przez obie strony; wystawienie B/L po załadunku.'
+            },
+            CM: {
+                partyA: 'FINNLINES PLC, HELSINKI (Przewoźnik morski)',
+                partyB: 'FINNLINES POLSKA SP. Z O.O.\nul. Kwiatkowskiego 60, 81-156 Gdynia',
+                partyC: 'Capt. Mikko Virtanen — Master of M/V FINNMAID',
+                partyD: 'Pomorski Urząd Celno-Skarbowy w Gdyni — Oddział Celny Baza Kontenerowa',
+                docNumber: 'CM-GDY-2026-509',
+                refNumber: 'MRN-26PL32100084721',
+                pageInfo: 'OUTWARD CARGO MANIFEST',
+                vesselName: 'M/V FINNMAID',
+                voyageNo: 'Flag: Finland | IMO: 9319466 | Voy: 26/114',
+                portLoading: 'GDYNIA, POLAND',
+                portDischarge: 'HELSINKI (VUOSAARI), FINLAND',
+                placeReceipt: 'Sailing: 24.11.2026 19:00',
+                placeDelivery: 'ETA Helsinki: 25.11.2026 17:30',
+                cargoItems: [
+                    {
+                        marks: 'B/L: FLGDY26011 | Naczepa PL-GD-8812A',
+                        packages: '32 PALLETS',
+                        description: 'Artykuły spożywcze przetworzone — Shipper: GastroPol Sp. z o.o. / Consignee: SuomiFood Oy',
+                        grossWeight: '21400.000',
+                        measurement: '76.000'
+                    },
+                    {
+                        marks: 'B/L: FLGDY26012 | Kont. FLNU 4029182',
+                        packages: '16 CRATES',
+                        description: 'Konstrukcje aluminiowe — Shipper: AluTech S.A. / Consignee: NordicBuild Ab',
+                        grossWeight: '19800.000',
+                        measurement: '58.000'
+                    }
+                ],
+                cargoNotes: 'Brak ładunków niebezpiecznych klasy 1 i 7 na pokładzie.',
+                movementTerms: '2 pozycje konosamentowe (2 B/Ls)',
+                freightTerms: '48 sztuk (32 palety + 16 skrzyń)',
+                laytimeTerms: '41 200,000 kg brutto',
+                issuePlaceDate: 'GDYNIA, 24.11.2026',
+                specialClauses: 'Niniejszym zaświadczam, że powyższy manifest ładunkowy jest kompletny i zgodny z konosamentami.'
+            },
+            NOR: {
+                partyA: 'Capt. Marek Zieliński — Master of M/V "POLONIA BULKER"\nArmator: Polska Żegluga Morska P.P., Szczecin',
+                partyB: 'ŚWINOUJŚCIE COAL & ORE TERMINAL SP. Z O.O.\nul. Bunkrowa 1, 72-600 Świnoujście',
+                partyC: 'Morska Agencja Gdynia Sp. z o.o. — Oddział Świnoujście',
+                partyD: 'Charter Party z dnia 04.11.2026 (GENCON)',
+                docNumber: 'NOR-SWI-2026-19',
+                refNumber: 'DISCHARGING OPERATIONS',
+                pageInfo: 'ARRIVED SHIP — WIBON',
+                vesselName: 'M/V POLONIA BULKER',
+                voyageNo: 'DWT: 38 500 t | IMO: 9642118 | Voy: 09/26',
+                portLoading: 'ŚWINOUJŚCIE, POLAND',
+                portDischarge: 'Nabrzeże Górników (Miners Quay)',
+                placeReceipt: 'Przybycie na redę: 27.11.2026, godz. 06:15 UTC',
+                placeDelivery: 'Free Pratique udzielone: 27.11.2026, godz. 07:00 UTC',
+                cargoItems: [
+                    {
+                        marks: 'Ładownie nr 1, 2, 3, 4, 5',
+                        packages: 'BULK CARGO',
+                        description: 'Węgiel energetyczny luzem (Steam Coal in bulk) — wg B/L nr RB-01/2026',
+                        grossWeight: '36200000.000',
+                        measurement: '44500.000'
+                    }
+                ],
+                cargoNotes: 'Wszystkie 5 ładowni oraz urządzenia pokładowe statku są w pełni sprawne i gotowe do wyładunku.',
+                movementTerms: 'WIBON / WCCON / WIFPON / WIPON',
+                freightTerms: 'Złożono (Tendered): 27.11.2026, godz. 07:15 UTC',
+                laytimeTerms: 'Przyjęto (Accepted): 27.11.2026, godz. 08:00 UTC',
+                issuePlaceDate: 'ŚWINOUJŚCIE, 27.11.2026',
+                specialClauses: 'Statek jest pod każdym względem gotowy do rozpoczęcia wyładunku zgodnie z warunkami umowy czarterowej.'
+            },
+            CP: {
+                partyA: 'BALTIC BULK SHIPPING LTD., VALLETTA, MALTA (Owners)',
+                partyB: 'POLSKIE MŁYNY ZBOŻOWE S.A., UL. PORTOWA 10, 81-350 GDYNIA (Charterers)',
+                partyC: 'Gdynia Shipbroking & Chartering Sp. z o.o.',
+                partyD: 'BIMCO Uniform General Charter (GENCON 1994)',
+                docNumber: 'CP-GEN-2026-404',
+                refNumber: 'VOYAGE CHARTER PARTY',
+                pageInfo: 'Pozycja statku: Gdańsk (wyładunek)',
+                vesselName: 'M/V MALTA STAR',
+                voyageNo: 'DWT: 18 200 t | Grain Cap: 22 400 m³ | Built: 2016',
+                portLoading: '1 safe berth GDYNIA, POLAND',
+                portDischarge: '1 safe berth CASABLANCA, MOROCCO',
+                placeReceipt: 'Laycan: 05.12.2026 – 10.12.2026',
+                placeDelivery: 'Cancelling Date: 10.12.2026, 17:00 LT',
+                cargoItems: [
+                    {
+                        marks: 'Ładownie 1–3 (Bulk)',
+                        packages: 'BULK GRAIN',
+                        description: 'Pszenica konsumpcyjna luzem (Milling Wheat in bulk)',
+                        grossWeight: '16500000.000',
+                        measurement: '21100.000'
+                    }
+                ],
+                cargoNotes: 'FIOST (Free In, Out, Stowed and Trimmed) — koszty załadunku, sztauowania i wyładunku po stronie Czarterującego.',
+                movementTerms: '+/- 5% MOLOO (More or Less in Owners\x27 Option)',
+                freightTerms: '31,00 USD / MT FIOST (95% płatne w ciągu 3 dni od podpisania B/L)',
+                laytimeTerms: 'Załadunek: 4 000 t/dobę SHINC | Wyładunek: 3 500 t/dobę SHEX | Demurrage: 11 500 USD/dobę | Despatch: 5 750 USD/dobę',
+                issuePlaceDate: 'GDYNIA, 25.11.2026',
+                specialClauses: 'Arbitraż w Londynie wg prawa angielskiego (LMAA). Prowizja maklerska 2,5% od frachtu.'
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 3. ZADANIA ĆWICZENIOWE Z PEŁNYMI DANYMI (KONTENER, GATE OUT, DOSTAWA, GATE IN)
+         * ============================================================================
+         */
+        const TASKS_BY_DOC = {
+            BL: [
+                {
+                    id: 'bl-1',
+                    badge: 'ZADANIE 1 • KONOSAMENT (B/L)',
+                    level: 'Przewóz kontenerowy FCL — eksport z Polski',
+                    title: 'Zadanie 1: Konosament na zlecenie (To Order) — eksport mebli z Gdyni do Nowego Jorku',
+                    description: 'Wystaw konosament morski (B/L) na podstawie instrukcji wysyłkowej eksportera: Pomorska Fabryka Mebli Sp. z o.o. (ul. Morska 114, 81-225 Gdynia, Polska, tel. +48 58 621 44 10, NIP PL5861102233) wysyła partię mebli do odbiorcy w USA: Atlantic Home Living Inc. (450 Lexington Ave, New York, NY 10017, USA, tel. +1 212 555 0194). Odbiorca ma być wpisany jako podmiot powiadamiany (Notify), a konosament ma być wystawiony na zlecenie (TO THE ORDER).',
+                    points: [
+                        '<strong>Armator, statek i porty:</strong> przewoźnik Maersk Line (agent: Maersk Polska Sp. z o.o., Gdynia), statek <em>M/V MAERSK GDAŃSK</em>, podróż <em>448W</em>, port załadunku <em>GDYNIA</em>, port wyładunku <em>NEW YORK</em>.',
+                        '<strong>Kontener i towar:</strong> kontener <em>MSKU 9041827</em> (plomba <em>ML-PL-44109</em>), 1 x 40\x27HC (SLAC), 320 kartonów z meblami pokojowymi (HS 940350), masa brutto <em>16 850,000 kg</em>, objętość <em>64,500 m³</em>, warunki <em>FCL/FCL</em>.',
+                        '<strong>Fracht i wystawienie:</strong> nr B/L <em>MAEU260941827</em>, ref. <em>9941028</em>, fracht płatny w porcie załadunku (<em>ORIGIN / Freight Prepaid</em>), wystawiono w Gdyni dnia <em>10.12.2026</em> w komplecie <em>3/3 ORIGINAL</em>.'
+                    ]
+                },
+                {
+                    id: 'bl-2',
+                    badge: 'ZADANIE 2 • KONOSAMENT (B/L)',
+                    level: 'Przewóz kontenerowy — import do Gdańska',
+                    title: 'Zadanie 2: Konosament imienny — import elektroniki z Szanghaju do Gdańska',
+                    description: 'Sporządź bezpośredni konosament armatorski (Master B/L) dla przesyłki nadawanej przez Dragon Tech Electronics Co., Ltd. (88 Pudong Avenue, Shanghai 200120, China, tel. +86 21 5888 9900) dla bezpośredniego odbiorcy w Polsce: EuroElectro Dystrybucja S.A. (ul. Logistyczna 12, 80-180 Gdańsk, Polska, NIP PL9571128844, tel. +48 58 340 12 00).',
+                    points: [
+                        '<strong>Armator, statek i porty:</strong> przewoźnik COSCO Shipping Lines, statek <em>M/V COSCO SHIPPING UNIVERSE</em>, podróż <em>032W</em>, port załadunku <em>SHANGHAI</em>, port wyładunku <em>GDAŃSK (Baltic Hub)</em>.',
+                        '<strong>Kontener i towar:</strong> kontener <em>CSNU 6182940</em> (plomba <em>COS882194</em>), 1 x 20\x27DV, 18 palet podzespołów komputerowych, masa brutto <em>11 420,000 kg</em>, objętość <em>28,400 m³</em>, warunki <em>FCL/FCL</em>.',
+                        '<strong>Fracht i wystawienie:</strong> nr B/L <em>COSU6391827410</em>, fracht płatny przy odbiorze w porcie przeznaczenia (<em>DESTINATION / Freight Collect</em>), wystawiono w Szanghaju dnia <em>04.12.2026</em> (3 oryginały).'
+                    ]
+                },
+                {
+                    id: 'bl-3',
+                    badge: 'ZADANIE 3 • KONOSAMENT (B/L)',
+                    level: 'Przewóz wielokontenerowy (2 kontenery)',
+                    title: 'Zadanie 3: Konosament dla 2 kontenerów z kawą ziarnistą z Santos do Gdyni',
+                    description: 'Wypełnij konosament dla przesyłki 2 kontenerów z zieloną kawą ziarnistą wysyłanych przez Café do Brasil Exportadora Ltda. (Av. Conselheiro Nébias 310, 11015-002 Santos, Brazil) do palarni kawy w Polsce: Palarnia Kawy Aroma Sp. z o.o. (ul. Przemysłowa 9, 87-100 Toruń, Polska, NIP PL8792401199) jako Notify, przy konosamencie na zlecenie (TO THE ORDER).',
+                    points: [
+                        '<strong>Statek i porty:</strong> armator MSC Mediterranean Shipping Company, statek <em>M/V MSC LORETTA</em>, podróż <em>NX450R</em>, port załadunku <em>SANTOS</em>, port wyładunku <em>GDYNIA</em>.',
+                        '<strong>Kontenery i towar:</strong> Kontener 1: <em>MEDU 3481920</em> (plomba <em>BR99102</em>) — 320 worków po 60 kg, brutto <em>19 450,000 kg</em>, <em>31,000 m³</em>; Kontener 2: <em>MSCU 5519204</em> (plomba <em>BR99108</em>) — 320 worków po 60 kg, brutto <em>19 450,000 kg</em>, <em>31,000 m³</em>.',
+                        '<strong>Fracht i wystawienie:</strong> nr B/L <em>MEDUBS904112</em>, <em>FCL/FCL</em>, fracht opłacony w Santos (<em>ORIGIN</em>), wystawiono w Santos dnia <em>08.12.2026</em> (3/3 ORIGINAL).'
+                    ]
+                },
+                {
+                    id: 'bl-4',
+                    badge: 'ZADANIE 4 • KONOSAMENT (B/L) — ZLECENIE KONTENEROWE',
+                    level: 'Import kontenerowy MSCU 482910-4 • Gate Out / Dostawa / Gate In',
+                    title: 'Zadanie 4: Konosament (B/L) dla zlecenia MSCU 482910-4 — części maszyn rolniczych do Lubawy',
+                    description: 'Sporządź konosament dla operacji kontenerowej zleceniodawcy Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, kontakt: Marek Kowalski, tel. +48 58 620 44 10), realizowanej przez przewoźnika Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L) dla odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, kontakt: Anna Zielińska, tel. +48 89 645 21 00).',
+                    points: [
+                        '<strong>Kontener, plomba i masy (VGM):</strong> kontener <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC), plomba <em>PL-9845120</em>, armator <em>MSC (Mediterranean Shipping Company)</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>; 22 palety EUR z częściami zamiennymi do maszyn rolniczych; waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>.',
+                        '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>Agro-Tech Centrum Dystrybucyjne Sp. z o.o., ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (termin zwrotu 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
+                        '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; sprawdzenie stanu technicznego i plomby przed wyjazdem z Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie przed zwrotem na depot.'
+                    ]
+                }
+            ],
+            MR: [
+                {
+                    id: 'mr-1',
+                    badge: 'ZADANIE 1 • KWIT STERNIKA (M/R)',
+                    level: 'Żegluga konwencjonalna (drobnicowa)',
+                    title: 'Zadanie 1: Czysty kwit sternika — załadunek blach stalowych w Szczecinie',
+                    description: 'Sporządź kwit sternika (Mate\x27s Receipt) potwierdzający przyjęcie na statek <em>M/V ODRA TRADER</em> (podróż <em>08/2026</em>, Nabrzeże Czeskie w Szczecinie) partii blach stalowych nadawanych przez Huta Śląsk S.A. (ul. Hutnicza 5, 40-001 Katowice) dla odbiorcy Skandia Steel AB (Malmö, Szwecja).',
+                    points: [
+                        '<strong>Ładunek:</strong> 65 wiązek blach stalowych gorącowalcowanych (ozn. <em>HS-MAL-01..65</em>), masa brutto <em>182 000,000 kg</em>, objętość <em>42,000 m³</em>, załadowane do ładowni nr 1.',
+                        '<strong>Stan ładunku:</strong> towar przeliczony przez liczmana portowego, przyjęty bez zastrzeżeń (Clean on board).',
+                        '<strong>Wystawienie:</strong> nr kwitu <em>MR-SZC-104/2026</em>, port załadunku <em>SZCZECIN</em>, port docelowy <em>MALMÖ</em>, data i miejsce podpisania przez I oficera: <em>SZCZECIN, 12.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'mr-2',
+                    badge: 'ZADANIE 2 • KWIT STERNIKA (M/R)',
+                    level: 'Kwit sternika z zastrzeżeniami (klauzulowany)',
+                    title: 'Zadanie 2: Kwit sternika z uwagami o uszkodzeniu opakowań w Gdańsku',
+                    description: 'Wystaw kwit sternika dla partii 120 worków typu Big-Bag z nawozem sztucznym ładowanych na statek <em>M/V VISTULA STAR</em> (podróż <em>21/2026</em>, Nabrzeże Wiślane w Gdańsku) przez Zakłady Chemiczne Azot-Pol S.A. dla odbiorcy Aarhus Agro A/S (Aarhus, Dania).',
+                    points: [
+                        '<strong>Ładunek:</strong> 120 worków Big-Bag po 1 000 kg, łączna masa brutto <em>120 480,000 kg</em>, objętość <em>145,000 m³</em>.',
+                        '<strong>Zastrzeżenia I oficera:</strong> w polu uwag wpisz zastrzeżenie: <em>„4 worki Big-Bag lekko naderwane podczas sztauowania, 6 worków zawilgoconych na zewnątrz”</em>.',
+                        '<strong>Wystawienie:</strong> nr kwitu <em>MR-GDN-055/2026</em>, port załadunku <em>GDAŃSK</em>, port przeznaczenia <em>AARHUS</em>, data <em>14.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'mr-3',
+                    badge: 'ZADANIE 3 • KWIT STERNIKA (M/R)',
+                    level: 'Ładunek ponadgabarytowy / skrzyniowy',
+                    title: 'Zadanie 3: Kwit sternika dla konstrukcji stalowych w Gdyni',
+                    description: 'Wypełnij kwit sternika dla przesyłki 14 ciężkich konstrukcji stalowych w skrzyniach nadawanych przez Stocznia Konstrukcyjna Pomorze Sp. z o.o. (Gdynia) na statek <em>M/V NORDIC HEAVY</em> (podróż <em>04/2026</em>, Nabrzeże Indyjskie) do portu Rotterdam.',
+                    points: [
+                        '<strong>Ładunek:</strong> 14 skrzyń z elementami suwnic portowych (ozn. <em>SKP-RTM-01..14</em>), masa brutto <em>94 500,000 kg</em>, objętość <em>210,000 m³</em>.',
+                        '<strong>Stan i sztauowanie:</strong> załadunek dźwigiem pływającym na pokład główny (Main Deck), mocowanie spawane, brak zastrzeżeń.',
+                        '<strong>Wystawienie:</strong> nr kwitu <em>MR-GDY-019/2026</em>, miejsce i data: <em>GDYNIA, 15.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'mr-4',
+                    badge: 'ZADANIE 4 • KWIT STERNIKA (M/R) — ZLECENIE KONTENEROWE',
+                    level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
+                    title: 'Zadanie 4: Kwit sternika dla kontenera MSCU 482910-4 — części maszyn rolniczych',
+                    description: 'Sporządź kwit sternika dla przesyłki 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\x27HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), nadawanej przez Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10) i przewożonej przez Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; zestaw GDA 4589K + naczepa GDA 9912L) do odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    points: [
+                        '<strong>Wagi i parametry kontenera:</strong> waga netto <em>18 450 kg</em>, waga brutto towaru <em>19 000 kg</em>, tara kontenera <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>; armator <em>MSC (Mediterranean Shipping Company)</em>.',
+                        '<strong>Punkty Gate Out, dostawy i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); rozładunek: <em>Agro-Tech Centrum Dystrybucyjne Sp. z o.o., ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (termin zwrotu 11.12.2026 do godz. 14:00, ref. <em>RET-MSC-77412</em>).',
+                        '<strong>Warunki i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; kontrola stanu technicznego i plomby przed wyjazdem z Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie.'
+                    ]
+                }
+            ],
+            LL: [
+                {
+                    id: 'll-1',
+                    badge: 'ZADANIE 1 • LISTA ZAŁADOWCZA (L/L)',
+                    level: 'Terminal kontenerowy BCT Gdynia',
+                    title: 'Zadanie 1: Lista załadowcza na statek dowozowy (feeder) w Gdyni',
+                    description: 'Jako agent morski (Baltic Liner Agency Sp. z o.o., Gdynia) sporządź końcową listę załadowczą (Final Loading List) dla operatora terminalu BCT w Gdyni dla statku <em>M/V FEEDER EXPRESS</em> (rejs <em>FE2612</em>, Nabrzeże Helskie I) płynącego do Hamburga.',
+                    points: [
+                        '<strong>Pozycje na liście:</strong> 1) Kontener <em>HLXU 4120984</em> (plomba <em>HLD9012</em>), 40\x27HC, 22 palety wyrobów szklanych, VGM/brutto <em>19 200,000 kg</em>, <em>62,000 m³</em>; 2) Kontener <em>HLXU 2094811</em> (plomba <em>HLD9018</em>), 20\x27DV, 14 skrzyń narzędzi, VGM/brutto <em>14 600,000 kg</em>, <em>26,500 m³</em>.',
+                        '<strong>Terminy i status:</strong> cut-off <em>11.12.2026 godz. 15:00</em>, ETD <em>12.12.2026 godz. 08:00</em>, wszystkie kontenery odprawione celnie (status ECS/MRN OK).',
+                        '<strong>Wystawienie:</strong> nr listy <em>LL-GDY-2026-410</em>, miejsce i data: <em>GDYNIA, 11.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'll-2',
+                    badge: 'ZADANIE 2 • LISTA ZAŁADOWCZA (L/L)',
+                    level: 'Terminal Baltic Hub Gdańsk',
+                    title: 'Zadanie 2: Lista załadowcza z kontenerem chłodniczym (Reefer) w Gdańsku',
+                    description: 'Przygotuj listę załadowczą dla terminalu Baltic Hub Gdańsk dla statku <em>M/V OCEAN EAGLE</em> (rejs <em>OE-88W</em>) na relacji Gdańsk – Felixstowe.',
+                    points: [
+                        '<strong>Pozycje na liście:</strong> 1) Kontener chłodniczy <em>MSCU 8841205</em> (40\x27RH, plomba <em>RF-1102</em>, temp. ustawiona <em>-18°C</em>), 26 palet mrożonych owoców, VGM <em>23 400,000 kg</em>, <em>58,000 m³</em>; 2) Kontener <em>MSCU 4401928</em> (40\x27DV, plomba <em>DV-1109</em>), 20 palet opakowań kartonowych, VGM <em>12 800,000 kg</em>, <em>54,000 m³</em>.',
+                        '<strong>Uwagi specjalne:</strong> zaznacz konieczność podłączenia kontenera chłodniczego do zasilania na statku.',
+                        '<strong>Wystawienie:</strong> nr listy <em>LL-GDN-2026-715</em>, miejsce i data: <em>GDAŃSK, 13.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'll-3',
+                    badge: 'ZADANIE 3 • LISTA ZAŁADOWCZA (L/L)',
+                    level: 'Przeładunki drobnicowe w Świnoujściu',
+                    title: 'Zadanie 3: Lista załadowcza partii drobnicowych na prom towarowy w Świnoujściu',
+                    description: 'Sporządź listę załadowczą dla statku ro-ro <em>M/V BALTIC FERRY</em> (rejs <em>BF-304</em>) odpływającego ze Świnoujścia do Trelleborga (Szwecja).',
+                    points: [
+                        '<strong>Pozycje na liście:</strong> 1) Naczepa <em>ZS-9482K</em> — 33 palety mebli biurowych, brutto <em>18 900,000 kg</em>, <em>82,000 m³</em>; 2) Naczepa <em>PO-4410M</em> — 24 palety chemii gospodarczej (non-DG), brutto <em>21 300,000 kg</em>, <em>78,000 m³</em>.',
+                        '<strong>Wystawienie:</strong> nr listy <em>LL-SWI-2026-119</em>, agent: Polsteam Shipping Agency Sp. z o.o., data: <em>ŚWINOUJŚCIE, 16.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'll-4',
+                    badge: 'ZADANIE 4 • LISTA ZAŁADOWCZA (L/L) — ZLECENIE KONTENEROWE',
+                    level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
+                    title: 'Zadanie 4: Lista załadowcza dla kontenera MSCU 482910-4 — trasa Gdańsk – Lubawa – Gdańsk',
+                    description: 'Sporządź listę załadowczą obejmującą kontener <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>) dla zleceniodawcy Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10) i przewoźnika Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L).',
+                    points: [
+                        '<strong>Ładunek i masy:</strong> 22 palety EUR z częściami zamiennymi do maszyn rolniczych (armator <em>MSC</em>); waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, VGM <em>22 900 kg</em>.',
+                        '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>Agro-Tech Centrum Dystrybucyjne Sp. z o.o., ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30, kontakt Anna Zielińska, tel. +48 89 645 21 00); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
+                        '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; kontrola stanu technicznego i plomby przed opuszczeniem Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie.'
+                    ]
+                }
+            ],
+            BN: [
+                {
+                    id: 'bn-1',
+                    badge: 'ZADANIE 1 • NOTA BUKINGOWA (B/N)',
+                    level: 'Rezerwacja przestrzeni kontenerowej FCL',
+                    title: 'Zadanie 1: Nota bukingowa na 2 kontenery 40\x27HC z Gdańska do Nowego Jorku',
+                    description: 'Jako spedytor reprezentujący eksportera: Kujawska Fabryka Maszyn Spożywczych S.A. (ul. Toruńska 80, 85-023 Bydgoszcz) zarezerwuj przestrzeń ładunkową u armatora Hapag-Lloyd Polska Sp. z o.o. (Gdynia) na statek <em>M/V BERLIN EXPRESS</em> (podróż <em>19W</em>).',
+                    points: [
+                        '<strong>Trasa i terminy:</strong> port załadunku <em>GDAŃSK (Baltic Hub)</em>, port wyładunku <em>NEW YORK</em>, pobranie pustych kontenerów z depot w Gdańsku od <em>14.12.2026</em>, ETD <em>20.12.2026</em>.',
+                        '<strong>Ładunek i sprzęt:</strong> 2 x 40\x27HC Dry Van, 28 skrzyń z liniami pakującymi, masa brutto <em>34 000,000 kg</em>, objętość <em>122,000 m³</em>.',
+                        '<strong>Warunki i fracht:</strong> nr bukingu <em>HLCUBN2608841</em>, warunki <em>FCL/FCL</em>, fracht <em>2 650 USD / 40\x27HC (Prepaid)</em>, 10 dni wolnych od demurrage, data wystawienia: <em>GDYNIA, 05.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'bn-2',
+                    badge: 'ZADANIE 2 • NOTA BUKINGOWA (B/N)',
+                    level: 'Żegluga liniowa konwencjonalna (Conliner)',
+                    title: 'Zadanie 2: Nota bukingowa na partię konstrukcji stalowych ze Szczecina do Antwerpii',
+                    description: 'Wystaw notę bukingową pomiędzy załadowcą: Zachodniopomorskie Zakłady Konstrukcji Stalowych Sp. z o.o. (Szczecin) a przewoźnikiem morskim: EuroAfrica Shipping Lines (Szczecin) na statek <em>M/V SZCZECIN TRADER</em> (podróż <em>11/26</em>).',
+                    points: [
+                        '<strong>Ładunek i warunki:</strong> 18 wiązek profili stalowych o długości 12 m, masa brutto <em>145 000,000 kg</em>, objętość <em>88,000 m³</em>, warunki <em>FILO (Free In, Liner Out)</em>.',
+                        '<strong>Stawka frachtowa:</strong> <em>42,00 EUR / MT</em>, Laycan: <em>18.12.2026 – 21.12.2026</em>.',
+                        '<strong>Wystawienie:</strong> nr bukingu <em>EASL-BN-2026-77</em>, miejsce i data: <em>SZCZECIN, 07.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'bn-3',
+                    badge: 'ZADANIE 3 • NOTA BUKINGOWA (B/N)',
+                    level: 'Eksport kontenerowy do Azji',
+                    title: 'Zadanie 3: Nota bukingowa na eksport mleka w proszku z Gdyni do Busan',
+                    description: 'Sporządź notę bukingową dla spółdzielni mleczarskiej: Mazurska Spółdzielnia Mleczarska (ul. Kolejowa 4, 11-700 Mrągowo) u armatora ONE (Ocean Network Express) na statek <em>M/V ONE OLYMPUS</em> (podróż <em>065E</em>).',
+                    points: [
+                        '<strong>Ładunek i kontenery:</strong> 3 x 20\x27DV (Food Grade), 1 800 worków po 25 kg pełnego mleka w proszku, masa brutto <em>45 540,000 kg</em>, objętość <em>81,000 m³</em>.',
+                        '<strong>Trasa i fracht:</strong> <em>GDYNIA -> BUSAN (Korea Południowa)</em>, ETD <em>22.12.2026</em>, stawka <em>1 420 USD / 20\x27DV (Prepaid)</em>, nr bukingu <em>ONEBKG261904</em>, data <em>GDYNIA, 09.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'bn-4',
+                    badge: 'ZADANIE 4 • NOTA BUKINGOWA (B/N) — ZLECENIE KONTENEROWE',
+                    level: 'Rezerwacja MSCUGDN20268841 • Kontener MSCU 482910-4',
+                    title: 'Zadanie 4: Nota bukingowa dla zlecenia MSCU 482910-4 — części maszyn rolniczych do Lubawy',
+                    description: 'Wystaw notę bukingową na podstawie rezerwacji <em>MSCUGDN20268841</em> (kod PIN <em>849201</em>) u armatora <em>MSC (Mediterranean Shipping Company)</em> dla zleceniodawcy Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), z obsługą drogową Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; pojazd GDA 4589K + naczepa GDA 9912L) i odbiorcą Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    points: [
+                        '<strong>Kontener, plomba i masy:</strong> <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC), plomba <em>PL-9845120</em>, 22 palety EUR (części zamienne do maszyn rolniczych); waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, VGM <em>22 900 kg</em>.',
+                        '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (termin zwrotu 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
+                        '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; kontrola stanu technicznego i plomby przed wyjazdem z Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie.'
+                    ]
+                }
+            ],
+            CM: [
+                {
+                    id: 'cm-1',
+                    badge: 'ZADANIE 1 • MANIFEST ŁADUNKOWY (C/M)',
+                    level: 'Manifest wywozowy (Outward Cargo Manifest)',
+                    title: 'Zadanie 1: Manifest ładunkowy statku kontenerowego na relacji Gdynia – Rotterdam',
+                    description: 'Jako agent morski armatora Unifeeder A/S (Unifeeder Polska Sp. z o.o., Gdynia) sporządź wywozowy manifest ładunkowy dla statku <em>M/V UNIFEEDER BALTIC</em> (bandera Cypr, IMO <em>9451120</em>, rejs <em>UB-412</em>) wychodzącego z Gdyni do Rotterdamu.',
+                    points: [
+                        '<strong>Pozycje manifestu:</strong> 1) B/L <em>UFGDY2601</em> — kontener <em>TRLU 6401928</em>, 20 palet artykułów papierniczych (Shipper: PapierPol S.A. / Consignee: DutchPaper B.V.), brutto <em>17 400,000 kg</em>, <em>56,000 m³</em>; 2) B/L <em>UFGDY2602</em> — kontener <em>SUDU 8120944</em>, 15 skrzyń armatury przemysłowej (Shipper: HydroValve Sp. z o.o. / Consignee: EuroPipe N.V.), brutto <em>21 900,000 kg</em>, <em>49,000 m³</em>.',
+                        '<strong>Dane rejsu i odprawy:</strong> wyjście z Gdyni <em>15.12.2026</em>, ETA Rotterdam <em>18.12.2026</em>, nr manifestu <em>CM-GDY-2026-812</em>, zgłoszenie celne MRN <em>26PL32200019283</em>.'
+                    ]
+                },
+                {
+                    id: 'cm-2',
+                    badge: 'ZADANIE 2 • MANIFEST ŁADUNKOWY (C/M)',
+                    level: 'Manifest przywozowy (Inward Cargo Manifest)',
+                    title: 'Zadanie 2: Manifest przywozowy dla statku drobnicowego w Szczecinie',
+                    description: 'Sporządź przywozowy manifest ładunkowy dla agenta portowego w Szczecinie (Morska Agencja Gdynia — Oddział Szczecin) dla statku <em>M/V SCANDINAVIA</em> (bandera Norwegia, IMO <em>9284410</em>, rejs <em>SC-19/26</em>) przypływającego z Oslo do Szczecina.',
+                    points: [
+                        '<strong>Pozycje manifestu:</strong> 1) B/L <em>OSL-SZC-01</em> — 40 kręgów papieru gazetowego (Shipper: Norske Skog AS / Consignee: Drukarnia Zachodnia Sp. z o.o.), brutto <em>48 000,000 kg</em>, <em>65,000 m³</em>; 2) B/L <em>OSL-SZC-02</em> — 28 palet stopów aluminium (Shipper: Hydro Aluminium AS / Consignee: Metale Kolorowe S.A.), brutto <em>33 600,000 kg</em>, <em>22,000 m³</em>.',
+                        '<strong>Wystawienie:</strong> nr manifestu <em>CM-SZC-2026-305</em>, ETA Szczecin <em>17.12.2026</em>, miejsce i data: <em>SZCZECIN, 16.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'cm-3',
+                    badge: 'ZADANIE 3 • MANIFEST ŁADUNKOWY (C/M)',
+                    level: 'Manifest promowy ro-ro (Świnoujście – Ystad)',
+                    title: 'Zadanie 3: Manifest ładunkowy promu towarowego ze Świnoujścia do Ystad',
+                    description: 'Wypełnij manifest ładunkowy dla promu <em>M/V POLONIA</em> (bandera Bahamy, IMO <em>9108350</em>, rejs <em>POL-778</em>) należącego do Unity Line Ltd. na trasie Świnoujście – Ystad.',
+                    points: [
+                        '<strong>Pozycje manifestu:</strong> 1) B/L <em>UL-SWI-901</em> — zestaw drogowy <em>WPR 44120</em> (22 palety wyrobów cukierniczych), brutto <em>16 500,000 kg</em>, <em>74,000 m³</em>; 2) B/L <em>UL-SWI-902</em> — zestaw drogowy <em>GDA 88210</em> (18 palet okien PCV), brutto <em>14 200,000 kg</em>, <em>68,000 m³</em>.',
+                        '<strong>Wystawienie:</strong> nr manifestu <em>CM-SWI-2026-778</em>, data wyjścia <em>18.12.2026</em>, miejsce: <em>ŚWINOUJŚCIE</em>.'
+                    ]
+                },
+                {
+                    id: 'cm-4',
+                    badge: 'ZADANIE 4 • MANIFEST ŁADUNKOWY (C/M) — ZLECENIE KONTENEROWE',
+                    level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
+                    title: 'Zadanie 4: Manifest ładunkowy dla kontenera MSCU 482910-4 — części maszyn rolniczych',
+                    description: 'Sporządź manifest ładunkowy dla ładunku w kontenerze <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC, plomba <em>PL-9845120</em>, armator <em>MSC (Mediterranean Shipping Company)</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), nadawanego przez Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewożonego przez Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; zestaw GDA 4589K + naczepa GDA 9912L) do odbiorcy Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    points: [
+                        '<strong>Towar i masy:</strong> 22 palety EUR z częściami zamiennymi do maszyn rolniczych; waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>.',
+                        '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
+                        '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; sprawdzenie stanu technicznego i plomby przed opuszczeniem Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie.'
+                    ]
+                }
+            ],
+            NOR: [
+                {
+                    id: 'nor-1',
+                    badge: 'ZADANIE 1 • NOTA GOTOWOŚCI (NOR)',
+                    level: 'Czarterowy przewóz zboża (załadunek)',
+                    title: 'Zadanie 1: Nota gotowości (NOR) do załadunku pszenicy w Porcie Gdynia',
+                    description: 'Jako kapitan statku <em>M/V BALTIC HARVEST</em> (DWT <em>24 500 t</em>, IMO <em>9512044</em>, podróż <em>05/2026</em>, armator: Baltic Bulk Carriers Ltd.) złóż pisemną Notę Gotowości (NOR) czarterującemu: Agro-Eksport Polska S.A. (Gdynia) na podstawie umowy czarterowej z dnia <em>01.12.2026</em>.',
+                    points: [
+                        '<strong>Miejsce i czasy operacyjne:</strong> port <em>GDYNIA</em>, Nabrzeże Indyjskie (Elewator Zbożowy), przybycie statku <em>14.12.2026 o godz. 05:40 UTC</em>, odprawa sanitarna (Free Pratique) <em>14.12.2026 o godz. 06:20 UTC</em>.',
+                        '<strong>Złożenie i przyjęcie NOR:</strong> NOR złożona (Tendered) <em>14.12.2026 o godz. 06:30 UTC</em>, przyjęta (Accepted) przez załadowcę <em>14.12.2026 o godz. 07:00 UTC</em>.',
+                        '<strong>Ładunek i gotowość:</strong> <em>22 000 000 kg (22 000 t)</em> pszenicy konsumpcyjnej luzem w 4 ładowniach; ładownie czyste, suche i gotowe we wszystkich aspektach (WIBON / WCCON).'
+                    ]
+                },
+                {
+                    id: 'nor-2',
+                    badge: 'ZADANIE 2 • NOTA GOTOWOŚCI (NOR)',
+                    level: 'Wyładunek surowców masowych w Gdańsku',
+                    title: 'Zadanie 2: Nota gotowości (NOR) do wyładunku rudy żelaza w Porcie Północnym',
+                    description: 'Sporządź Notę Gotowości składaną przez kapitana statku <em>M/V NORDIC TITAN</em> (DWT <em>58 000 t</em>, IMO <em>9680122</em>, podróż <em>12/2026</em>) odbiorcy ładunku: Huta Południe S.A. (agent portowy: Polfracht Gdynia) w Porcie Gdańsk (Nabrzeże Rudowe).',
+                    points: [
+                        '<strong>Czasy i status:</strong> przybycie na redę portu Gdańsk <em>16.12.2026 o godz. 09:10 UTC</em>, Free Pratique <em>16.12.2026 o godz. 10:00 UTC</em>, NOR złożona <em>16.12.2026 o godz. 10:15 UTC</em>, przyjęta <em>16.12.2026 o godz. 11:00 UTC</em>.',
+                        '<strong>Ładunek:</strong> <em>54 500 000 kg (54 500 t)</em> rudy żelaza luzem (B/L nr <em>NAR-GDN-01/2026</em>), nr NOR <em>NOR-GDN-2026-44</em>.'
+                    ]
+                },
+                {
+                    id: 'nor-3',
+                    badge: 'ZADANIE 3 • NOTA GOTOWOŚCI (NOR)',
+                    level: 'Załadunek nawozów w Policach',
+                    title: 'Zadanie 3: Nota gotowości (NOR) statku na redzie portu Police',
+                    description: 'Wystaw Notę Gotowości dla statku <em>M/V POMERANIA</em> (DWT <em>12 400 t</em>, podróż <em>18/2026</em>) podstawionego pod załadunek nawozów wieloskładnikowych dla Grupa Azoty Zakłady Chemiczne Police S.A. w porcie Police (Nabrzeże Morskie).',
+                    points: [
+                        '<strong>Czasy i klauzula:</strong> przybycie na redę Świnoujście/Police <em>18.12.2026 o godz. 07:00 UTC</em>, złożenie NOR <em>18.12.2026 o godz. 07:30 UTC</em> (klauzula WIBON — niezależnie od zajęcia nabrzeża), przyjęcie NOR <em>18.12.2026 o godz. 08:00 UTC</em>.',
+                        '<strong>Ładunek:</strong> <em>11 500 000 kg (11 500 t)</em> nawozów NPK luzem, nr NOR <em>NOR-POL-2026-09</em>.'
+                    ]
+                },
+                {
+                    id: 'nor-4',
+                    badge: 'ZADANIE 4 • NOTA GOTOWOŚCI (NOR) — ZLECENIE KONTENEROWE',
+                    level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
+                    title: 'Zadanie 4: Nota gotowości / awizacja operacji dla kontenera MSCU 482910-4',
+                    description: 'Sporządź notę gotowości i harmonogram operacji dla ładunku 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\x27HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), zlecenie Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewoźnik Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; ciągnik GDA 4589K + naczepa GDA 9912L), odbiorca Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    points: [
+                        '<strong>Wagi i parametry:</strong> waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, VGM <em>22 900 kg</em>; armator <em>MSC (Mediterranean Shipping Company)</em>.',
+                        '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); awizacja rozładunku: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
+                        '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; sprawdzenie stanu technicznego i plomby przed opuszczeniem Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie.'
+                    ]
+                }
+            ],
+            CP: [
+                {
+                    id: 'cp-1',
+                    badge: 'ZADANIE 1 • CZARTER (CHARTER PARTY)',
+                    level: 'Czarter na podróż (Voyage Charter — GENCON)',
+                    title: 'Zadanie 1: Umowa czarterowa na przewóz 15 000 t nawozów ze Szczecina do Kłajpedy',
+                    description: 'Wypełnij skróconą umowę czarterową (formularz BIMCO GENCON 1994) pomiędzy armatorem: Baltic Sea Owners Ltd. (Limassol, Cypr) a czarterującym: Pol-Agro Trading Sp. z o.o. (ul. Gdańska 15, 70-660 Szczecin) za pośrednictwem maklera Baltic Shipbroking Sp. z o.o.',
+                    points: [
+                        '<strong>Statek, porty i Laycan:</strong> statek <em>M/V BALTIC QUEEN</em> (DWT <em>16 500 t</em>, pojemność <em>20 800 m³</em>), załadunek <em>1 safe berth SZCZECIN</em>, wyładunek <em>1 safe berth KLAIPĖDA (Litwa)</em>, Laycan <em>15.12.2026 – 20.12.2026</em> (Cancelling Date <em>20.12.2026</em>).',
+                        '<strong>Ładunek i warunki:</strong> <em>15 000 000 kg (15 000 t)</em> nawozów mineralnych luzem (+/- 5% MOLOO), warunki <em>FIOST</em>.',
+                        '<strong>Fracht, Laytime i Demurrage:</strong> stawka frachtu <em>19,50 EUR / MT FIOST</em>, Laytime: załadunek <em>3 500 t/dobę SHINC</em>, wyładunek <em>3 000 t/dobę SHEX</em>, Demurrage <em>9 500 EUR/dobę</em>, Despatch <em>4 750 EUR/dobę</em>, nr C/P <em>CP-2026-118</em>, zawarto w Szczecinie dnia <em>04.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'cp-2',
+                    badge: 'ZADANIE 2 • CZARTER (CHARTER PARTY)',
+                    level: 'Czarter zbożowy z Gdańska do Antwerpii',
+                    title: 'Zadanie 2: Umowa czarterowa na przewóz 25 000 t kukurydzy z Gdańska do Antwerpii',
+                    description: 'Sporządź umowę czarterową pomiędzy armatorem: North Star Maritime S.A. (Pireus, Grecja) a czarterującym: Pomorskie Elewatory Zbożowe S.A. (ul. Na Zaspy 3, 80-546 Gdańsk) na statek <em>M/V AEGEAN WIND</em> (DWT <em>28 200 t</em>).',
+                    points: [
+                        '<strong>Trasa i Laycan:</strong> <em>1 safe berth GDAŃSK -> 1 safe berth ANTWERP</em>, Laycan <em>18.12.2026 – 23.12.2026</em>.',
+                        '<strong>Ładunek i fracht:</strong> <em>25 000 000 kg (25 000 t)</em> kukurydzy paszowej luzem (+/- 5% MOLOO), fracht <em>22,00 USD / MT FIOST</em>.',
+                        '<strong>Laytime i przestojowe:</strong> łącznie <em>120 godzin SHINC</em> na załadunek i wyładunek (Total Laytime), Demurrage <em>12 000 USD/dobę</em>, Despatch <em>6 000 USD/dobę</em>, nr C/P <em>CP-2026-205</em>, zawarto w Gdańsku dnia <em>06.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'cp-3',
+                    badge: 'ZADANIE 3 • CZARTER (CHARTER PARTY)',
+                    level: 'Czarter kruszywa / węgla z Świnoujścia do Rostocku',
+                    title: 'Zadanie 3: Umowa czarterowa na przewóz 10 000 t węgla ze Świnoujścia do Rostocku',
+                    description: 'Wypełnij umowę czarterową pomiędzy armatorem: Szczecin Shortsea Shipping Sp. z o.o. (Szczecin) a czarterującym: Ostsee Energie GmbH (Rostock, Niemcy) na statek <em>M/V POMORZE</em> (DWT <em>11 200 t</em>).',
+                    points: [
+                        '<strong>Trasa i Laycan:</strong> <em>ŚWINOUJŚCIE -> ROSTOCK</em>, Laycan <em>20.12.2026 – 24.12.2026</em>.',
+                        '<strong>Ładunek i fracht:</strong> <em>10 000 000 kg (10 000 t)</em> węgla sortowanego luzem, fracht ryczałtowy (Lumpsum) <em>135 000 EUR FIOST</em>.',
+                        '<strong>Laytime i przestojowe:</strong> <em>48 godzin SHINC</em> na załadunek i <em>48 godzin SHINC</em> na wyładunek, Demurrage <em>7 800 EUR/dobę</em>, nr C/P <em>CP-2026-309</em>, zawarto w Świnoujściu dnia <em>08.12.2026</em>.'
+                    ]
+                },
+                {
+                    id: 'cp-4',
+                    badge: 'ZADANIE 4 • CZARTER (CHARTER PARTY) — ZLECENIE KONTENEROWE',
+                    level: 'Kontener MSCU 482910-4 • Gate Out / Dostawa / Gate In',
+                    title: 'Zadanie 4: Umowa / zlecenie przewozowe dla kontenera MSCU 482910-4 — Lubawa',
+                    description: 'Uzupełnij warunki przewozowe dla ładunku 22 palet EUR z częściami zamiennymi do maszyn rolniczych w kontenerze <em>MSCU 482910-4</em> (40\x27 High Cube – 40HC, plomba <em>PL-9845120</em>, Booking No. <em>MSCUGDN20268841</em>, PIN <em>849201</em>), zleceniodawca Baltic Trans-Log Sp. z o.o. (ul. Celna 14, 81-337 Gdynia, NIP 586-234-11-90, Marek Kowalski, tel. +48 58 620 44 10), przewoźnik Trans-Pol Logistics S.A. (ul. Przemysłowa 8, 83-000 Pruszcz Gdański, NIP 604-015-88-22; kierowca Jan Nowak, dowód ABC 123456; pojazd GDA 4589K + naczepa GDA 9912L), odbiorca Agro-Tech Centrum Dystrybucyjne Sp. z o.o. (ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4, Anna Zielińska, tel. +48 89 645 21 00).',
+                    points: [
+                        '<strong>Wagi i armator:</strong> waga netto <em>18 450 kg</em>, brutto towaru <em>19 000 kg</em>, tara <em>3 900 kg</em>, całkowite VGM <em>22 900 kg</em>; armator <em>MSC (Mediterranean Shipping Company)</em>.',
+                        '<strong>Gate Out, dostawa i Gate In:</strong> Gate Out: <em>Baltic Hub Container Terminal – Brama Główna, ul. Kontenerowa 7, 80-601 Gdańsk</em> (10.12.2026, godz. 08:00); dostawa: <em>ul. Fabryczna 22, 14-260 Lubawa, Rampa nr 4</em> (awizacja 10.12.2026, godz. 13:30); Gate In: <em>Balticon S.A. – Depot Kontenerowy Gdańsk, ul. Ku Ujściu 19, 80-701 Gdańsk</em> (zwrot 11.12.2026 do godz. 14:00, Drop-off ref. <em>RET-MSC-77412</em>).',
+                        '<strong>Incoterms i instrukcje:</strong> <em>DAP Lubawa (ul. Fabryczna 22)</em>; dokumenty: CMR (4 egz.), EIR (Gate Out i Gate In), Packing List; sprawdzenie stanu technicznego i plomby przed opuszczeniem Baltic Hub oraz oczyszczenie wnętrza kontenera po rozładunku w Lubawie.'
+                    ]
+                }
+            ]
+        };
+
+        /**
+         * ============================================================================
+         * 4. STAN APLIKACJI I ZARZĄDZANIE DWUTOROWE (FORMULARZ <-> DOKUMENT A4)
+         * ============================================================================
+         */
+        let currentMode = 'BL';
+        let currentTaskId = 'bl-1';
+
+        const createEmptyState = () => ({
+            partyA: '',
+            partyB: '',
+            partyC: '',
+            partyD: '',
+            docNumber: '',
+            refNumber: '',
+            pageInfo: '',
+            vesselName: '',
+            voyageNo: '',
+            portLoading: '',
+            portDischarge: '',
+            placeReceipt: '',
+            placeDelivery: '',
+            cargoItems: [
+                { marks: '', packages: '', description: '', grossWeight: '', measurement: '' }
+            ],
+            cargoNotes: '',
+            movementTerms: '',
+            freightTerms: '',
+            laytimeTerms: '',
+            issuePlaceDate: '',
+            specialClauses: '',
+            studentName: '',
+            studentRole: '',
+            studentEmail: '',
+            studentHandSignatureDataUrl: ''
+        });
+
+        let formState = createEmptyState();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            bindStaticInputs();
+            initSignatureCanvas();
+            switchDocumentMode('BL', true);
+        });
+
+        function toggleBubble(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function bindStaticInputs() {
+            document.querySelectorAll('.mar-input').forEach((el) => {
+                const field = el.dataset.field;
+                el.addEventListener('input', (e) => {
+                    formState[field] = e.target.value;
+                    renderDocumentPreview();
+                });
+            });
+        }
+
+        function syncStateToInputs(skipField = null) {
+            document.querySelectorAll('.mar-input').forEach((el) => {
+                const field = el.dataset.field;
+                if (field && field !== skipField && (field in formState)) {
+                    if (el.value !== (formState[field] || '')) {
+                        el.value = formState[field] || '';
+                    }
+                }
+            });
+            renderCargoRowsEditor();
+            redrawCanvasFromState();
+        }
+
+        function syncSingleFieldToLeftForm(field, value) {
+            const leftEl = document.querySelector(`.mar-input[data-field="${field}"]`);
+            if (leftEl && leftEl.value !== value) {
+                leftEl.value = value;
+            }
+        }
+
+        function syncSingleCargoCellToLeftForm(idx, key, value) {
+            const leftEl = document.querySelector(`[data-cargo-idx="${idx}"][data-cargo-key="${key}"]`);
+            if (leftEl && leftEl.value !== value) {
+                leftEl.value = value;
+            }
+        }
+
+        function parseNumericInput(raw) {
+            const cleaned = String(raw || '').replace(/\s+/g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function updateTotalsUIAndPreview() {
+            const totals = getCargoTotals();
+            const countEl = document.getElementById('ui-cargo-count');
+            const grossEl = document.getElementById('ui-total-gross');
+            const volEl = document.getElementById('ui-total-vol');
+            if (countEl) countEl.textContent = String(totals.count);
+            if (grossEl) grossEl.textContent = `${fmtNum3(totals.gross)} kg`;
+            if (volEl) volEl.textContent = `${fmtNum3(totals.vol)} m³`;
+
+            const docGrossEl = document.getElementById('doc-total-gross');
+            const docVolEl = document.getElementById('doc-total-vol');
+            const docCountEl = document.getElementById('doc-total-count');
+            if (docGrossEl) {
+                docGrossEl.innerHTML = currentMode === 'BL'
+                    ? `TOTAL:<br>${fmtNum3(totals.gross)} KGM`
+                    : `${fmtNum3(totals.gross)} kg`;
+            }
+            if (docVolEl) {
+                docVolEl.innerHTML = currentMode === 'BL'
+                    ? `TOTAL:<br>${fmtNum3(totals.vol)} MTQ`
+                    : `${fmtNum3(totals.vol)} m³`;
+            }
+            if (docCountEl) {
+                docCountEl.textContent = currentMode === 'BL'
+                    ? `${totals.count} pos.`
+                    : `RAZEM NA DOKUMENCIE (${totals.count} poz.):`;
+            }
+        }
+
+        function bindDirectSheetEditors() {
+            const target = document.getElementById('sheets-render-target');
+            if (!target) return;
+
+            target.querySelectorAll('.doc-editable').forEach((el) => {
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && el.dataset.multiline !== 'true') {
+                        e.preventDefault();
+                        el.blur();
+                    }
+                });
+
+                el.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+                    const normalized = el.dataset.multiline === 'true' ? text : text.replace(/\r?\n/g, ' ');
+                    document.execCommand('insertText', false, normalized);
+                });
+
+                el.addEventListener('input', () => {
+                    const rawText = el.innerText.replace(/\u00A0/g, ' ');
+                    const cleanVal = el.dataset.multiline === 'true'
+                        ? rawText.replace(/\n$/, '')
+                        : rawText.replace(/\r?\n/g, ' ').trim();
+
+                    if (el.dataset.docField) {
+                        const field = el.dataset.docField;
+                        formState[field] = cleanVal;
+                        syncSingleFieldToLeftForm(field, cleanVal);
+                        if (field === 'docNumber') {
+                            const footerNo = document.getElementById('doc-footer-number');
+                            if (footerNo) footerNo.textContent = cleanVal || '—';
+                            const stampNo = document.getElementById('doc-stamp-number');
+                            if (stampNo) stampNo.textContent = `(${DOC_CONFIGS[currentMode].code} — ${cleanVal || '—'})`;
+                        }
+                        if (field === 'freightTerms') {
+                            const altFreight = document.getElementById('doc-bl-freight-alt');
+                            if (altFreight && document.activeElement !== altFreight) {
+                                altFreight.textContent = cleanVal;
+                            }
+                        }
+                        updateValidationStatus();
+                    } else if (el.dataset.cargoRow !== undefined) {
+                        const idx = parseInt(el.dataset.cargoRow, 10);
+                        const key = el.dataset.cargoCol;
+                        if (formState.cargoItems[idx]) {
+                            if (key === 'grossWeight' || key === 'measurement') {
+                                const numStr = cleanVal.replace(/\s+/g, '').replace(',', '.').replace(/[^0-9.]/g, '');
+                                formState.cargoItems[idx][key] = numStr;
+                                syncSingleCargoCellToLeftForm(idx, key, numStr);
+                                updateTotalsUIAndPreview();
+                            } else {
+                                formState.cargoItems[idx][key] = cleanVal;
+                                syncSingleCargoCellToLeftForm(idx, key, cleanVal);
+                            }
+                            updateValidationStatus();
+                        }
+                    }
+                });
+
+                el.addEventListener('blur', () => {
+                    if (el.dataset.cargoRow !== undefined) {
+                        const idx = parseInt(el.dataset.cargoRow, 10);
+                        const key = el.dataset.cargoCol;
+                        if ((key === 'grossWeight' || key === 'measurement') && formState.cargoItems[idx]) {
+                            const raw = formState.cargoItems[idx][key];
+                            el.textContent = raw ? fmtNum3(parseNumericInput(raw)) : '';
+                        }
+                    }
+                });
+            });
+        }
+
+        function renderCargoRowsEditor() {
+            const host = document.getElementById('cargo-rows-editor');
+            if (!host) return;
+
+            host.innerHTML = formState.cargoItems.map((item, idx) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-sky-900">Pozycja ładunkowa #${idx + 1}</span>
+                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" class="text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-800">Usuń</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Nr kontenera / Plomba / Znaki</label>
+                            <textarea rows="2" data-cargo-idx="${idx}" data-cargo-key="marks" oninput="updateCargoRow(${idx}, \x27marks\x27, this.value)" placeholder="np. MSCU 482910-4 / SEAL: PL-9845120" class="w-full px-3 py-2 text-sm sm:text-[15px] font-mono bg-white border border-slate-300 rounded-lg outline-none">${esc(item.marks, '')}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Liczba i rodzaj opakowań</label>
+                            <input type="text" data-cargo-idx="${idx}" data-cargo-key="packages" value="${esc(item.packages, '')}" oninput="updateCargoRow(${idx}, \x27packages\x27, this.value)" placeholder="np. 22 PALLETS EUR / 960 BAGS" class="w-full px-3 py-2 text-sm sm:text-[15px] bg-white border border-slate-300 rounded-lg outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Opis towaru (Description of Goods)</label>
+                        <textarea rows="2" data-cargo-idx="${idx}" data-cargo-key="description" oninput="updateCargoRow(${idx}, \x27description\x27, this.value)" placeholder="Dokładny opis towaru, typ kontenera, waga netto, HS..." class="w-full px-3 py-2 text-sm sm:text-[15px] bg-white border border-slate-300 rounded-lg outline-none">${esc(item.description, '')}</textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Masa brutto [kg]</label>
+                            <input type="number" step="0.001" data-cargo-idx="${idx}" data-cargo-key="grossWeight" value="${esc(item.grossWeight, '')}" oninput="updateCargoRow(${idx}, \x27grossWeight\x27, this.value)" placeholder="np. 22900.000" class="w-full px-3 py-2 text-sm sm:text-[15px] font-mono bg-white border border-slate-300 rounded-lg outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-1">Objętość [m³ / MTQ]</label>
+                            <input type="number" step="0.001" data-cargo-idx="${idx}" data-cargo-key="measurement" value="${esc(item.measurement, '')}" oninput="updateCargoRow(${idx}, \x27measurement\x27, this.value)" placeholder="np. 76.000" class="w-full px-3 py-2 text-sm sm:text-[15px] font-mono bg-white border border-slate-300 rounded-lg outline-none">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addCargoRow() {
+            formState.cargoItems.push({ marks: '', packages: '', description: '', grossWeight: '', measurement: '' });
+            renderCargoRowsEditor();
+            renderDocumentPreview();
+        }
+
+        function removeCargoRow(idx) {
+            if (formState.cargoItems.length <= 1) return;
+            formState.cargoItems.splice(idx, 1);
+            renderCargoRowsEditor();
+            renderDocumentPreview();
+        }
+
+        function updateCargoRow(idx, key, val) {
+            if (!formState.cargoItems[idx]) return;
+            formState.cargoItems[idx][key] = val;
+            renderDocumentPreview();
+        }
+
+        function switchDocumentMode(mode, silent = false) {
+            if (!DOC_CONFIGS[mode]) return;
+            currentMode = mode;
+            const cfg = DOC_CONFIGS[mode];
+
+            document.querySelectorAll('.mode-tab').forEach((btn) => {
+                btn.classList.remove('bg-sky-500', 'text-slate-950', 'shadow');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+            });
+            const activeTab = document.getElementById(`tab-mode-${mode}`);
+            if (activeTab) {
+                activeTab.classList.remove('text-slate-300', 'hover:bg-slate-800');
+                activeTab.classList.add('bg-sky-500', 'text-slate-950', 'shadow');
+            }
+
+            document.getElementById('active-doc-code-badge').textContent = cfg.code;
+            document.getElementById('preview-doc-title').textContent = cfg.fullTitle;
+            document.getElementById('sec1-title').textContent = cfg.sec1;
+            document.getElementById('sec2-title').textContent = cfg.sec2;
+            document.getElementById('sec3-title').textContent = cfg.sec3;
+            document.getElementById('sec4-title').textContent = cfg.sec4;
+
+            document.getElementById('lbl-partyA').textContent = cfg.lblPartyA;
+            document.getElementById('lbl-partyB').textContent = cfg.lblPartyB;
+            document.getElementById('lbl-partyC').textContent = cfg.lblPartyC;
+            document.getElementById('lbl-partyD').textContent = cfg.lblPartyD;
+            document.getElementById('lbl-docNumber').textContent = cfg.lblDocNumber;
+            document.getElementById('lbl-refNumber').textContent = cfg.lblRefNumber;
+            document.getElementById('lbl-pageInfo').textContent = cfg.lblPageInfo;
+            document.getElementById('lbl-vesselName').textContent = cfg.lblVesselName;
+            document.getElementById('lbl-voyageNo').textContent = cfg.lblVoyageNo;
+            document.getElementById('lbl-portLoading').textContent = cfg.lblPortLoading;
+            document.getElementById('lbl-portDischarge').textContent = cfg.lblPortDischarge;
+            document.getElementById('lbl-placeReceipt').textContent = cfg.lblPlaceReceipt;
+            document.getElementById('lbl-placeDelivery').textContent = cfg.lblPlaceDelivery;
+            document.getElementById('lbl-cargoNotes').textContent = cfg.lblCargoNotes;
+            document.getElementById('lbl-movementTerms').textContent = cfg.lblMovementTerms;
+            document.getElementById('lbl-freightTerms').textContent = cfg.lblFreightTerms;
+            document.getElementById('lbl-laytimeTerms').textContent = cfg.lblLaytimeTerms;
+            document.getElementById('lbl-issuePlaceDate').textContent = cfg.lblIssuePlaceDate;
+            document.getElementById('lbl-specialClauses').textContent = cfg.lblSpecialClauses;
+
+            document.getElementById('bubble-sec1').innerHTML = cfg.hint1;
+            document.getElementById('bubble-sec2').innerHTML = cfg.hint2;
+            document.getElementById('bubble-sec4').innerHTML = cfg.hint4;
+
+            const tasks = TASKS_BY_DOC[mode] || [];
+            const sel = document.getElementById('student-task-select');
+            if (sel) {
+                sel.innerHTML = tasks.map((t) => `<option value="${t.id}">${t.title}</option>`).join('');
+            }
+            if (tasks[0]) {
+                selectStudentTask(tasks[0].id, true);
+            }
+
+            syncStateToInputs();
+            renderDocumentPreview();
+            if (!silent) {
+                showToast(`Przełączono dokument na: ${cfg.fullTitle}`, 'info');
+            }
+        }
+
+        function selectStudentTask(taskId, silent = false) {
+            const tasks = TASKS_BY_DOC[currentMode] || [];
+            const task = tasks.find((t) => t.id === taskId) || tasks[0];
+            if (!task) return;
+            currentTaskId = task.id;
+
+            document.getElementById('exercise-task-badge').textContent = task.badge;
+            document.getElementById('exercise-task-level').textContent = task.level;
+            document.getElementById('exercise-task-title').textContent = task.title;
+            document.getElementById('exercise-task-description').innerHTML = task.description;
+            document.getElementById('exercise-task-points').innerHTML = task.points
+                .map((p) => `<div class="flex items-start gap-2"><span class="text-sky-400 font-bold text-base leading-none mt-0.5">•</span><span>${p}</span></div>`)
+                .join('');
+
+            if (!silent) {
+                showToast(`Wybrano: ${task.badge}`, 'info');
+            }
+        }
+
+        function loadExampleForCurrentMode() {
+            const ex = INDEPENDENT_EXAMPLES[currentMode] || INDEPENDENT_EXAMPLES.BL;
+            const keptName = formState.studentName;
+            const keptRole = formState.studentRole;
+            const keptEmail = formState.studentEmail;
+            const keptSig = formState.studentHandSignatureDataUrl;
+
+            formState = {
+                ...createEmptyState(),
+                ...JSON.parse(JSON.stringify(ex)),
+                studentName: keptName,
+                studentRole: keptRole,
+                studentEmail: keptEmail,
+                studentHandSignatureDataUrl: keptSig
+            };
+            syncStateToInputs();
+            renderDocumentPreview();
+            showToast(`Wczytano wzór wypełnienia dla dokumentu ${DOC_CONFIGS[currentMode].code}.`, 'success');
+        }
+
+        function clearFormForStudent() {
+            const keptEmail = formState.studentEmail;
+            formState = createEmptyState();
+            formState.studentEmail = keptEmail;
+            syncStateToInputs();
+            renderDocumentPreview();
+            showToast('Arkusz wyczyszczony — gotowy do samodzielnego wypełnienia.', 'info');
+        }
+
+        /**
+         * ============================================================================
+         * 5. PODPIS ODRĘCZNY CANVAS
+         * ============================================================================
+         */
+        function initSignatureCanvas() {
+            const canvas = document.getElementById('student-signature-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.lineWidth = 2.3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+
+            let drawing = false;
+            const getPos = (evt) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+                const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+                return {
+                    x: (cx - rect.left) * (canvas.width / rect.width),
+                    y: (cy - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            const start = (evt) => {
+                evt.preventDefault();
+                drawing = true;
+                const p = getPos(evt);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+            };
+            const move = (evt) => {
+                if (!drawing) return;
+                evt.preventDefault();
+                const p = getPos(evt);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            };
+            const end = () => {
+                if (!drawing) return;
+                drawing = false;
+                formState.studentHandSignatureDataUrl = canvas.toDataURL('image/png');
+                renderDocumentPreview();
+            };
+
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', move, { passive: false });
+            window.addEventListener('touchend', end);
+        }
+
+        function clearSignatureCanvas() {
+            const canvas = document.getElementById('student-signature-canvas');
+            if (canvas) {
+                canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            }
+            formState.studentHandSignatureDataUrl = '';
+            renderDocumentPreview();
+        }
+
+        function redrawCanvasFromState() {
+            const canvas = document.getElementById('student-signature-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!formState.studentHandSignatureDataUrl) return;
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            img.src = formState.studentHandSignatureDataUrl;
+        }
+
+        /**
+         * ============================================================================
+         * 6. RENDEROWANIE ARKUSZY A4 Z POLAMI EDYTOWALNYMI W DOKUMENCIE (7 DOKUMENTÓW)
+         * ============================================================================
+         */
+        function getCargoTotals() {
+            let gross = 0;
+            let vol = 0;
+            formState.cargoItems.forEach((it) => {
+                gross += parseNumericInput(it.grossWeight);
+                vol += parseNumericInput(it.measurement);
+            });
+            return { gross, vol, count: formState.cargoItems.length };
+        }
+
+        function renderStudentSignHTML(labelPrefix = 'Podpis ucznia / wystawcy') {
+            const sigImg = formState.studentHandSignatureDataUrl
+                ? `<img src="${formState.studentHandSignatureDataUrl}" alt="Podpis odręczny" class="student-signature-img">`
+                : `<div class="h-8 border-b border-dotted border-slate-400"></div>`;
+            return `
+            <div class="mt-1.5 pt-1.5 border-t border-slate-300">
+                <div class="text-[9.5px] font-mono uppercase text-slate-600 font-bold flex flex-wrap items-center gap-1">
+                    <span>${esc(labelPrefix)}:</span>
+                    <span contenteditable="true" data-doc-field="studentName" data-placeholder="Imię, nazwisko, klasa" class="doc-editable doc-editable-inline text-slate-950 font-sans text-[11.5px]">${esc(formState.studentName, '')}</span>
+                    <span>(</span><span contenteditable="true" data-doc-field="studentRole" data-placeholder="Funkcja" class="doc-editable doc-editable-inline text-slate-800 font-sans text-[10.5px]">${esc(formState.studentRole, '')}</span><span>)</span>
+                </div>
+                ${sigImg}
+            </div>`;
+        }
+
+        function renderDocumentPreview() {
+            const totals = getCargoTotals();
+            document.getElementById('ui-cargo-count').textContent = String(totals.count);
+            document.getElementById('ui-total-gross').textContent = `${fmtNum3(totals.gross)} kg`;
+            document.getElementById('ui-total-vol').textContent = `${fmtNum3(totals.vol)} m³`;
+
+            const target = document.getElementById('sheets-render-target');
+            if (!target) return;
+
+            if (currentMode === 'BL') {
+                target.innerHTML = renderBillOfLadingSheet(totals);
+            } else {
+                target.innerHTML = renderStandardMaritimeSheet(DOC_CONFIGS[currentMode], totals);
+            }
+
+            bindDirectSheetEditors();
+            updateValidationStatus();
+        }
+
+        function renderBillOfLadingSheet(totals) {
+            const rowsHTML = formState.cargoItems.map((it, idx) => `
+                <tr class="align-top group">
+                    <td class="p-2 border-r border-slate-300 font-mono text-[11px] font-bold whitespace-pre-line">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="marks" data-multiline="true" data-placeholder="Nr kontenera / Plomba" class="doc-editable doc-editable-block min-h-[28px]">${esc(it.marks, '')}</div>
+                    </td>
+                    <td class="p-2 border-r border-slate-300 font-mono text-[11px] font-bold whitespace-pre-line">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="packages" data-placeholder="Opakowania (np. 22 PALLETS)" class="doc-editable doc-editable-block text-sky-950 mb-0.5">${esc(it.packages, '')}</div>
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="description" data-multiline="true" data-placeholder="Opis towaru..." class="doc-editable doc-editable-block min-h-[22px]">${esc(it.description, '')}</div>
+                    </td>
+                    <td class="p-2 border-r border-slate-300 font-mono text-[11px] font-bold text-right whitespace-nowrap">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="grossWeight" data-placeholder="0,000" class="doc-editable doc-editable-block text-right">${it.grossWeight ? fmtNum3(parseNumericInput(it.grossWeight)) : ''}</div>
+                        <span class="text-[9px] text-slate-500">KGM</span>
+                    </td>
+                    <td class="p-2 font-mono text-[11px] font-bold text-right whitespace-nowrap relative">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="measurement" data-placeholder="0,000" class="doc-editable doc-editable-block text-right">${it.measurement ? fmtNum3(parseNumericInput(it.measurement)) : ''}</div>
+                        <span class="text-[9px] text-slate-500">MTQ</span>
+                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" title="Usuń pozycję" class="doc-row-controls mt-1 text-[10px] text-rose-600 hover:text-rose-800 font-sans font-bold underline block ml-auto">Usuń</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+
+            return `
+            <article class="a4-sheet">
+                <div>
+                    <div class="flex items-end justify-between border-b-2 border-slate-900 pb-2 mb-1.5">
+                        <div>
+                            <span class="text-[9.5px] font-semibold text-slate-600 block">Carrier / Przewoźnik morski</span>
+                            <span class="text-lg font-extrabold tracking-tight text-slate-950">Bill of Lading</span>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-[10px] font-semibold text-slate-600">Multimodal Transport or Port to Port Shipment</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-block px-2.5 py-0.5 bg-sky-900 text-white font-extrabold text-xs tracking-wide rounded">MARITIME B/L</span>
+                        </div>
+                    </div>
+
+                    <table class="hl-table">
+                        <tr>
+                            <td class="hl-cell w-[50%]" rowspan="2">
+                                <span class="hl-lbl">Shipper:</span>
+                                <div contenteditable="true" data-doc-field="partyA" data-multiline="true" data-placeholder="Kliknij i wpisz załadowcę..." class="hl-val doc-editable doc-editable-block min-h-[56px]">${esc(formState.partyA, '')}</div>
+                            </td>
+                            <td class="hl-cell w-[50%]">
+                                <div class="grid grid-cols-12 gap-1.5">
+                                    <div class="col-span-4 border-r border-slate-300 pr-1.5">
+                                        <span class="hl-lbl">Carrier\x27s Reference:</span>
+                                        <div contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr ref." class="hl-val doc-editable doc-editable-block">${esc(formState.refNumber, '')}</div>
+                                    </div>
+                                    <div class="col-span-5 border-r border-slate-300 pr-1.5">
+                                        <span class="hl-lbl">B/L-No.:</span>
+                                        <div contenteditable="true" data-doc-field="docNumber" data-placeholder="Nr B/L" class="hl-val doc-editable doc-editable-block">${esc(formState.docNumber, '')}</div>
+                                    </div>
+                                    <div class="col-span-3">
+                                        <span class="hl-lbl">Page / Orig.:</span>
+                                        <div contenteditable="true" data-doc-field="pageInfo" data-placeholder="3/3 ORIG" class="hl-val doc-editable doc-editable-block">${esc(formState.pageInfo, '')}</div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Export References:</span>
+                                <div contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr eksportowy / bukingu" class="hl-val doc-editable doc-editable-block min-h-[18px]">${esc(formState.refNumber, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Consignee (not negotiable unless consigned to order):</span>
+                                <div contenteditable="true" data-doc-field="partyB" data-multiline="true" data-placeholder="Kliknij i wpisz odbiorcę lub TO THE ORDER..." class="hl-val doc-editable doc-editable-block min-h-[36px]">${esc(formState.partyB, '')}</div>
+                            </td>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Forwarding Agent / Carrier Details:</span>
+                                <div contenteditable="true" data-doc-field="partyD" data-multiline="true" data-placeholder="Kliknij i wpisz agenta / armatora..." class="hl-val doc-editable doc-editable-block min-h-[36px]">${esc(formState.partyD, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="hl-cell" rowspan="2">
+                                <span class="hl-lbl">Notify Address (Carrier not responsible for failure to notify):</span>
+                                <div contenteditable="true" data-doc-field="partyC" data-multiline="true" data-placeholder="Kliknij i wpisz podmiot powiadamiany..." class="hl-val doc-editable doc-editable-block min-h-[50px]">${esc(formState.partyC, '')}</div>
+                            </td>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Consignee\x27s Reference:</span>
+                                <div class="hl-val min-h-[16px]">—</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Place of Receipt / Gate Out:</span>
+                                <div contenteditable="true" data-doc-field="placeReceipt" data-placeholder="Miejsce przyjęcia / Gate Out" class="hl-val doc-editable doc-editable-block min-h-[18px]">${esc(formState.placeReceipt, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="hl-cell">
+                                <div class="grid grid-cols-12 gap-1.5">
+                                    <div class="col-span-8">
+                                        <span class="hl-lbl">Vessel(s):</span>
+                                        <div contenteditable="true" data-doc-field="vesselName" data-placeholder="Nazwa statku" class="hl-val doc-editable doc-editable-block">${esc(formState.vesselName, '')}</div>
+                                    </div>
+                                    <div class="col-span-4 border-l border-slate-300 pl-2">
+                                        <span class="hl-lbl">Voyage-No.:</span>
+                                        <div contenteditable="true" data-doc-field="voyageNo" data-placeholder="Nr rejsu" class="hl-val doc-editable doc-editable-block">${esc(formState.voyageNo, '')}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Place of Delivery / Gate In:</span>
+                                <div contenteditable="true" data-doc-field="placeDelivery" data-placeholder="Miejsce dostawy / Gate In" class="hl-val doc-editable doc-editable-block">${esc(formState.placeDelivery, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Port of Loading:</span>
+                                <div contenteditable="true" data-doc-field="portLoading" data-placeholder="Port załadunku" class="hl-val doc-editable doc-editable-block">${esc(formState.portLoading, '')}</div>
+                            </td>
+                            <td class="hl-cell" rowspan="2">
+                                <span class="hl-lbl">Movement / Terms:</span>
+                                <div contenteditable="true" data-doc-field="movementTerms" data-multiline="true" data-placeholder="Warunki przewozu / Incoterms..." class="hl-val doc-editable doc-editable-block min-h-[30px]">${esc(formState.movementTerms, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="hl-cell">
+                                <span class="hl-lbl">Port of Discharge:</span>
+                                <div contenteditable="true" data-doc-field="portDischarge" data-placeholder="Port wyładunku" class="hl-val doc-editable doc-editable-block">${esc(formState.portDischarge, '')}</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="hl-table border-t-0">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-600 text-[9px] text-slate-700">
+                                <th class="p-1.5 border-r border-slate-400 text-left w-[24%]">Container Nos., Seal Nos., Marks and Nos.</th>
+                                <th class="p-1.5 border-r border-slate-400 text-left w-[48%]">Number and Kind of Packages, Description of Goods</th>
+                                <th class="p-1.5 border-r border-slate-400 text-right w-[14%]">Gross Weight</th>
+                                <th class="p-1.5 text-right w-[14%]">Measurement</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHTML}
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-t border-slate-400 bg-slate-50/70">
+                                <td class="p-2 border-r border-slate-300 font-mono text-[10px]" colspan="2">
+                                    <div contenteditable="true" data-doc-field="cargoNotes" data-multiline="true" data-placeholder="Klauzule ładunkowe / Tara / Uwagi..." class="doc-editable doc-editable-block whitespace-pre-line font-semibold text-slate-800 min-h-[22px]">${esc(formState.cargoNotes, '')}</div>
+                                </td>
+                                <td id="doc-total-gross" class="p-2 border-r border-slate-300 font-mono text-[11px] font-extrabold text-right">
+                                    TOTAL:<br>${fmtNum3(totals.gross)} KGM
+                                </td>
+                                <td id="doc-total-vol" class="p-2 font-mono text-[11px] font-extrabold text-right">
+                                    TOTAL:<br>${fmtNum3(totals.vol)} MTQ
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <table class="hl-table border-t-0">
+                        <tr>
+                            <td class="hl-cell w-[50%]">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <span class="hl-lbl">Total No. of Containers / Packages:</span>
+                                        <div id="doc-total-count" class="hl-val">${totals.count} pos.</div>
+                                    </div>
+                                    <div class="border-l border-slate-300 pl-2">
+                                        <span class="hl-lbl">Currency / Charges:</span>
+                                        <div contenteditable="true" data-doc-field="laytimeTerms" data-placeholder="Waluta / opłaty" class="hl-val doc-editable doc-editable-block">${esc(formState.laytimeTerms, '')}</div>
+                                    </div>
+                                </div>
+                                <div class="mt-2.5 pt-2 border-t border-slate-300 text-[9px] text-slate-600">
+                                    Total Freight Prepaid / Collect:
+                                    <span id="doc-bl-freight-alt" contenteditable="true" data-doc-field="freightTerms" data-placeholder="Płatność frachtu" class="doc-editable doc-editable-inline font-bold text-slate-900 text-[11px]">${esc(formState.freightTerms, '')}</span>
+                                </div>
+                            </td>
+                            <td class="hl-cell w-[50%]">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-[8.5px] text-slate-500">Above Particulars as declared by Shipper.</span>
+                                    <span class="font-mono font-extrabold text-[11px] tracking-wider border border-slate-800 px-2 py-0.5">ORIGINAL</span>
+                                </div>
+                                <p class="text-[8px] leading-snug text-slate-600 mb-2">
+                                    RECEIVED by the Carrier from the Shipper in apparent good order and condition unless otherwise noted herein, the total number or quantity of Containers/Packages indicated above for Carriage subject to the terms and conditions hereof.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2 border-t border-slate-300 pt-1.5">
+                                    <div>
+                                        <span class="hl-lbl">Place and date of issue:</span>
+                                        <div contenteditable="true" data-doc-field="issuePlaceDate" data-placeholder="Miejsce i data" class="hl-val doc-editable doc-editable-block">${esc(formState.issuePlaceDate, '')}</div>
+                                    </div>
+                                    <div class="border-l border-slate-300 pl-2">
+                                        <span class="hl-lbl">Freight payable at / No. of Orig. B/L:</span>
+                                        <div class="hl-val">
+                                            <span contenteditable="true" data-doc-field="freightTerms" data-placeholder="Fracht" class="doc-editable doc-editable-inline">${esc(formState.freightTerms, '')}</span> |
+                                            <span contenteditable="true" data-doc-field="pageInfo" data-placeholder="3/3" class="doc-editable doc-editable-inline">${esc(formState.pageInfo, '')}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-slate-300">
+                                    <div contenteditable="true" data-doc-field="specialClauses" data-placeholder="FOR ABOVE NAMED CARRIER (AS AGENT)" class="hl-lbl doc-editable doc-editable-block">${esc(formState.specialClauses, '')}</div>
+                                    ${renderStudentSignHTML('Podpis wystawcy / ucznia')}
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="flex justify-between text-[9.5px] font-mono text-slate-500 pt-1.5">
+                    <span>ROB-LOG • Maritime Bill of Lading (B/L)</span>
+                    <span>Nr B/L: <span id="doc-footer-number">${esc(formState.docNumber)}</span></span>
+                </div>
+            </article>`;
+        }
+
+        function renderStandardMaritimeSheet(cfg, totals) {
+            const cargoRows = formState.cargoItems.map((it, idx) => `
+                <tr>
+                    <td class="mar-cell text-center font-mono text-[11.5px]">
+                        ${idx + 1}
+                        ${formState.cargoItems.length > 1 ? `<button type="button" onclick="removeCargoRow(${idx})" title="Usuń wiersz" class="doc-row-controls block mx-auto mt-1 text-[10px] text-rose-600 hover:text-rose-800 font-sans font-bold">✕</button>` : ''}
+                    </td>
+                    <td class="mar-cell font-mono text-[11px] font-bold whitespace-pre-line">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="marks" data-multiline="true" data-placeholder="Kontener / Znaki" class="doc-editable doc-editable-block min-h-[22px]">${esc(it.marks, '')}</div>
+                    </td>
+                    <td class="mar-cell font-mono text-[11px] text-center">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="packages" data-placeholder="Opakowania" class="doc-editable doc-editable-block">${esc(it.packages, '')}</div>
+                    </td>
+                    <td class="mar-cell text-[12px] whitespace-pre-line">
+                        <div contenteditable="true" data-cargo-row="${idx}" data-cargo-col="description" data-multiline="true" data-placeholder="Opis towaru..." class="doc-editable doc-editable-block min-h-[22px]">${esc(it.description, '')}</div>
+                    </td>
+                    <td class="mar-cell font-mono text-[11px] text-right font-bold">
+                        <span contenteditable="true" data-cargo-row="${idx}" data-cargo-col="grossWeight" data-placeholder="0,000" class="doc-editable doc-editable-inline text-right">${it.grossWeight ? fmtNum3(parseNumericInput(it.grossWeight)) : ''}</span> kg
+                    </td>
+                    <td class="mar-cell font-mono text-[11px] text-right">
+                        <span contenteditable="true" data-cargo-row="${idx}" data-cargo-col="measurement" data-placeholder="0,000" class="doc-editable doc-editable-inline text-right">${it.measurement ? fmtNum3(parseNumericInput(it.measurement)) : ''}</span> m³
+                    </td>
+                </tr>
+            `).join('');
+
+            return `
+            <article class="a4-sheet">
+                <div>
+                    <div class="border-2 border-slate-900 border-b-0 p-3.5 bg-slate-50 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-mono font-extrabold text-xs">${cfg.code}</span>
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-600">ROB-LOG • DOKUMENTACJA TRANSPORTU MORSKIEGO</span>
+                            </div>
+                            <h2 class="text-lg font-extrabold text-slate-950 mt-1">${cfg.fullTitle}</h2>
+                        </div>
+                        <div class="text-right border-l border-slate-300 pl-3.5">
+                            <span class="m-lbl">${esc(cfg.lblDocNumber.replace(' *', ''))}</span>
+                            <div contenteditable="true" data-doc-field="docNumber" data-placeholder="Nr dokumentu" class="m-mono doc-editable doc-editable-inline text-sm text-slate-950">${esc(formState.docNumber, '')}</div>
+                            <div class="mt-1">
+                                <span contenteditable="true" data-doc-field="pageInfo" data-placeholder="ORIGINAL" class="doc-editable inline-block px-2.5 py-0.5 bg-white border border-slate-400 rounded font-mono text-[10.5px] font-bold">${esc(formState.pageInfo, '')}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="mar-table">
+                        <tr>
+                            <td class="mar-cell w-[50%]">
+                                <span class="m-lbl">${esc(cfg.lblPartyA.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="partyA" data-multiline="true" data-placeholder="Kliknij i wpisz dane strony A..." class="m-val doc-editable doc-editable-block min-h-[46px]">${esc(formState.partyA, '')}</div>
+                            </td>
+                            <td class="mar-cell w-[50%]">
+                                <span class="m-lbl">${esc(cfg.lblPartyB.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="partyB" data-multiline="true" data-placeholder="Kliknij i wpisz dane strony B..." class="m-val doc-editable doc-editable-block min-h-[46px]">${esc(formState.partyB, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblPartyC)}</span>
+                                <div contenteditable="true" data-doc-field="partyC" data-multiline="true" data-placeholder="Kliknij i uzupełnij..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.partyC, '')}</div>
+                            </td>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblPartyD)}</span>
+                                <div contenteditable="true" data-doc-field="partyD" data-multiline="true" data-placeholder="Kliknij i uzupełnij..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.partyD, '')}</div>
+                            </td>
+                        </tr>
+                        <tr class="bg-slate-50">
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblVesselName.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="vesselName" data-placeholder="Nazwa statku" class="m-val doc-editable doc-editable-block font-extrabold text-sky-950">${esc(formState.vesselName, '')}</div>
+                            </td>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblVoyageNo)}</span>
+                                <div contenteditable="true" data-doc-field="voyageNo" data-placeholder="Nr podróży / IMO / DWT" class="m-val m-mono doc-editable doc-editable-block">${esc(formState.voyageNo, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblPortLoading.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="portLoading" data-placeholder="Port załadunku" class="m-val doc-editable doc-editable-block font-bold">${esc(formState.portLoading, '')}</div>
+                            </td>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblPortDischarge.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="portDischarge" data-placeholder="Port wyładunku" class="m-val doc-editable doc-editable-block font-bold">${esc(formState.portDischarge, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblPlaceReceipt)}</span>
+                                <div contenteditable="true" data-doc-field="placeReceipt" data-placeholder="Miejsce przyjęcia / Gate Out" class="m-val doc-editable doc-editable-block">${esc(formState.placeReceipt, '')}</div>
+                            </td>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblPlaceDelivery)}</span>
+                                <div contenteditable="true" data-doc-field="placeDelivery" data-placeholder="Miejsce dostawy / Gate In" class="m-val doc-editable doc-editable-block">${esc(formState.placeDelivery, '')}</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="mar-table border-t-0">
+                        <thead>
+                            <tr class="bg-slate-100 text-[10px] font-bold uppercase text-slate-700">
+                                <th class="mar-cell w-[6%] text-center">Lp.</th>
+                                <th class="mar-cell w-[22%] text-left">Kontener / Znaki / Plomby</th>
+                                <th class="mar-cell w-[14%] text-center">Opakowania</th>
+                                <th class="mar-cell w-[32%] text-left">Opis ładunku</th>
+                                <th class="mar-cell w-[14%] text-right">Masa brutto</th>
+                                <th class="mar-cell w-[12%] text-right">Objętość</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${cargoRows}
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 font-bold text-[11.5px]">
+                                <td id="doc-total-count" class="mar-cell text-right" colspan="4">RAZEM NA DOKUMENCIE (${totals.count} poz.):</td>
+                                <td id="doc-total-gross" class="mar-cell text-right m-mono">${fmtNum3(totals.gross)} kg</td>
+                                <td id="doc-total-vol" class="mar-cell text-right m-mono">${fmtNum3(totals.vol)} m³</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <table class="mar-table border-t-0">
+                        <tr>
+                            <td class="mar-cell w-[50%]">
+                                <span class="m-lbl">${esc(cfg.lblCargoNotes)}</span>
+                                <div contenteditable="true" data-doc-field="cargoNotes" data-multiline="true" data-placeholder="Klauzule ładunkowe / Uwagi..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.cargoNotes, '')}</div>
+                            </td>
+                            <td class="mar-cell w-[50%]">
+                                <span class="m-lbl">${esc(cfg.lblMovementTerms)}</span>
+                                <div contenteditable="true" data-doc-field="movementTerms" data-multiline="true" data-placeholder="Warunki przewozu / Incoterms..." class="m-val doc-editable doc-editable-block min-h-[34px]">${esc(formState.movementTerms, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblFreightTerms.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="freightTerms" data-placeholder="Stawka / Płatność frachtu..." class="m-val doc-editable doc-editable-block font-bold text-sky-950">${esc(formState.freightTerms, '')}</div>
+                            </td>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblLaytimeTerms.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="laytimeTerms" data-placeholder="Laytime / Demurrage / Gotowość..." class="m-val doc-editable doc-editable-block font-bold">${esc(formState.laytimeTerms, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="mar-cell" colspan="2">
+                                <span class="m-lbl">${esc(cfg.lblSpecialClauses)}</span>
+                                <div contenteditable="true" data-doc-field="specialClauses" data-multiline="true" data-placeholder="Postanowienia szczegółowe / Oświadczenie..." class="m-val doc-editable doc-editable-block min-h-[28px]">${esc(formState.specialClauses, '')}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="mar-cell">
+                                <span class="m-lbl">${esc(cfg.lblIssuePlaceDate.replace(' *', ''))}</span>
+                                <div contenteditable="true" data-doc-field="issuePlaceDate" data-placeholder="Miejsce i data wystawienia" class="m-val doc-editable doc-editable-block font-bold">${esc(formState.issuePlaceDate, '')}</div>
+                                <div class="text-[10px] font-mono text-slate-600 mt-1">
+                                    Nr ref.: <span contenteditable="true" data-doc-field="refNumber" data-placeholder="Nr ref." class="doc-editable doc-editable-inline text-slate-900 font-bold">${esc(formState.refNumber, '')}</span>
+                                </div>
+                                ${renderStudentSignHTML('Podpis wystawcy / ucznia')}
+                            </td>
+                            <td class="mar-cell">
+                                <span class="m-lbl">Potwierdzenie drugiej strony / Pieczęć portowa / Kapitana</span>
+                                <div class="h-16 mt-2 border border-dashed border-slate-400 rounded flex items-center justify-center text-[10px] font-mono text-slate-500 text-center">
+                                    <div>
+                                        STEMPEL I PODPIS UPOWAŻNIONEJ OSOBY<br>
+                                        <span id="doc-stamp-number">(${cfg.code} — ${esc(formState.docNumber)})</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="flex justify-between text-[9.5px] font-mono text-slate-500 pt-1.5">
+                    <span>ROB-LOG • ${cfg.fullTitle}</span>
+                    <span>Dokument nr: <span id="doc-footer-number">${esc(formState.docNumber)}</span></span>
+                </div>
+            </article>`;
+        }
+
+        /**
+         * ============================================================================
+         * 7. WALIDACJA, EKSPORT JSON I WYSYŁKA PDF NA E-MAIL NAUCZYCIELA
+         * ============================================================================
+         */
+        function updateValidationStatus() {
+            const checks = [
+                { label: 'Strony (A i B)', ok: Boolean(formState.partyA && formState.partyB) },
+                { label: 'Statek i rejs', ok: Boolean(formState.vesselName) },
+                { label: 'Porty (POL/POD)', ok: Boolean(formState.portLoading && formState.portDischarge) },
+                { label: 'Nr dokumentu', ok: Boolean(formState.docNumber) },
+                { label: 'Ładunek i masa', ok: Boolean(formState.cargoItems[0]?.description && formState.cargoItems[0]?.grossWeight) },
+                { label: 'Data i podpis', ok: Boolean(formState.issuePlaceDate && (formState.studentName || formState.studentHandSignatureDataUrl)) }
+            ];
+
+            const passed = checks.filter((c) => c.ok).length;
+            const pct = Math.round((passed / checks.length) * 100);
+
+            const prog = document.getElementById('validation-progress');
+            const badge = document.getElementById('validation-badge');
+            prog.style.width = `${pct}%`;
+            badge.textContent = `${pct}%`;
+            prog.className = `h-full transition-all duration-300 rounded-full ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : 'bg-rose-500'}`;
+            badge.className = `px-3 py-0.5 text-sm font-bold rounded-full ${pct === 100 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}`;
+
+            document.getElementById('validation-checklist').innerHTML = checks.map((c) => `
+                <div class="flex items-center gap-2 ${c.ok ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs ${c.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'}">${c.ok ? '✓' : '•'}</span>
+                    <span class="truncate">${c.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function exportJSON() {
+            const payload = {
+                app: 'Generator Morskich Dokumentów Przewozowych ROB-LOG',
+                mode: currentMode,
+                taskId: currentTaskId,
+                exportedAt: new Date().toISOString(),
+                data: formState
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rob-log-morski-${currentMode.toLowerCase()}-${currentTaskId}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Zapisano pracę ucznia do pliku JSON.', 'success');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const loaded = parsed.data || parsed;
+                    formState = { ...createEmptyState(), ...loaded };
+                    if (parsed.mode && DOC_CONFIGS[parsed.mode]) {
+                        switchDocumentMode(parsed.mode, true);
+                    }
+                    if (parsed.taskId) {
+                        selectStudentTask(parsed.taskId, true);
+                    }
+                    syncStateToInputs();
+                    renderDocumentPreview();
+                    showToast('Wczytano dane z pliku JSON.', 'success');
+                } catch (_) {
+                    showToast('Błąd odczytu pliku JSON.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        const APPS_SCRIPT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzvF1EJEVwYJ2xZZc6VyCy1tSIP36GOqMJNxzPJRsMRITMiU9jkbLYBpeRRwktyG4hLkQ/exec';
+        const APPS_SCRIPT_SHARED_TOKEN = 'ROB-LOG-2026-SECRET';
+        const LOCKED_TEACHER_EMAIL = 'logistyka.robert.c@gmail.com';
+
+        async function sendPdfToTeacher() {
+            const btn = document.getElementById('send-pdf-email-btn');
+            const emailInput = document.getElementById('student-email-input');
+            const studentEmail = String(emailInput?.value || formState.studentEmail || '').trim();
+
+            if (!studentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)) {
+                showToast('Wpisz poprawny adres e-mail ucznia przed wysyłką.', 'error');
+                emailInput?.focus();
+                return;
+            }
+
+            try {
+                if (btn) btn.disabled = true;
+                showToast('Generowanie PDF i wysyłka na ' + LOCKED_TEACHER_EMAIL + '...', 'info');
+
+                renderDocumentPreview();
+                const sheetEl = document.querySelector('#sheets-render-target .a4-sheet');
+                if (!sheetEl) throw new Error('Brak arkusza do wygenerowania PDF.');
+
+                const rawRef = String(formState.docNumber || currentMode).trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+                const fileName = `morski-${currentMode.toLowerCase()}-${rawRef}.pdf`;
+
+                const A4_PX_WIDTH = 794;
+                const clone = sheetEl.cloneNode(true);
+                clone.style.width = A4_PX_WIDTH + 'px';
+                clone.style.minWidth = A4_PX_WIDTH + 'px';
+                clone.style.maxWidth = A4_PX_WIDTH + 'px';
+                clone.style.minHeight = '1122px';
+                clone.style.margin = '0';
+                clone.style.boxShadow = 'none';
+                clone.style.border = 'none';
+                clone.querySelectorAll('.doc-row-controls').forEach((el) => el.remove());
+
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'fixed';
+                wrapper.style.left = '0';
+                wrapper.style.top = '0';
+                wrapper.style.width = A4_PX_WIDTH + 'px';
+                wrapper.style.zIndex = '99990';
+                wrapper.style.background = '#ffffff';
+                wrapper.style.pointerEvents = 'none';
+                wrapper.appendChild(clone);
+                document.body.appendChild(wrapper);
+
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+                let pdfBase64 = '';
+                try {
+                    const worker = html2pdf().set({
+                        margin: 0,
+                        filename: fileName,
+                        image: { type: 'jpeg', quality: 0.94 },
+                        html2canvas: {
+                            scale: 1.5,
+                            x: 0,
+                            y: 0,
+                            width: A4_PX_WIDTH,
+                            windowWidth: A4_PX_WIDTH,
+                            scrollX: 0,
+                            scrollY: 0,
+                            useCORS: true,
+                            backgroundColor: '#ffffff',
+                            logging: false
+                        },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: false }
+                    }).from(clone);
+
+                    const pdfObj = await worker.toPdf().get('pdf');
+                    const bytes = new Uint8Array(pdfObj.output('arraybuffer'));
+                    let binaryStr = '';
+                    const chunkSize = 0x8000;
+                    for (let i = 0; i < bytes.length; i += chunkSize) {
+                        binaryStr += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+                    }
+                    pdfBase64 = btoa(binaryStr);
+                } finally {
+                    wrapper.remove();
+                }
+
+                const response = await fetch(APPS_SCRIPT_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        token: APPS_SCRIPT_SHARED_TOKEN,
+                        teacherEmail: LOCKED_TEACHER_EMAIL,
+                        studentEmail: studentEmail,
+                        copyToStudent: true,
+                        studentName: formState.studentName || '',
+                        studentRole: formState.studentRole || '',
+                        mode: currentMode,
+                        taskId: currentTaskId,
+                        waybillNumber: formState.docNumber || '',
+                        fileName: fileName,
+                        pdfBase64: pdfBase64,
+                        generatorEngine: 'html2pdf-maritime'
+                    })
+                });
+
+                const result = JSON.parse(await response.text());
+                if (result.ok) {
+                    showToast(`Wysłano PDF na ${studentEmail} oraz ${LOCKED_TEACHER_EMAIL}!`, 'success');
+                } else {
+                    showToast(result.error || 'Błąd wysyłki po stronie serwera.', 'error');
+                }
+            } catch (err) {
+                showToast('Błąd wysyłki PDF: ' + (err.message || 'nieznany błąd'), 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function switchMobileView(view) {
+            const formCol = document.getElementById('form-column');
+            const previewCol = document.getElementById('preview-column');
+            const btnForm = document.getElementById('mob-btn-form');
+            const btnPreview = document.getElementById('mob-btn-preview');
+            if (view === 'form') {
+                formCol.classList.remove('hidden');
+                previewCol.classList.add('hidden');
+                btnForm.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm';
+                btnPreview.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600';
+            } else {
+                formCol.classList.add('hidden');
+                previewCol.classList.remove('hidden');
+                btnPreview.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm';
+                btnForm.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600';
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const border = type === 'success' ? 'border-emerald-500' : type === 'error' ? 'border-rose-500' : 'border-sky-500';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl bg-slate-900 text-white border-l-4 ${border} shadow-xl text-sm font-medium transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3400);
+        }
+
+        function esc(val, fallback = '—') {
+            if (val === undefined || val === null || String(val).trim() === '') return fallback;
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function fmtNum3(val) {
+            const n = parseFloat(val);
+            if (isNaN(n)) return '0,000';
+            return n.toLocaleString('pl-PL', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+        }
+    </script>
+</body>
+</html>

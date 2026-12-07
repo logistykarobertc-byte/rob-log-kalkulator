@@ -1000,7 +1000,7 @@
                 </div>
                 <div class="step-pill unlocked" data-step="5" onclick="goToStep(5)">
                     <strong>Krok 5</strong>
-                    <span>Symulator WMS (PZ)</span>
+                    <span>Symulator WMS (PZ/WZ)</span>
                 </div>
                 <div class="step-pill unlocked" data-step="6" onclick="goToStep(6)">
                     <strong>Finał</strong>
@@ -1020,7 +1020,7 @@
 
             <p style="color: var(--text-secondary); margin-bottom: 18px;">
                 Sprawdzian obejmuje <strong>5 praktycznych części</strong> z tematów: <em>„System WMS”</em>, <em>„Znaki na opakowaniach. Etykiety logistyczne”</em>, <em>„Kod kreskowy, EPC, system RFID, standardy GS1”</em> oraz <em>„Narzędzia wykorzystywane do automatycznej identyfikacji produktów”</em>.
-                W Kroku 5 wykonasz pełną operację przyjęcia zewnętrznego (<strong>PZ</strong>) w module WMS po wcześniejszym założeniu kartoteki kontrahenta oraz dwóch towarów.
+                W Kroku 5 wykonasz pełny cykl magazynowy w module WMS: założenie kartotek <strong>Dostawcy i nowego Odbiorcy</strong>, rejestrację <strong>4 asortymentów</strong>, przyjęcie zewnętrzne (<strong>PZ</strong>) oraz <strong>kompletację i wydanie zewnętrzne (WZ)</strong> dla nowego odbiorcy.
             </p>
 
             <div class="theory-grid">
@@ -1030,7 +1030,7 @@
                 </div>
                 <div class="theory-box emerald">
                     <h4>💡 System oceniania i podpowiedzi</h4>
-                    <p>Maksymalnie zdobędziesz <strong>35 punktów</strong>. W zadaniach obliczeniowych i WMS dostępne są podpowiedzi — każde odsłonięcie podpowiedzi nalicza <strong>2,5 pkt karnego</strong> (odsłonięcie wszystkich podpowiedzi nawet przy poprawnym rozwiązaniu wszystkich kroków ogranicza ocenę maksymalnie do <strong>3-</strong>).</p>
+                    <p>Maksymalnie zdobędziesz <strong>41 punktów</strong>. W zadaniach obliczeniowych i WMS dostępne są podpowiedzi — każde odsłonięcie podpowiedzi nalicza <strong>2,5 pkt karnego</strong> (odsłonięcie wszystkich podpowiedzi nawet przy poprawnym rozwiązaniu wszystkich kroków ogranicza ocenę maksymalnie do <strong>3-</strong>).</p>
                 </div>
                 <div class="theory-box blue">
                     <h4>📊 Automatyczny raport i Google Sheets</h4>
@@ -1329,14 +1329,14 @@
             </div>
         </section>
 
-        <!-- ==================== STEP 5: INTERACTIVE WMS SIMULATOR (CONTRACTOR + 2 ITEMS + PZ) ==================== -->
+        <!-- ==================== STEP 5: INTERACTIVE WMS SIMULATOR (2 CONTRACTORS + 4 ITEMS + PZ + WZ) ==================== -->
         <section id="screen-5" class="card hidden">
             <div class="card-header">
                 <div>
                     <span class="tag tag-emerald">Krok 5 z 5 • Zadanie praktyczne w Systemie WMS</span>
-                    <h2 class="card-title" style="margin-top: 6px;">Moduł WMS: Kartoteka kontrahenta, kartoteka towarowa oraz dokument PZ</h2>
+                    <h2 class="card-title" style="margin-top: 6px;">Moduł WMS: Kontrahenci (Dostawca/Odbiorca), 4 towary, PZ, Kompletacja oraz WZ</h2>
                 </div>
-                <span class="tag tag-amber">Maks. 8 pkt</span>
+                <span class="tag tag-amber">Maks. 14 pkt</span>
             </div>
 
             <div class="data-panel">
@@ -1344,43 +1344,53 @@
                     <h3 style="margin-bottom: 0;">🖥 Polecenie operacyjne WMS dla Stanowiska #<span class="station-num-label">1</span></h3>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_wms_catalog')">💡 Podpowiedź: Kartoteki (-2,5 pkt)</button>
-                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_wms_pz')">💡 Podpowiedź: Dokument PZ (-2,5 pkt)</button>
+                        <button type="button" class="btn btn-hint" onclick="toggleFormula('hint_wms_pz')">💡 Podpowiedź: PZ, Kompletacja i WZ (-2,5 pkt)</button>
                     </div>
                 </div>
                 <div class="formula-drawer" id="hint_wms_catalog">
-                    <strong>Wskazówka (Zakładki 1 i 2):</strong> W zakładce 1 zapisz dokładnie nazwę kontrahenta, 10-cyfrowy NIP, miejscowość oraz 13-cyfrowy numer GLN ze specyfikacji dostawy. W zakładce 2 dodaj <strong>oba towary</strong> podając ich SKU, nazwę, 13-cyfrowy kod EAN-13, jednostkę miary (j.m.) oraz strefę składowania.
+                    <strong>Wskazówka (Zakładki 1 i 2):</strong> W zakładce 1 zapisz <strong>obu kontrahentów</strong>: najpierw Dostawcę (<code>KONT-001</code>), a następnie nowego Odbiorcę (<code>KONT-002</code>) z podanym NIP, miejscowością i 13-cyfrowym GLN. W zakładce 2 załóż kartoteki dla <strong>wszystkich 4 towarów</strong> (SKU, nazwa, 13-cyfrowy EAN-13, j.m., strefa).
                 </div>
                 <div class="formula-drawer" id="hint_wms_pz">
-                    <strong>Wskazówka (Zakładka 3):</strong> Wpisz numer PZ oraz numer dokumentu źródłowego WZ ze specyfikacji dostawy, wybierz zapisanego dostawcę, dodaj <strong>obie pozycje</strong> (ilość i cena jednostkowa netto), a następnie kliknij <strong>„Zatwierdź i zaksięguj dokument PZ”</strong> oraz zweryfikuj Krok 5.
+                    <strong>Wskazówka (Zakładki 3 i 4):</strong> W zakładce 3 wystaw i zaksięguj <strong>PZ</strong> dla 4 towarów od Dostawcy (zaktualizuje to stany magazynowe). Następnie w zakładce 4 wybierz <strong>Odbiorcę</strong> (innego niż dostawca), skompletuj 4 pozycje zgodnie ze zleceniem wydania i zatwierdź dokument <strong>WZ</strong>.
                 </div>
                 <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px;">
-                    Do magazynu przyjechała dostawa od nowego dostawcy. Wykonaj kolejno <strong>3 operacje w systemie WMS</strong> dokładnie według poniższej specyfikacji dostawy (AWIZO / WZ dostawcy):
+                    Wykonaj pełny cykl magazynowy w systemie WMS obejmujący <strong>4 operacje</strong>: założenie kartotek <strong>Dostawcy i nowego Odbiorcy</strong>, rejestrację <strong>4 asortymentów</strong>, przyjęcie dostawy (<strong>PZ</strong>) oraz <strong>kompletację i wydanie zewnętrzne (WZ)</strong> dla nowego odbiorcy:
                 </p>
                 <div id="wmsScenarioBox" style="background: rgba(11, 17, 32, 0.75); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; font-size: 13.5px;">
                     <!-- Rendered dynamically -->
                 </div>
-                </div>
+            </div>
 
             <!-- WMS Sub-navigation Tabs -->
             <div class="wms-tabs">
                 <button type="button" class="wms-tab-btn active" id="wmsTabBtn1" onclick="switchWmsTab(1)">
-                    1️⃣ Kartoteka Kontrahentów <span id="wmsBadge1"></span>
+                    1️⃣ Kartoteka Kontrahentów (2) <span id="wmsBadge1"></span>
                 </button>
                 <button type="button" class="wms-tab-btn" id="wmsTabBtn2" onclick="switchWmsTab(2)">
-                    2️⃣ Kartoteka Towarowa (2 towary) <span id="wmsBadge2"></span>
+                    2️⃣ Kartoteka Towarowa (4 towary) <span id="wmsBadge2"></span>
                 </button>
                 <button type="button" class="wms-tab-btn" id="wmsTabBtn3" onclick="switchWmsTab(3)">
-                    3️⃣ Dokument Przyjęcia Zewnętrznego (PZ) <span id="wmsBadge3"></span>
+                    3️⃣ Dokument Przyjęcia (PZ) <span id="wmsBadge3"></span>
+                </button>
+                <button type="button" class="wms-tab-btn" id="wmsTabBtn4" onclick="switchWmsTab(4)">
+                    4️⃣ Kompletacja i Dokument Wydania (WZ) <span id="wmsBadge4"></span>
                 </button>
             </div>
 
-            <!-- WMS TAB 1: CONTRACTOR -->
+            <!-- WMS TAB 1: CONTRACTORS -->
             <div id="wmsPanel1" class="wms-panel-box">
-                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Dodawanie nowego kontrahenta (Dostawcy) do bazy WMS</h4>
+                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Dodawanie kontrahentów (Dostawcy oraz nowego Odbiorcy) do bazy WMS</h4>
                 <div class="wms-grid-2">
                     <div class="form-group">
+                        <label for="wmsContrRole">Rola kontrahenta w WMS *</label>
+                        <select id="wmsContrRole">
+                            <option value="Dostawca">Dostawca (przyjęcie PZ)</option>
+                            <option value="Odbiorca">Odbiorca (wydanie WZ)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="wmsContrName">Nazwa skrócona kontrahenta *</label>
-                        <input type="text" id="wmsContrName" placeholder="Wpisz nazwę dostawcy z polecenia">
+                        <input type="text" id="wmsContrName" placeholder="Wpisz nazwę kontrahenta z polecenia">
                     </div>
                     <div class="form-group">
                         <label for="wmsContrNip">NIP (10 cyfr, bez kresek) *</label>
@@ -1403,6 +1413,7 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
+                                <th>Rola</th>
                                 <th>Nazwa kontrahenta</th>
                                 <th>NIP</th>
                                 <th>Miejscowość</th>
@@ -1410,7 +1421,7 @@
                             </tr>
                         </thead>
                         <tbody id="wmsContractorsTable">
-                            <tr><td colspan="5" style="color: var(--text-muted); text-align: center;">Brak dodanych kontrahentów w bieżącej sesji.</td></tr>
+                            <tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Brak dodanych kontrahentów w bieżącej sesji. Dodaj Dostawcę oraz Odbiorcę.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1418,7 +1429,7 @@
 
             <!-- WMS TAB 2: PRODUCTS CATALOG -->
             <div id="wmsPanel2" class="wms-panel-box hidden">
-                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Zakładanie kartotek towarowych (dodaj 2 towary z awiza)</h4>
+                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Zakładanie kartotek towarowych (dodaj 4 towary z polecenia)</h4>
                 <div class="wms-grid-2">
                     <div class="form-group">
                         <label for="wmsProdSku">Indeks / Kod SKU *</label>
@@ -1440,6 +1451,7 @@
                             <option value="krt.">krt. (karton zbiorczy)</option>
                             <option value="pal.">pal. (paleta EURO)</option>
                             <option value="op.">op. (opakowanie)</option>
+                            <option value="rol.">rol. (rolka)</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1468,7 +1480,7 @@
                             </tr>
                         </thead>
                         <tbody id="wmsProductsTable">
-                            <tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Kartoteka towarowa jest pusta — dodaj 2 towary.</td></tr>
+                            <tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Kartoteka towarowa jest pusta — dodaj 4 towary.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1489,7 +1501,7 @@
                     <div class="form-group">
                         <label for="wmsPzContractor">Dostawca (z kartoteki kontrahentów) *</label>
                         <select id="wmsPzContractor">
-                            <option value="">-- Najpierw zapisz kontrahenta w zakładce 1 --</option>
+                            <option value="">-- Najpierw zapisz Dostawcę w zakładce 1 --</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1498,7 +1510,7 @@
                     </div>
                 </div>
 
-                <h5 style="font-size: 13.5px; color: var(--text-secondary); margin: 14px 0 8px;">Pozycje przyjmowane na magazyn (dodaj oba towary z dostawy):</h5>
+                <h5 style="font-size: 13.5px; color: var(--text-secondary); margin: 14px 0 8px;">Pozycje przyjmowane na magazyn (dodaj wszystkie 4 towary z dostawy):</h5>
                 <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 12px;">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label for="wmsPzItemSelect">Towar z kartoteki</label>
@@ -1547,6 +1559,70 @@
                 </div>
                 <div id="wmsPzFeedback" class="feedback-banner"></div>
                 <div id="wmsPzReceiptBox" class="pz-doc-preview hidden"></div>
+            </div>
+
+            <!-- WMS TAB 4: PICKING & WZ DOCUMENT -->
+            <div id="wmsPanel4" class="wms-panel-box hidden">
+                <h4 style="color: var(--accent-amber); margin-bottom: 12px;">Kompletacja zamówienia i wystawienie dokumentu WZ (Wydanie Zewnętrzne)</h4>
+                <div class="wms-grid-2">
+                    <div class="form-group">
+                        <label for="wmsWzNumber">Numer dokumentu WZ *</label>
+                        <input type="text" id="wmsWzNumber" placeholder="np. WZ/OUT/2026/001">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsWzDate">Data kompletacji / wydania *</label>
+                        <input type="date" id="wmsWzDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsWzRecipient">Odbiorca (inny kontrahent niż dostawca!) *</label>
+                        <select id="wmsWzRecipient">
+                            <option value="">-- Najpierw zapisz Odbiorcę w zakładce 1 --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wmsWzOrderRef">Numer zlecenia kompletacyjnego / zamówienia *</label>
+                        <input type="text" id="wmsWzOrderRef" placeholder="np. ZK/2026/701">
+                    </div>
+                </div>
+
+                <h5 style="font-size: 13.5px; color: var(--text-secondary); margin: 14px 0 8px;">Pobieranie towarów ze stref składowania do kompletacji (4 pozycje):</h5>
+                <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="wmsWzItemSelect">Towar ze stanu magazynowego</label>
+                        <select id="wmsWzItemSelect">
+                            <option value="">-- Najpierw zaksięguj PZ w zakładce 3 --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="wmsWzItemQty">Ilość skompletowana</label>
+                        <input type="number" id="wmsWzItemQty" placeholder="0" min="1">
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="addWzPickLine()">📦 Skompletuj pozycję</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Lp.</th>
+                                <th>SKU i Nazwa towaru</th>
+                                <th>Strefa pobrania</th>
+                                <th>Skompletowano</th>
+                                <th>Dostępny stan przed wydaniem</th>
+                                <th>Akcja</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wmsWzLinesTable">
+                            <tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Brak skompletowanych pozycji na dokumencie WZ.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-success" onclick="postWmsWzDocument()">🚚 Zatwierdź kompletację i wystaw dokument WZ</button>
+                </div>
+                <div id="wmsWzFeedback" class="feedback-banner"></div>
+                <div id="wmsWzReceiptBox" class="pz-doc-preview hidden"></div>
             </div>
 
             <div id="feedback-5" class="feedback-banner"></div>
@@ -1715,7 +1791,7 @@
             maxUnlockedStep: 6,
             completedSteps: { 1: false, 2: false, 3: false, 4: false, 5: false },
             scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-            maxScores: { 1: 6, 2: 9, 3: 6, 4: 6, 5: 8 },
+            maxScores: { 1: 6, 2: 9, 3: 6, 4: 6, 5: 14 },
             revealedHints: new Set(),
             totalHintsCount: 6,
             penaltyPerHint: 2.5,
@@ -1728,11 +1804,16 @@
             elapsedSeconds: 0,
             variantData: null,
             wmsState: {
+                contractors: [],
                 contractor: null,
+                recipient: null,
                 products: [],
                 pzLines: [],
                 pzPosted: false,
-                pzDoc: null
+                pzDoc: null,
+                wzLines: [],
+                wzPosted: false,
+                wzDoc: null
             }
         };
 
@@ -1840,13 +1921,36 @@
             const glnBase12 = `59099${String(100 + s).padStart(3, '0')}${String(2000 + s).padStart(4, '0')}`;
             const glnObj = computeEan13CheckDigit(glnBase12);
 
+            const recipients = [
+                { name: 'DELTA-LOGISTIK Sp. z o.o.', city: 'Kraków', nip: '6782901122' },
+                { name: 'ALFA-HANDEL S.A.', city: 'Warszawa', nip: '5213402233' },
+                { name: 'OMEGA-DISTRIB Sp. z o.o.', city: 'Bydgoszcz', nip: '9532103344' },
+                { name: 'SIGMA-TRANS Sp. j.', city: 'Lublin', nip: '7122504455' },
+                { name: 'KOMA-MARKET Sp. z o.o.', city: 'Rzeszów', nip: '8133205566' },
+                { name: 'NEON-SUPPLY S.A.', city: 'Opole', nip: '7542706677' }
+            ];
+            const recBase = recipients[(s - 1) % recipients.length];
+            const recGlnBase12 = `59088${String(100 + s).padStart(3, '0')}${String(5000 + s).padStart(4, '0')}`;
+            const recGlnObj = computeEan13CheckDigit(recGlnBase12);
+
             const prod1EanObj = computeEan13CheckDigit(`590111${String(100000 + s * 17).slice(-6)}`);
             const prod2EanObj = computeEan13CheckDigit(`590222${String(200000 + s * 23).slice(-6)}`);
+            const prod3EanObj = computeEan13CheckDigit(`590333${String(300000 + s * 29).slice(-6)}`);
+            const prod4EanObj = computeEan13CheckDigit(`590444${String(400000 + s * 31).slice(-6)}`);
 
             const qty1 = 20 + s * 2;
             const price1 = 15 + (s % 6) * 2.5;
-            const qty2 = 10 + s;
+            const qty2 = 12 + s;
             const price2 = 40 + (s % 5) * 5;
+            const qty3 = 30 + s * 2;
+            const price3 = 8 + (s % 4) * 1.5;
+            const qty4 = 16 + s;
+            const price4 = 25 + (s % 5) * 3;
+
+            const pickQty1 = Math.floor(qty1 / 2);
+            const pickQty2 = Math.floor(qty2 / 2);
+            const pickQty3 = Math.floor(qty3 / 2);
+            const pickQty4 = Math.floor(qty4 / 2);
 
             return {
                 station: s,
@@ -1861,6 +1965,12 @@
                         city: supBase.city,
                         gln: glnObj.full13
                     },
+                    recipient: {
+                        name: recBase.name,
+                        nip: recBase.nip,
+                        city: recBase.city,
+                        gln: recGlnObj.full13
+                    },
                     product1: {
                         sku: `SKU-${100 + s}`,
                         name: 'Czytnik kodów 2D przemysłowy',
@@ -1868,6 +1978,7 @@
                         unit: 'szt.',
                         zone: 'Strefa B (Kompletacja drobnicowa)',
                         qty: qty1,
+                        pickQty: pickQty1,
                         price: round2(price1)
                     },
                     product2: {
@@ -1877,11 +1988,34 @@
                         unit: 'krt.',
                         zone: 'Strefa A (Regały wysokiego składowania)',
                         qty: qty2,
+                        pickQty: pickQty2,
                         price: round2(price2)
+                    },
+                    product3: {
+                        sku: `SKU-${300 + s}`,
+                        name: 'Etykiety termotransferowe 100x150 mm',
+                        ean: prod3EanObj.full13,
+                        unit: 'rol.',
+                        zone: 'Strefa B (Kompletacja drobnicowa)',
+                        qty: qty3,
+                        pickQty: pickQty3,
+                        price: round2(price3)
+                    },
+                    product4: {
+                        sku: `SKU-${400 + s}`,
+                        name: 'Taśma pakowa akrylowa z nadrukiem',
+                        ean: prod4EanObj.full13,
+                        unit: 'op.',
+                        zone: 'Strefa A (Regały wysokiego składowania)',
+                        qty: qty4,
+                        pickQty: pickQty4,
+                        price: round2(price4)
                     },
                     pzNumber: `PZ/2026/${String(s).padStart(3, '0')}`,
                     wzRef: `WZ/${500 + s * 3}/2026`,
-                    totalNet: round2(qty1 * price1 + qty2 * price2)
+                    wzOutNumber: `WZ/OUT/2026/${String(s).padStart(3, '0')}`,
+                    orderRef: `ZK/2026/${700 + s}`,
+                    totalNet: round2(qty1 * price1 + qty2 * price2 + qty3 * price3 + qty4 * price4)
                 }
             };
         }
@@ -2076,30 +2210,7 @@
                 APP_STATE.scores[4] = pts4;
             }
             if (!APP_STATE.completedSteps[5]) {
-                const expected = APP_STATE.variantData.wms;
-                const c = APP_STATE.wmsState.contractor;
-                const prods = APP_STATE.wmsState.products;
-                const pz = APP_STATE.wmsState.pzDoc;
-                let pts5 = 0;
-                if (c) {
-                    pts5 += (c.nip === expected.contractor.nip && c.gln === expected.contractor.gln) ? 2 : 1;
-                }
-                if (prods && prods.length > 0) {
-                    const p1Match = prods.find(p => p.sku.toUpperCase() === expected.product1.sku && p.ean === expected.product1.ean);
-                    const p2Match = prods.find(p => p.sku.toUpperCase() === expected.product2.sku && p.ean === expected.product2.ean);
-                    if (p1Match && p2Match) pts5 += 3;
-                    else if (p1Match || p2Match) pts5 += 2;
-                    else pts5 += 1;
-                }
-                if (pz) {
-                    const pzNumOk = pz.pzNum.toUpperCase() === expected.pzNumber.toUpperCase();
-                    const wzOk = pz.wzRef.toUpperCase() === expected.wzRef.toUpperCase();
-                    const totalOk = isCloseEnough(pz.totalNet, expected.totalNet, 0.1);
-                    if (pzNumOk && wzOk && totalOk) pts5 += 3;
-                    else if (totalOk || pzNumOk) pts5 += 2;
-                    else pts5 += 1;
-                }
-                APP_STATE.scores[5] = pts5;
+                APP_STATE.scores[5] = computeStep5Points();
             }
         }
 
@@ -2705,45 +2816,67 @@
         }
 
         /* ==========================================================================
-           7. STEP 5: INTERACTIVE WMS SIMULATOR (CONTRACTOR + 2 ITEMS + PZ)
+           7. STEP 5: INTERACTIVE WMS SIMULATOR (2 CONTRACTORS + 4 ITEMS + PZ + WZ)
            ========================================================================== */
         function buildStep5UI() {
             const w = APP_STATE.variantData.wms;
             const todayISO = new Date().toISOString().slice(0, 10);
             document.getElementById('wmsPzDate').value = todayISO;
+            document.getElementById('wmsWzDate').value = todayISO;
 
             document.getElementById('wmsScenarioBox').innerHTML = `
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
                     <div>
-                        <strong style="color: var(--accent-amber);">1. Dane nowego kontrahenta (Dostawcy):</strong><br>
+                        <strong style="color: var(--accent-amber);">1A. Kontrahent — DOSTAWCA</strong><br>
                         • Nazwa: <strong>${w.contractor.name}</strong><br>
-                        • NIP: <strong>${w.contractor.nip}</strong><br>
-                        • Miejscowość: <strong>${w.contractor.city}</strong><br>
+                        • NIP: <strong>${w.contractor.nip}</strong> | Miejscowość: <strong>${w.contractor.city}</strong><br>
                         • Klucz GS1 GLN: <strong>${w.contractor.gln}</strong>
                     </div>
                     <div>
-                        <strong style="color: var(--accent-emerald);">2. Towary do założenia w kartotece i przyjęcia na PZ:</strong><br>
-                        • <strong>Towar 1:</strong> SKU: <code>${w.product1.sku}</code> | Nazwa: <strong>${w.product1.name}</strong> | EAN-13: <code>${w.product1.ean}</code> | J.m.: <strong>${w.product1.unit}</strong> | Strefa: <em>${w.product1.zone}</em><br>
-                        • <strong>Towar 2:</strong> SKU: <code>${w.product2.sku}</code> | Nazwa: <strong>${w.product2.name}</strong> | EAN-13: <code>${w.product2.ean}</code> | J.m.: <strong>${w.product2.unit}</strong> | Strefa: <em>${w.product2.zone}</em>
+                        <strong style="color: #c084fc;">1B. Kontrahent — NOWY ODBIORCA</strong><br>
+                        • Nazwa: <strong>${w.recipient.name}</strong><br>
+                        • NIP: <strong>${w.recipient.nip}</strong> | Miejscowość: <strong>${w.recipient.city}</strong><br>
+                        • Klucz GS1 GLN: <strong>${w.recipient.gln}</strong>
                     </div>
                 </div>
                 <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-color);">
-                    <strong style="color: #60a5fa;">3. Parametry dokumentu PZ (Przyjęcie Zewnętrzne):</strong><br>
-                    • Numer PZ: <strong>${w.pzNumber}</strong> &nbsp;|&nbsp; Nr WZ dostawcy: <strong>${w.wzRef}</strong><br>
-                    • Pozycja 1: <strong>${w.product1.sku}</strong> — ilość: <strong>${w.product1.qty} ${w.product1.unit}</strong>, cena netto: <strong>${formatPL(w.product1.price)} zł</strong><br>
-                    • Pozycja 2: <strong>${w.product2.sku}</strong> — ilość: <strong>${w.product2.qty} ${w.product2.unit}</strong>, cena netto: <strong>${formatPL(w.product2.price)} zł</strong>
+                    <strong style="color: var(--accent-emerald);">2. Kartoteka towarowa — 4 asortymenty do założenia:</strong><br>
+                    • <strong>Towar 1:</strong> <code>${w.product1.sku}</code> | <strong>${w.product1.name}</strong> | EAN-13: <code>${w.product1.ean}</code> | J.m.: <strong>${w.product1.unit}</strong> | <em>${w.product1.zone}</em><br>
+                    • <strong>Towar 2:</strong> <code>${w.product2.sku}</code> | <strong>${w.product2.name}</strong> | EAN-13: <code>${w.product2.ean}</code> | J.m.: <strong>${w.product2.unit}</strong> | <em>${w.product2.zone}</em><br>
+                    • <strong>Towar 3:</strong> <code>${w.product3.sku}</code> | <strong>${w.product3.name}</strong> | EAN-13: <code>${w.product3.ean}</code> | J.m.: <strong>${w.product3.unit}</strong> | <em>${w.product3.zone}</em><br>
+                    • <strong>Towar 4:</strong> <code>${w.product4.sku}</code> | <strong>${w.product4.name}</strong> | EAN-13: <code>${w.product4.ean}</code> | J.m.: <strong>${w.product4.unit}</strong> | <em>${w.product4.zone}</em>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-color);">
+                    <div>
+                        <strong style="color: #60a5fa;">3. Dokument PZ (Przyjęcie od Dostawcy):</strong><br>
+                        • Nr PZ: <strong>${w.pzNumber}</strong> | Nr WZ dostawcy: <strong>${w.wzRef}</strong><br>
+                        • <code>${w.product1.sku}</code>: <strong>${w.product1.qty} ${w.product1.unit}</strong> × <strong>${formatPL(w.product1.price)} zł</strong><br>
+                        • <code>${w.product2.sku}</code>: <strong>${w.product2.qty} ${w.product2.unit}</strong> × <strong>${formatPL(w.product2.price)} zł</strong><br>
+                        • <code>${w.product3.sku}</code>: <strong>${w.product3.qty} ${w.product3.unit}</strong> × <strong>${formatPL(w.product3.price)} zł</strong><br>
+                        • <code>${w.product4.sku}</code>: <strong>${w.product4.qty} ${w.product4.unit}</strong> × <strong>${formatPL(w.product4.price)} zł</strong>
+                    </div>
+                    <div>
+                        <strong style="color: #34d399;">4. Kompletacja i Dokument WZ (Wydanie dla Odbiorcy):</strong><br>
+                        • Odbiorca: <strong>${w.recipient.name}</strong> (nowy)<br>
+                        • Nr WZ: <strong>${w.wzOutNumber}</strong> | Nr zlecenia: <strong>${w.orderRef}</strong><br>
+                        • Skompletuj: <code>${w.product1.sku}</code>: <strong>${w.product1.pickQty} ${w.product1.unit}</strong>,
+                        <code>${w.product2.sku}</code>: <strong>${w.product2.pickQty} ${w.product2.unit}</strong>,
+                        <code>${w.product3.sku}</code>: <strong>${w.product3.pickQty} ${w.product3.unit}</strong>,
+                        <code>${w.product4.sku}</code>: <strong>${w.product4.pickQty} ${w.product4.unit}</strong>
+                    </div>
                 </div>
             `;
         }
 
         function switchWmsTab(tabNum) {
-            for (let i = 1; i <= 3; i++) {
+            for (let i = 1; i <= 4; i++) {
                 document.getElementById(`wmsPanel${i}`).classList.toggle('hidden', i !== tabNum);
                 document.getElementById(`wmsTabBtn${i}`).classList.toggle('active', i === tabNum);
             }
         }
 
         function saveWmsContractor() {
+            const role = document.getElementById('wmsContrRole').value;
             const name = document.getElementById('wmsContrName').value.trim();
             const nip = document.getElementById('wmsContrNip').value.trim().replace(/\D/g, '');
             const city = document.getElementById('wmsContrCity').value.trim();
@@ -2756,24 +2889,76 @@
                 return;
             }
 
-            APP_STATE.wmsState.contractor = { id: 'KONT-001', name, nip, city, gln };
-            document.getElementById('wmsContractorsTable').innerHTML = `
-                <tr>
-                    <td><strong>KONT-001</strong></td>
-                    <td><strong>${name}</strong></td>
-                    <td>${nip}</td>
-                    <td>${city}</td>
-                    <td><code>${gln}</code></td>
-                </tr>
-            `;
+            if (APP_STATE.wmsState.contractors.some(c => c.nip === nip || c.gln === gln)) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Kontrahent o tym numerze NIP lub GLN już istnieje w kartotece (Dostawca i Odbiorca muszą być różnymi podmiotami).';
+                return;
+            }
 
+            const newId = `KONT-00${APP_STATE.wmsState.contractors.length + 1}`;
+            const contrObj = { id: newId, role, name, nip, city, gln };
+            APP_STATE.wmsState.contractors.push(contrObj);
+
+            if (role === 'Dostawca') {
+                APP_STATE.wmsState.contractor = contrObj;
+            } else {
+                APP_STATE.wmsState.recipient = contrObj;
+            }
+
+            renderWmsContractorsTable();
+
+            document.getElementById('wmsContrName').value = '';
+            document.getElementById('wmsContrNip').value = '';
+            document.getElementById('wmsContrCity').value = '';
+            document.getElementById('wmsContrGln').value = '';
+            document.getElementById('wmsContrRole').value = (role === 'Dostawca') ? 'Odbiorca' : 'Dostawca';
+
+            const hasSupplier = APP_STATE.wmsState.contractors.some(c => c.role === 'Dostawca');
+            const hasRecipient = APP_STATE.wmsState.contractors.some(c => c.role === 'Odbiorca');
+
+            if (hasSupplier && hasRecipient) {
+                document.getElementById('wmsTabBtn1').classList.add('done');
+                document.getElementById('wmsBadge1').textContent = '✔';
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `✅ Zapisano obu kontrahentów (Dostawcę oraz Odbiorcę)! Przejdź do zakładki <strong>2️⃣ Kartoteka Towarowa (4 towary)</strong>.`;
+            } else {
+                fb.className = 'feedback-banner success show';
+                fb.innerHTML = `✅ Zapisano kontrahenta <strong>${name}</strong> (${role}). Dodaj teraz <strong>${hasSupplier ? 'Odbiorcę' : 'Dostawcę'}</strong>.`;
+            }
+        }
+
+        function renderWmsContractorsTable() {
+            const tbody = document.getElementById('wmsContractorsTable');
             const pzContrSel = document.getElementById('wmsPzContractor');
-            pzContrSel.innerHTML = `<option value="KONT-001">${name} (NIP: ${nip}, GLN: ${gln})</option>`;
+            const wzRecSel = document.getElementById('wmsWzRecipient');
 
-            document.getElementById('wmsTabBtn1').classList.add('done');
-            document.getElementById('wmsBadge1').textContent = '✔';
-            fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Kontrahent <strong>${name}</strong> został zapisany w kartotece WMS! Przejdź teraz do zakładki <strong>2️⃣ Kartoteka Towarowa</strong>.`;
+            tbody.innerHTML = '';
+            pzContrSel.innerHTML = '<option value="">-- Wybierz Dostawcę --</option>';
+            wzRecSel.innerHTML = '<option value="">-- Wybierz Odbiorcę (innego niż dostawca) --</option>';
+
+            APP_STATE.wmsState.contractors.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${c.id}</strong></td>
+                    <td><span class="tag ${c.role === 'Dostawca' ? 'tag-amber' : 'tag-blue'}">${c.role}</span></td>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.nip}</td>
+                    <td>${c.city}</td>
+                    <td><code>${c.gln}</code></td>
+                `;
+                tbody.appendChild(tr);
+
+                const optText = `${c.name} [${c.role}] (NIP: ${c.nip}, GLN: ${c.gln})`;
+                const opt1 = document.createElement('option');
+                opt1.value = c.id;
+                opt1.textContent = optText;
+                pzContrSel.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = c.id;
+                opt2.textContent = optText;
+                wzRecSel.appendChild(opt2);
+            });
         }
 
         function addWmsProduct() {
@@ -2805,29 +2990,33 @@
             document.getElementById('wmsProdUnit').value = '';
             document.getElementById('wmsProdZone').value = '';
 
-            if (APP_STATE.wmsState.products.length >= 2) {
+            const cnt = APP_STATE.wmsState.products.length;
+            if (cnt >= 4) {
                 document.getElementById('wmsTabBtn2').classList.add('done');
                 document.getElementById('wmsBadge2').textContent = '✔';
                 fb.className = 'feedback-banner success show';
-                fb.innerHTML = `✅ Dodano <strong>${APP_STATE.wmsState.products.length} towary</strong> do kartoteki WMS! Przejdź do zakładki <strong>3️⃣ Dokument PZ</strong>.`;
+                fb.innerHTML = `✅ Dodano wszystkie <strong>${cnt} towary</strong> do kartoteki WMS! Przejdź do zakładki <strong>3️⃣ Dokument Przyjęcia (PZ)</strong>.`;
             } else {
                 fb.className = 'feedback-banner success show';
-                fb.innerHTML = `✅ Dodano pierwszy towar (<strong>${sku}</strong>). Dodaj jeszcze <strong>drugi towar</strong> z polecenia.`;
+                fb.innerHTML = `✅ Dodano towar <strong>${sku}</strong> (${cnt}/4). Dodaj pozostałe towary z polecenia.`;
             }
         }
 
         function renderWmsProductsTable() {
             const tbody = document.getElementById('wmsProductsTable');
             const pzItemSel = document.getElementById('wmsPzItemSelect');
+            const wzItemSel = document.getElementById('wmsWzItemSelect');
 
             if (APP_STATE.wmsState.products.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Kartoteka towarowa jest pusta.</td></tr>';
                 pzItemSel.innerHTML = '<option value="">-- Najpierw dodaj towary w zakładce 2 --</option>';
+                wzItemSel.innerHTML = '<option value="">-- Najpierw zaksięguj PZ w zakładce 3 --</option>';
                 return;
             }
 
             tbody.innerHTML = '';
             pzItemSel.innerHTML = '<option value="">-- Wybierz towar z kartoteki --</option>';
+            wzItemSel.innerHTML = '<option value="">-- Wybierz towar ze stanu magazynowego --</option>';
 
             APP_STATE.wmsState.products.forEach((p, idx) => {
                 const tr = document.createElement('tr');
@@ -2841,10 +3030,15 @@
                 `;
                 tbody.appendChild(tr);
 
-                const opt = document.createElement('option');
-                opt.value = idx;
-                opt.textContent = `${p.sku} — ${p.name} (${p.unit})`;
-                pzItemSel.appendChild(opt);
+                const optPz = document.createElement('option');
+                optPz.value = idx;
+                optPz.textContent = `${p.sku} — ${p.name} (${p.unit})`;
+                pzItemSel.appendChild(optPz);
+
+                const optWz = document.createElement('option');
+                optWz.value = idx;
+                optWz.textContent = `${p.sku} — ${p.name} [Stan: ${p.stock} ${p.unit} | ${p.zone}]`;
+                wzItemSel.appendChild(optWz);
             });
         }
 
@@ -2927,9 +3121,15 @@
             const wzRef = document.getElementById('wmsPzWzRef').value.trim();
             const fb = document.getElementById('wmsPzFeedback');
 
-            if (!contrId || !APP_STATE.wmsState.contractor) {
+            const selectedContr = APP_STATE.wmsState.contractors.find(c => c.id === contrId);
+            if (!selectedContr) {
                 fb.className = 'feedback-banner error show';
-                fb.innerHTML = '⚠ Najpierw zapisz kontrahenta w zakładce 1️⃣ Kartoteka Kontrahentów.';
+                fb.innerHTML = '⚠ Wybierz Dostawcę z kartoteki kontrahentów.';
+                return;
+            }
+            if (selectedContr.role !== 'Dostawca') {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Dokument PZ można wystawić wyłącznie dla kontrahenta o roli <strong>Dostawca</strong>.';
                 return;
             }
             if (!pzNum || !pzDate || !wzRef) {
@@ -2937,12 +3137,13 @@
                 fb.innerHTML = '⚠ Uzupełnij nagłówek dokumentu PZ (Numer PZ, Datę oraz Numer WZ dostawcy).';
                 return;
             }
-            if (APP_STATE.wmsState.pzLines.length < 2) {
+            if (APP_STATE.wmsState.pzLines.length < 4) {
                 fb.className = 'feedback-banner error show';
-                fb.innerHTML = '⚠ Dodaj do dokumentu PZ oba towary z dostawy (minimum 2 pozycje).';
+                fb.innerHTML = '⚠ Dodaj do dokumentu PZ wszystkie 4 towary z dostawy (minimum 4 pozycje).';
                 return;
             }
 
+            APP_STATE.wmsState.contractor = selectedContr;
             APP_STATE.wmsState.products.forEach(p => {
                 const line = APP_STATE.wmsState.pzLines.find(l => l.sku === p.sku);
                 if (line) p.stock = line.qty;
@@ -2951,7 +3152,7 @@
 
             const totalNet = round2(APP_STATE.wmsState.pzLines.reduce((acc, l) => acc + l.value, 0));
             APP_STATE.wmsState.pzPosted = true;
-            APP_STATE.wmsState.pzDoc = { pzNum, pzDate, wzRef, totalNet };
+            APP_STATE.wmsState.pzDoc = { pzNum, pzDate, wzRef, totalNet, supplierId: selectedContr.id };
 
             document.getElementById('wmsTabBtn3').classList.add('done');
             document.getElementById('wmsBadge3').textContent = '✔';
@@ -2960,25 +3161,213 @@
             receiptBox.classList.remove('hidden');
             receiptBox.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:8px;">
-                    <strong style="color: var(--accent-emerald); font-size: 15px;">📄 ZAKSIĘGOWANY DOKUMENT MAGAZYNOWY: ${pzNum}</strong>
-                    <span class="tag tag-emerald">STATUS: ZATWIERDZONY (STAN ZAKTUALIZOWANY)</span>
+                    <strong style="color: var(--accent-emerald); font-size: 15px;">📄 ZAKSIĘGOWANY DOKUMENT PZ: ${pzNum}</strong>
+                    <span class="tag tag-emerald">STAN ZAKTUALIZOWANY (4 POZYCJE)</span>
                 </div>
-                <div>Dostawca: <strong>${APP_STATE.wmsState.contractor.name}</strong> (NIP: ${APP_STATE.wmsState.contractor.nip}, GLN: ${APP_STATE.wmsState.contractor.gln})</div>
+                <div>Dostawca: <strong>${selectedContr.name}</strong> (NIP: ${selectedContr.nip}, GLN: ${selectedContr.gln})</div>
                 <div>Data przyjęcia: <strong>${pzDate}</strong> &nbsp;|&nbsp; Dokument źródłowy: <strong>${wzRef}</strong> &nbsp;|&nbsp; Wartość netto PZ: <strong>${formatPL(totalNet)} zł</strong></div>
             `;
 
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Dokument <strong>${pzNum}</strong> został zaksięgowany w WMS! Kliknij teraz przycisk <strong>„✔ Zweryfikuj cały Krok 5 (WMS)”</strong> poniżej.`;
+            fb.innerHTML = `✅ Dokument <strong>${pzNum}</strong> został zaksięgowany! Przejdź teraz do zakładki <strong>4️⃣ Kompletacja i Dokument Wydania (WZ)</strong>.`;
+        }
+
+        function addWzPickLine() {
+            const idxVal = document.getElementById('wmsWzItemSelect').value;
+            const qty = Number(document.getElementById('wmsWzItemQty').value);
+            const fb = document.getElementById('wmsWzFeedback');
+
+            if (!APP_STATE.wmsState.pzPosted) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Najpierw zatwierdź dokument PZ w zakładce 3️⃣, aby towary pojawiły się na stanie magazynu.';
+                return;
+            }
+            if (idxVal === '' || isNaN(qty) || qty <= 0) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Wybierz towar ze stanu magazynowego oraz wpisz poprawną ilość do kompletacji.';
+                return;
+            }
+
+            const prod = APP_STATE.wmsState.products[Number(idxVal)];
+            if (qty > prod.stock) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = `⚠ Brak wystarczającego stanu dla <strong>${prod.sku}</strong> (dostępne: ${prod.stock} ${prod.unit}, żądano: ${qty} ${prod.unit}).`;
+                return;
+            }
+
+            fb.classList.remove('show');
+            const existingIdx = APP_STATE.wmsState.wzLines.findIndex(l => l.sku === prod.sku);
+            const lineObj = {
+                sku: prod.sku,
+                name: prod.name,
+                zone: prod.zone,
+                unit: prod.unit,
+                qty,
+                availableStock: prod.stock
+            };
+
+            if (existingIdx >= 0) {
+                APP_STATE.wmsState.wzLines[existingIdx] = lineObj;
+            } else {
+                APP_STATE.wmsState.wzLines.push(lineObj);
+            }
+
+            document.getElementById('wmsWzItemSelect').value = '';
+            document.getElementById('wmsWzItemQty').value = '';
+            renderWzLinesTable();
+        }
+
+        function removeWzLine(idx) {
+            APP_STATE.wmsState.wzLines.splice(idx, 1);
+            renderWzLinesTable();
+        }
+
+        function renderWzLinesTable() {
+            const tbody = document.getElementById('wmsWzLinesTable');
+            const lines = APP_STATE.wmsState.wzLines;
+
+            if (lines.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Brak skompletowanych pozycji na dokumencie WZ.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            lines.forEach((l, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><strong>${l.sku}</strong> — ${l.name}</td>
+                    <td><em>${l.zone}</em></td>
+                    <td><strong>${l.qty} ${l.unit}</strong></td>
+                    <td>${l.availableStock} ${l.unit}</td>
+                    <td><button type="button" class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="removeWzLine(${idx})">Usuń</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function postWmsWzDocument() {
+            const wzNum = document.getElementById('wmsWzNumber').value.trim();
+            const wzDate = document.getElementById('wmsWzDate').value;
+            const recId = document.getElementById('wmsWzRecipient').value;
+            const orderRef = document.getElementById('wmsWzOrderRef').value.trim();
+            const fb = document.getElementById('wmsWzFeedback');
+
+            const selectedRec = APP_STATE.wmsState.contractors.find(c => c.id === recId);
+            if (!selectedRec) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Wybierz Odbiorcę z kartoteki kontrahentów.';
+                return;
+            }
+            if (APP_STATE.wmsState.pzDoc && selectedRec.id === APP_STATE.wmsState.pzDoc.supplierId) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Odbiorca na dokumencie WZ musi być <strong>innym kontrahentem niż Dostawca</strong> z dokumentu PZ!';
+                return;
+            }
+            if (selectedRec.role !== 'Odbiorca') {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Wybrany kontrahent nie ma roli <strong>Odbiorca</strong>.';
+                return;
+            }
+            if (!wzNum || !wzDate || !orderRef) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Uzupełnij nagłówek dokumentu WZ (Numer WZ, Datę wydania oraz Numer zlecenia kompletacyjnego).';
+                return;
+            }
+            if (APP_STATE.wmsState.wzLines.length < 4) {
+                fb.className = 'feedback-banner error show';
+                fb.innerHTML = '⚠ Skompletuj wszystkie 4 pozycje asortymentowe przed wystawieniem WZ.';
+                return;
+            }
+
+            if (!APP_STATE.wmsState.wzPosted) {
+                APP_STATE.wmsState.products.forEach(p => {
+                    const line = APP_STATE.wmsState.wzLines.find(l => l.sku === p.sku);
+                    if (line) p.stock = Math.max(0, p.stock - line.qty);
+                });
+                renderWmsProductsTable();
+            }
+
+            APP_STATE.wmsState.recipient = selectedRec;
+            APP_STATE.wmsState.wzPosted = true;
+            APP_STATE.wmsState.wzDoc = { wzNum, wzDate, orderRef, recipientId: selectedRec.id };
+
+            document.getElementById('wmsTabBtn4').classList.add('done');
+            document.getElementById('wmsBadge4').textContent = '✔';
+
+            const receiptBox = document.getElementById('wmsWzReceiptBox');
+            receiptBox.classList.remove('hidden');
+            receiptBox.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:8px;">
+                    <strong style="color: var(--accent-emerald); font-size: 15px;">🚚 ZAKSIĘGOWANY DOKUMENT WYDANIA WZ: ${wzNum}</strong>
+                    <span class="tag tag-emerald">SKOMPLETOWANO I WYDANO (4 POZYCJE)</span>
+                </div>
+                <div>Odbiorca: <strong>${selectedRec.name}</strong> (NIP: ${selectedRec.nip}, GLN: ${selectedRec.gln})</div>
+                <div>Data wydania: <strong>${wzDate}</strong> &nbsp;|&nbsp; Zlecenie kompletacyjne: <strong>${orderRef}</strong></div>
+            `;
+
+            fb.className = 'feedback-banner success show';
+            fb.innerHTML = `✅ Dokument <strong>${wzNum}</strong> został wystawiony dla odbiorcy <strong>${selectedRec.name}</strong>! Kliknij teraz <strong>„✔ Zweryfikuj cały Krok 5 (WMS)”</strong>.`;
+        }
+
+        function computeStep5Points() {
+            const expected = APP_STATE.variantData.wms;
+            const c = APP_STATE.wmsState.contractor;
+            const r = APP_STATE.wmsState.recipient;
+            const prods = APP_STATE.wmsState.products;
+            const pz = APP_STATE.wmsState.pzDoc;
+            const wz = APP_STATE.wmsState.wzDoc;
+            const wzLines = APP_STATE.wmsState.wzLines;
+
+            let pts = 0;
+
+            if (c) {
+                pts += (c.nip === expected.contractor.nip && c.gln === expected.contractor.gln) ? 2 : 1;
+            }
+
+            if (r && (!c || r.nip !== c.nip)) {
+                pts += (r.nip === expected.recipient.nip && r.gln === expected.recipient.gln) ? 2 : 1;
+            }
+
+            const expectedProds = [expected.product1, expected.product2, expected.product3, expected.product4];
+            expectedProds.forEach(ep => {
+                if (prods.some(p => p.sku.toUpperCase() === ep.sku && p.ean === ep.ean)) {
+                    pts += 1;
+                }
+            });
+
+            if (pz) {
+                const pzNumOk = pz.pzNum.toUpperCase() === expected.pzNumber.toUpperCase();
+                const wzOk = pz.wzRef.toUpperCase() === expected.wzRef.toUpperCase();
+                const totalOk = isCloseEnough(pz.totalNet, expected.totalNet, 0.1);
+                if (pzNumOk && wzOk && totalOk) pts += 3;
+                else if (totalOk || pzNumOk) pts += 2;
+                else pts += 1;
+            }
+
+            if (wz && r && (!c || r.nip !== c.nip)) {
+                const wzNumOk = wz.wzNum.toUpperCase() === expected.wzOutNumber.toUpperCase();
+                const picksOk = expectedProds.every(ep => {
+                    const line = wzLines.find(l => l.sku.toUpperCase() === ep.sku);
+                    return line && line.qty === ep.pickQty;
+                });
+                if (wzNumOk && picksOk && r.nip === expected.recipient.nip) pts += 3;
+                else if (picksOk || wzNumOk) pts += 2;
+                else pts += 1;
+            }
+
+            return Math.min(14, pts);
         }
 
         function validateStep5() {
-            const expected = APP_STATE.variantData.wms;
             const c = APP_STATE.wmsState.contractor;
+            const r = APP_STATE.wmsState.recipient;
             const prods = APP_STATE.wmsState.products;
             const pz = APP_STATE.wmsState.pzDoc;
+            const wz = APP_STATE.wmsState.wzDoc;
             const fb = document.getElementById('feedback-5');
 
-            if (!c && prods.length === 0 && !pz) {
+            if (!c && !r && prods.length === 0 && !pz && !wz) {
                 APP_STATE.scores[5] = 0;
                 APP_STATE.completedSteps[5] = true;
                 APP_STATE.maxUnlockedStep = 6;
@@ -2989,42 +3378,13 @@
                 return;
             }
 
-            let pts = 0;
-            if (c.nip === expected.contractor.nip && c.gln === expected.contractor.gln &&
-                c.name.toLowerCase().includes(expected.contractor.name.split(' ')[0].toLowerCase())) {
-                pts += 2;
-            } else {
-                pts += 1;
-            }
-
-            const p1Match = prods.find(p => p.sku.toUpperCase() === expected.product1.sku && p.ean === expected.product1.ean);
-            const p2Match = prods.find(p => p.sku.toUpperCase() === expected.product2.sku && p.ean === expected.product2.ean);
-            if (p1Match && p2Match) {
-                pts += 3;
-            } else if (p1Match || p2Match) {
-                pts += 2;
-            } else {
-                pts += 1;
-            }
-
-            const pzNumOk = pz.pzNum.toUpperCase() === expected.pzNumber.toUpperCase();
-            const wzOk = pz.wzRef.toUpperCase() === expected.wzRef.toUpperCase();
-            const totalOk = isCloseEnough(pz.totalNet, expected.totalNet, 0.1);
-            if (pzNumOk && wzOk && totalOk) {
-                pts += 3;
-            } else if (totalOk || pzNumOk) {
-                pts += 2;
-            } else {
-                pts += 1;
-            }
-
-            APP_STATE.scores[5] = pts;
+            APP_STATE.scores[5] = computeStep5Points();
             APP_STATE.completedSteps[5] = true;
             APP_STATE.maxUnlockedStep = 6;
             document.getElementById('next-5').disabled = false;
 
             fb.className = 'feedback-banner success show';
-            fb.innerHTML = `✅ Operacje WMS zostały zapisane. Kliknij przycisk obok, aby zakończyć i wygenerować pełny sprawdzian wraz z oceną.`;
+            fb.innerHTML = `✅ Operacje WMS (Dostawca, Odbiorca, 4 towary, PZ, Kompletacja i WZ) zostały zapisane. Kliknij przycisk obok, aby zakończyć i wygenerować pełny sprawdzian wraz z oceną.`;
             updateHUD();
         }
 
@@ -3067,7 +3427,7 @@
                 'Krok 2: Grafiki kodów i Test wiedzy ABCD',
                 'Krok 3: Obliczenia cyfry kontrolnej EAN-13 (2 przykłady)',
                 'Krok 4: Kolejność procesów i pytania otwarte',
-                'Krok 5: Symulator WMS (kontrahent, 2 towary, dokument PZ)'
+                'Krok 5: Symulator WMS (Dostawca/Odbiorca, 4 towary, PZ, Kompletacja i WZ)'
             ];
 
             const tbody = document.getElementById('certBreakdownBody');
@@ -3197,11 +3557,13 @@
             });
 
             const c = APP_STATE.wmsState.contractor;
+            const r = APP_STATE.wmsState.recipient;
             const pz = APP_STATE.wmsState.pzDoc;
+            const wz = APP_STATE.wmsState.wzDoc;
             qa.push({
-                pytanie: 'Krok 5 (WMS): Kontrahent, kartoteka 2 towarów i dokument PZ',
-                odpowiedz: c && pz
-                    ? `Kontrahent: ${c.name} (NIP ${c.nip}, GLN ${c.gln}) | Towary: ${APP_STATE.wmsState.products.map(p => p.sku).join(', ')} | PZ: ${pz.pzNum} (${pz.pzDate}), WZ: ${pz.wzRef}, Wartość netto: ${formatPL(pz.totalNet)} zł`
+                pytanie: 'Krok 5 (WMS): Dostawca, Odbiorca, 4 towary, PZ oraz Kompletacja i WZ',
+                odpowiedz: (c || r || pz || wz)
+                    ? `Dostawca: ${c ? `${c.name} (NIP ${c.nip})` : '-'} | Odbiorca: ${r ? `${r.name} (NIP ${r.nip})` : '-'} | Towary: ${APP_STATE.wmsState.products.map(p => p.sku).join(', ') || '-'} | PZ: ${pz ? `${pz.pzNum} (${formatPL(pz.totalNet)} zł)` : '-'} | WZ: ${wz ? `${wz.wzNum} (zlec. ${wz.orderRef})` : '-'}`
                     : 'Nieukończono'
             });
 
@@ -3443,7 +3805,7 @@
                 'Krok 2: Grafiki kodów i Test wiedzy ABCD',
                 'Krok 3: Obliczenia cyfry kontrolnej EAN-13 (2 przykłady)',
                 'Krok 4: Kolejność procesów i pytania otwarte',
-                'Krok 5: Symulator WMS (kontrahent, 2 towary, dokument PZ)'
+                'Krok 5: Symulator WMS (Dostawca/Odbiorca, 4 towary, PZ, Kompletacja i WZ)'
             ];
 
             // Table header
@@ -3824,11 +4186,15 @@
                             <tr><td colspan="2" style="background: rgba(168,85,247,0.12); color: #c084fc; font-weight: 700;">KROK 1: Klasyfikacja oznaczeń i identyfikatorów GS1</td></tr><tr><td>1–6 kolejno</td><td><strong>1. Znak manipulacyjny | 2. Numer SSCC | 3. Znak informacyjny | 4. Numer GLN | 5. Oznaczenie marki / podmiotu | 6. GRAI (nośniki zwrotne)</strong></td></tr><tr><td colspan="2" style="background: rgba(59,130,246,0.12); color: #60a5fa; font-weight: 700;">KROK 4: Kolejność przyjęcia w WMS z Auto-ID</td></tr>
                             <tr><td>Prawidłowa kolejność (1–5)</td><td><strong>1. Awizo/kartoteki → 2. Rampa/plomby → 3. Skanowanie SSCC/RFID → 4. Weryfikacja i dokument PZ → 5. Odłożenie (put-away)</strong></td></tr>
 
-                            <tr><td colspan="2" style="background: rgba(16,185,129,0.12); color: #34d399; font-weight: 700;">KROK 5: Dane do wprowadzenia w systemie WMS</td></tr>
-                            <tr><td>Kontrahent</td><td><strong>${v.wms.contractor.name}</strong> | NIP: <strong>${v.wms.contractor.nip}</strong> | GLN: <strong>${v.wms.contractor.gln}</strong></td></tr>
-                            <tr><td>Towar 1</td><td><strong>${v.wms.product1.sku}</strong> | EAN: <strong>${v.wms.product1.ean}</strong> | Ilość: <strong>${v.wms.product1.qty} ${v.wms.product1.unit}</strong> × <strong>${formatPL(v.wms.product1.price)} zł</strong></td></tr>
-                            <tr><td>Towar 2</td><td><strong>${v.wms.product2.sku}</strong> | EAN: <strong>${v.wms.product2.ean}</strong> | Ilość: <strong>${v.wms.product2.qty} ${v.wms.product2.unit}</strong> × <strong>${formatPL(v.wms.product2.price)} zł</strong></td></tr>
-                            <tr><td>Dokument PZ</td><td>Nr: <strong>${v.wms.pzNumber}</strong> | WZ: <strong>${v.wms.wzRef}</strong> | Razem netto: <strong>${formatPL(v.wms.totalNet)} zł</strong></td></tr>
+                            <tr><td colspan="2" style="background: rgba(16,185,129,0.12); color: #34d399; font-weight: 700;">KROK 5: Dane do wprowadzenia w systemie WMS (4 towary, PZ + Kompletacja i WZ)</td></tr>
+                            <tr><td>Dostawca (PZ)</td><td><strong>${v.wms.contractor.name}</strong> | NIP: <strong>${v.wms.contractor.nip}</strong> | GLN: <strong>${v.wms.contractor.gln}</strong></td></tr>
+                            <tr><td>Odbiorca (WZ)</td><td><strong>${v.wms.recipient.name}</strong> | NIP: <strong>${v.wms.recipient.nip}</strong> | GLN: <strong>${v.wms.recipient.gln}</strong></td></tr>
+                            <tr><td>Towar 1</td><td><strong>${v.wms.product1.sku}</strong> | EAN: <strong>${v.wms.product1.ean}</strong> | PZ: <strong>${v.wms.product1.qty} ${v.wms.product1.unit}</strong> × <strong>${formatPL(v.wms.product1.price)} zł</strong> | WZ: <strong>${v.wms.product1.pickQty} ${v.wms.product1.unit}</strong></td></tr>
+                            <tr><td>Towar 2</td><td><strong>${v.wms.product2.sku}</strong> | EAN: <strong>${v.wms.product2.ean}</strong> | PZ: <strong>${v.wms.product2.qty} ${v.wms.product2.unit}</strong> × <strong>${formatPL(v.wms.product2.price)} zł</strong> | WZ: <strong>${v.wms.product2.pickQty} ${v.wms.product2.unit}</strong></td></tr>
+                            <tr><td>Towar 3</td><td><strong>${v.wms.product3.sku}</strong> | EAN: <strong>${v.wms.product3.ean}</strong> | PZ: <strong>${v.wms.product3.qty} ${v.wms.product3.unit}</strong> × <strong>${formatPL(v.wms.product3.price)} zł</strong> | WZ: <strong>${v.wms.product3.pickQty} ${v.wms.product3.unit}</strong></td></tr>
+                            <tr><td>Towar 4</td><td><strong>${v.wms.product4.sku}</strong> | EAN: <strong>${v.wms.product4.ean}</strong> | PZ: <strong>${v.wms.product4.qty} ${v.wms.product4.unit}</strong> × <strong>${formatPL(v.wms.product4.price)} zł</strong> | WZ: <strong>${v.wms.product4.pickQty} ${v.wms.product4.unit}</strong></td></tr>
+                            <tr><td>Dokument PZ</td><td>Nr: <strong>${v.wms.pzNumber}</strong> | WZ dostawcy: <strong>${v.wms.wzRef}</strong> | Razem netto: <strong>${formatPL(v.wms.totalNet)} zł</strong></td></tr>
+                            <tr><td>Kompletacja i WZ</td><td>Nr WZ: <strong>${v.wms.wzOutNumber}</strong> | Zlecenie: <strong>${v.wms.orderRef}</strong> | Odbiorca: <strong>${v.wms.recipient.name}</strong></td></tr>
                         </tbody>
                     </table>
                 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CMR &amp; Zlecenie Transportowe — Generator Edukacyjny</title>
+<title>CMR, Krajowy List Przewozowy &amp; Zlecenie — Generator Edukacyjny</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='8' y='20' width='28' height='18' rx='3' fill='%2338bdf8'/%3E%3Cpath d='M38 24h10l6 7v7H38V24z' fill='%23f8fafc'/%3E%3Crect x='41' y='27' width='6' height='5' rx='1' fill='%230f172a'/%3E%3Ccircle cx='18' cy='42' r='5.5' fill='%23e2e8f0' stroke='%230f172a' stroke-width='2'/%3E%3Ccircle cx='46' cy='42' r='5.5' fill='%23e2e8f0' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
@@ -855,6 +855,267 @@
     margin-top: 1mm;
   }
 
+  
+  /* Strona Krajowego Listu Przewozowego */
+  .klp-page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    padding: 5mm 6mm;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    border: 1px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #0f172a;
+  }
+
+  .klp-page.klp-egz-1 {
+    --klp-accent: #1e293b;
+    --klp-tint: #f8fafc;
+  }
+
+  .klp-page.klp-egz-2 {
+    --klp-accent: #15803d;
+    --klp-tint: #f0fdf4;
+  }
+
+  .klp-page.klp-egz-3 {
+    --klp-accent: #1d4ed8;
+    --klp-tint: #eff6ff;
+  }
+
+  .klp-page.klp-egz-4 {
+    --klp-accent: #b45309;
+    --klp-tint: #fffbeb;
+  }
+
+  .klp-outer-row {
+    display: grid;
+    grid-template-columns: 7.5mm 1fr 5.5mm;
+    gap: 1.2mm;
+    align-items: stretch;
+  }
+
+  .klp-left-margin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1mm;
+    padding-bottom: 4mm;
+  }
+
+  .klp-big-copy-num {
+    font-size: 24pt;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--klp-accent);
+  }
+
+  .klp-side-vert {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 5.5pt;
+    color: #1e293b;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .klp-right-margin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 40mm;
+  }
+
+  .klp-side-vert-right {
+    writing-mode: vertical-rl;
+    font-size: 5.2pt;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+
+  .klp-grid {
+    border: 1.5px solid var(--klp-accent);
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+  }
+
+  .klp-row-3 {
+    display: grid;
+    grid-template-columns: 33.33% 33.33% 33.34%;
+    border-bottom: 1px solid var(--klp-accent);
+  }
+
+  .klp-row-2-left {
+    display: grid;
+    grid-template-columns: 66.66% 33.34%;
+    border-bottom: 1px solid var(--klp-accent);
+  }
+
+  .klp-cell {
+    border-right: 1px solid var(--klp-accent);
+    padding: 1.5mm 2mm;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .klp-cell:last-child {
+    border-right: none;
+  }
+
+  .klp-section-banner {
+    font-size: 10.5pt;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--klp-accent);
+    border-bottom: 1px solid var(--klp-accent);
+    padding: 1.2mm 2mm;
+    background: var(--klp-tint);
+    text-transform: uppercase;
+  }
+
+  .klp-title-cell {
+    grid-column: span 2;
+    padding: 2mm 2.5mm;
+    background: var(--klp-tint);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .klp-main-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 1.2mm;
+    margin-bottom: 1.2mm;
+  }
+
+  .klp-main-title {
+    font-size: 13.5pt;
+    font-weight: 900;
+    color: var(--klp-accent);
+    letter-spacing: 0.02em;
+  }
+
+  .klp-copy-subtitle {
+    font-size: 6.4pt;
+    font-weight: 800;
+    color: var(--klp-accent);
+    text-transform: uppercase;
+  }
+
+  .klp-legal-note {
+    font-size: 6.1pt;
+    line-height: 1.25;
+    color: #1e293b;
+  }
+
+  .klp-lbl {
+    font-size: 6.1pt;
+    color: #1e293b;
+    line-height: 1.15;
+    margin-bottom: 1mm;
+  }
+
+  .klp-lbl strong {
+    font-weight: 900;
+    color: var(--klp-accent);
+    font-size: 7.2pt;
+    margin-right: 2px;
+  }
+
+  .klp-val {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8.8pt;
+    font-weight: 600;
+    line-height: 1.18;
+    resize: none;
+    outline: none;
+    padding: 0;
+    flex: 1;
+  }
+
+  .klp-adr-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 0.7fr;
+    border-top: 1px solid var(--klp-accent);
+    margin-top: 1mm;
+    padding-top: 1mm;
+    font-size: 6pt;
+    gap: 4px;
+  }
+
+  .klp-adr-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .klp-adr-item input {
+    border: none;
+    border-bottom: 1px dotted #64748b;
+    background: transparent;
+    font-size: 8pt;
+    font-weight: 700;
+    width: 100%;
+    outline: none;
+    padding: 0 2px;
+  }
+
+  .klp-carrier-clause {
+    font-size: 5.5pt;
+    line-height: 1.18;
+    color: #334155;
+    margin-bottom: 1.2mm;
+  }
+
+  .klp-sign-footer {
+    font-size: 5.8pt;
+    color: #1e293b;
+    text-align: center;
+    margin-top: auto;
+    padding-top: 1mm;
+  }
+
+  .klp-bottom-copyright {
+    display: flex;
+    justify-content: space-between;
+    font-size: 5.5pt;
+    color: #475569;
+    padding: 0.8mm 7.5mm 0 8.5mm;
+  }
+
+  .klp-time-line {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 6pt;
+    margin-top: 2mm;
+  }
+
+  .klp-time-line input {
+    border: none;
+    border-bottom: 1px solid #334155;
+    background: transparent;
+    font-size: 8pt;
+    font-weight: 700;
+    width: 65%;
+    outline: none;
+    padding: 0 2px;
+  }
+
   /* Strona Zlecenia Przewozowego */
   .order-page {
     width: 210mm;
@@ -1110,6 +1371,7 @@
     }
 
     .cmr-page,
+    .klp-page,
     .order-page {
       width: 210mm !important;
       min-height: 297mm !important;
@@ -1121,6 +1383,7 @@
     }
 
     .cmr-page:last-child,
+    .klp-page:last-child,
     .order-page:last-child {
       page-break-after: auto;
       break-after: auto;
@@ -1158,8 +1421,8 @@
       </span>
       <span class="logo-oval">CMR</span>
       <div>
-        <div class="brand-name">CMR &amp; Zlecenie Transportowe — Generator Edukacyjny</div>
-        <div class="brand-meta">Format A4 • Konwencyjny układ CMR (rubryki 1–24) + Zlecenie</div>
+        <div class="brand-name">CMR, Krajowy List Przewozowy &amp; Zlecenie — Generator Edukacyjny</div>
+        <div class="brand-meta">Format A4 • CMR (1–24) • Krajowy List Przewozowy (1–20) • Zlecenie</div>
       </div>
     </div>
     <div class="brand-meta">Podgląd na żywo • Druk / Zapis do PDF / E-mail</div>
@@ -1169,16 +1432,17 @@
   <div class="nav-bar">
     <div class="nav-tabs">
       <button type="button" id="btnTabCmr" class="nav-tab active" onclick="setMode('cmr')">List przewozowy CMR</button>
+      <button type="button" id="btnTabKlp" class="nav-tab" onclick="setMode('klp')">Krajowy List Przewozowy</button>
       <button type="button" id="btnTabOrder" class="nav-tab" onclick="setMode('order')">Zlecenie transportowe</button>
     </div>
 
     <div class="nav-actions">
       <select id="copyFilter" class="select-filter" onchange="changeCopyFilter()">
         <option value="all">Wszystkie 4 egzemplarze</option>
-        <option value="1">Egzemplarz 1 — Nadawca</option>
-        <option value="2">Egzemplarz 2 — Odbiorca</option>
-        <option value="3">Egzemplarz 3 — Przewoźnik</option>
-        <option value="4">Egzemplarz 4 — Rozliczeniowy</option>
+        <option value="1">Egzemplarz 1 — Nadawca (Grzbiet)</option>
+        <option value="2">Egzemplarz 2 — Odbiorca (Ceduła)</option>
+        <option value="3">Egzemplarz 3 — Przewoźnik (Wtórnik)</option>
+        <option value="4">Egzemplarz 4 — Rozliczeniowy (Oryginał)</option>
       </select>
       <button type="button" class="btn btn-danger" onclick="resetActiveForm()">Wyczyść formularz</button>
       <button type="button" id="topSendMailBtn" class="btn btn-success" onclick="sendSelectedDocumentsEmail()">Wyślij PDF e-mailem</button>
@@ -1198,6 +1462,10 @@
             <label class="doc-choice-lbl">
               <input type="checkbox" id="chkDocCmr" checked onchange="onDocChoiceChange()" />
               <span>List przewozowy CMR</span>
+            </label>
+            <label class="doc-choice-lbl">
+              <input type="checkbox" id="chkDocKlp" onchange="onDocChoiceChange()" />
+              <span>Krajowy List Przewozowy</span>
             </label>
             <label class="doc-choice-lbl">
               <input type="checkbox" id="chkDocOrder" onchange="onDocChoiceChange()" />
@@ -1361,6 +1629,162 @@
         </div>
       </div>
 
+            <!-- Formularz Krajowego Listu Przewozowego -->
+      <div id="formKlp" style="display:none;">
+        <h2 class="panel-title">Dane krajowego listu przewozowego</h2>
+
+        <div class="sec-box">
+          <div class="sec-head"><span>Nagłówek i załadunek (1–5)</span></div>
+          <div class="inp-box">
+            <label>List przewozowy nr</label>
+            <input type="text" data-klp="klp_no" />
+          </div>
+          <div class="inp-box">
+            <label>1. Nadawca (nazwisko lub nazwa, adres)</label>
+            <textarea data-klp="klp_1"></textarea>
+          </div>
+          <div class="inp-box">
+            <label>2. Odbiorca (nazwisko lub nazwa, adres)</label>
+            <textarea data-klp="klp_2"></textarea>
+          </div>
+          <div class="inp-box">
+            <label>3. Miejsce przeznaczenia</label>
+            <input type="text" data-klp="klp_3" />
+          </div>
+          <div class="inp-box">
+            <label>4. Miejsce i data załadunku</label>
+            <input type="text" data-klp="klp_4" />
+          </div>
+          <div class="inp-box">
+            <label>5. Załączone dokumenty</label>
+            <input type="text" data-klp="klp_5" />
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <div class="sec-head"><span>Ładunek i klasyfikacja ADR (6)</span></div>
+          <div class="inp-box">
+            <label>6. Ładunek: cechy i numery, ilość sztuk, opakowanie, rodzaj towaru, waga brutto (kg), objętość (m³), wg załącznika nr</label>
+            <textarea data-klp="klp_6" style="min-height:76px;"></textarea>
+          </div>
+          <div class="row-3">
+            <div class="inp-box">
+              <label>Klasa (ADR)</label>
+              <input type="text" data-klp="klp_adr_class" />
+            </div>
+            <div class="inp-box">
+              <label>Liczba (ADR)</label>
+              <input type="text" data-klp="klp_adr_num" />
+            </div>
+            <div class="inp-box">
+              <label>Litera (ADR)</label>
+              <input type="text" data-klp="klp_adr_let" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <div class="sec-head"><span>Wystawienie, plomba i nadawca (7–9)</span></div>
+          <div class="inp-box">
+            <label>7. Podpis i stempel nadawcy (tekst)</label>
+            <input type="text" data-klp="klp_7" />
+          </div>
+          <div class="inp-box">
+            <label>Podpis odręczny nadawcy (rubryka 7)</label>
+            <canvas id="padKlp" class="sig-pad" width="380" height="92"></canvas>
+            <div style="margin-top:5px;">
+              <button type="button" class="btn" style="padding:3px 8px;font-size:11px;" onclick="wipePad('klp')">Wyczyść podpis</button>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="inp-box">
+              <label>8. Miejsce i data wystawienia</label>
+              <input type="text" data-klp="klp_8" />
+            </div>
+            <div class="inp-box">
+              <label>9. Plomba nr</label>
+              <input type="text" data-klp="klp_9" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <div class="sec-head"><span>Rozładunek i odbiór przesyłki (10–13)</span></div>
+          <div class="inp-box">
+            <label>10. Stan plomby</label>
+            <input type="text" data-klp="klp_10" />
+          </div>
+          <div class="inp-box">
+            <label>11. Zastrzeżenia i uwagi odbiorcy</label>
+            <textarea data-klp="klp_11"></textarea>
+          </div>
+          <div class="row-2">
+            <div class="inp-box">
+              <label>12. Przesyłkę otrzymano — miejscowość</label>
+              <input type="text" data-klp="klp_12_place" />
+            </div>
+            <div class="inp-box">
+              <label>12. Przesyłkę otrzymano — data</label>
+              <input type="text" data-klp="klp_12_date" />
+            </div>
+          </div>
+          <div class="inp-box">
+            <label>12. Podpis i stempel odbiorcy (tekst)</label>
+            <input type="text" data-klp="klp_12_sign" />
+          </div>
+          <div class="row-3">
+            <div class="inp-box">
+              <label>13. Godzina przyjazdu</label>
+              <input type="text" data-klp="klp_13_arr" />
+            </div>
+            <div class="inp-box">
+              <label>13. Zakończenie rozład.</label>
+              <input type="text" data-klp="klp_13_end" />
+            </div>
+            <div class="inp-box">
+              <label>13. Godzina odjazdu</label>
+              <input type="text" data-klp="klp_13_dep" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <div class="sec-head"><span>Przewoźnik i uwagi (14–20)</span></div>
+          <div class="inp-box">
+            <label>14. Przewoźnik</label>
+            <textarea data-klp="klp_14"></textarea>
+          </div>
+          <div class="inp-box">
+            <label>15. Nr rej. samochodu / Nr rej. naczepy / przyczepy</label>
+            <input type="text" data-klp="klp_15" />
+          </div>
+          <div class="inp-box">
+            <label>16. Imię i nazwisko kierowcy</label>
+            <input type="text" data-klp="klp_16" />
+          </div>
+          <div class="inp-box">
+            <label>17. Zastrzeżenia i uwagi przewoźnika (przy załadunku)</label>
+            <textarea data-klp="klp_17"></textarea>
+          </div>
+          <div class="inp-box">
+            <label>18. Czytelny podpis i stempel przewoźnika</label>
+            <input type="text" data-klp="klp_18" />
+          </div>
+          <div class="inp-box">
+            <label>19. Zastrzeżenia i uwagi przewoźnika (przy rozładunku)</label>
+            <textarea data-klp="klp_19"></textarea>
+          </div>
+          <div class="inp-box">
+            <label>20. Uwagi / rozliczenie przewoźnika</label>
+            <textarea data-klp="klp_20"></textarea>
+          </div>
+          <div class="inp-box">
+            <label>20. Czytelny podpis kierowcy po rozładunku</label>
+            <input type="text" data-klp="klp_20_sign" />
+          </div>
+        </div>
+      </div>
+
       <!-- Formularz Zlecenia Transportowego -->
       <div id="formOrder" style="display:none;">
         <h2 class="panel-title">Dane zlecenia transportowego</h2>
@@ -1497,6 +1921,7 @@
     <!-- Prawa kolumna podglądu A4 -->
     <main class="preview-col">
       <div id="cmrPreview" style="display:flex;flex-direction:column;align-items:center;gap:18px;"></div>
+      <div id="klpPreview" style="display:none;flex-direction:column;align-items:center;gap:18px;"></div>
       <div id="orderPreview" style="display:none;flex-direction:column;align-items:center;gap:18px;"></div>
     </main>
   </div>
@@ -1512,6 +1937,13 @@
     { n: 2, cls: "egz-2", name: "EGZEMPLARZ DLA ODBIORCY", desc: "Exemplar für den Empfänger • Copy for consignee" },
     { n: 3, cls: "egz-3", name: "EGZEMPLARZ DLA PRZEWOŹNIKA", desc: "Exemplar für den Frachtführer • Copy for carrier" },
     { n: 4, cls: "egz-4", name: "EGZEMPLARZ ROZLICZENIOWY", desc: "Exemplar für Abrechnung • Copy for accounting" }
+  ];
+
+  const KLP_COPIES = [
+    { n: 1, cls: "klp-egz-1", name: "EGZEMPLARZ 1 — GRZBIET (DLA NADAWCY)" },
+    { n: 2, cls: "klp-egz-2", name: "EGZEMPLARZ 2 — CEDUŁA (DLA ODBIORCY)" },
+    { n: 3, cls: "klp-egz-3", name: "EGZEMPLARZ 3 — WTÓRNIK (DLA PRZEWOŹNIKA)" },
+    { n: 4, cls: "klp-egz-4", name: "EGZEMPLARZ 4 — ORYGINAŁ (ROZLICZENIOWY)" }
   ];
 
   const DEFAULT_TERMS = 'WARUNKI ZLECENIA TRANSPORTOWEGO\n1. Podstawa prawna i akceptacja: W sprawach nieuregulowanych stosuje się przepisy Prawa przewozowego lub Konwencji CMR. Brak pisemnej odmowy w ciągu 30 minut od otrzymania zlecenia oznacza jego pełną akceptację.\n2. Realizacja i OCP: Przewoźnik gwarantuje sprawny i czysty pojazd oraz aktualne ubezpieczenie OCP (obejmujące kradzież i rabunek) na sumę nie niższą niż wartość towaru. Zakazuje się przeładunków, doładunków oraz podzlecania przewozu osobom trzecim bez pisemnej zgody Zleceniodawcy.\n3. Dokumenty i płatność: Podstawą płatności jest dostarczenie oryginałów dokumentów przewozowych (CMR, WZ) bez zastrzeżeń w terminie do 14 dni od rozładunku. Termin płatności wynosi [np. 45] dni od otrzymania prawidłowej faktury wraz z kompletem dokumentów.\n4. Postoje i kary umowne: Pierwsze 24 godziny postoju na załadunku i rozładunku (z wyłączeniem dni wolnych od pracy) są wolne od opłat. Zleceniodawca ma prawo naliczyć karę umowną w wysokości 100% frachtu za niepodstawienie auta lub odstąpienie od zlecenia oraz 100 EUR za każdą rozpoczętą dobę opóźnienia.\n5. Palety: Przewoźnik zobowiązany jest do zwrotu pobranych palet wymiennych (EPAL) lub przedstawienia kwitu paletowego pod rygorem obciążenia kosztem 15 EUR za każdą brakującą sztukę.\n6. Ochrona klienta: Przewoźnik zobowiązuje się nie kontaktować i nie składać ofert bezpośrednio kontrahentom Zleceniodawcy wskazanym w zleceniu przez okres 12 miesięcy od jego realizacji, pod rygorem kary umowną w wysokości 10 000 EUR.\n7. Postanowienia końcowe: Wszelkie zmiany wymagają formy pisemnej lub e-mailowej. Spory rozstrzyga sąd właściwy dla siedziby Zleceniodawcy.';
@@ -1557,6 +1989,38 @@
       vol: ""
     })),
     cmrSig: "",
+    klp: {
+      klp_no: "",
+      klp_1: "",
+      klp_2: "",
+      klp_3: "",
+      klp_4: "",
+      klp_5: "",
+      klp_6: "",
+      klp_adr_class: "",
+      klp_adr_num: "",
+      klp_adr_let: "",
+      klp_7: "",
+      klp_8: "",
+      klp_9: "",
+      klp_10: "",
+      klp_11: "",
+      klp_12_place: "",
+      klp_12_date: "",
+      klp_12_sign: "",
+      klp_13_arr: "",
+      klp_13_end: "",
+      klp_13_dep: "",
+      klp_14: "",
+      klp_15: "",
+      klp_16: "",
+      klp_17: "",
+      klp_18: "",
+      klp_19: "",
+      klp_20: "",
+      klp_20_sign: ""
+    },
+    klpSig: "",
     order: {
       ord_no: "",
       ord_date: "",
@@ -1648,30 +2112,38 @@
 
   window.onDocChoiceChange = function() {
     const cmrChecked = Boolean(document.getElementById("chkDocCmr")?.checked);
+    const klpChecked = Boolean(document.getElementById("chkDocKlp")?.checked);
     const ordChecked = Boolean(document.getElementById("chkDocOrder")?.checked);
-    if (cmrChecked && !ordChecked && appState.mode !== "cmr") {
-      window.setMode("cmr");
-    } else if (ordChecked && !cmrChecked && appState.mode !== "order") {
-      window.setMode("order");
+    const count = [cmrChecked, klpChecked, ordChecked].filter(Boolean).length;
+    if (count === 1) {
+      if (cmrChecked && appState.mode !== "cmr") window.setMode("cmr");
+      else if (klpChecked && appState.mode !== "klp") window.setMode("klp");
+      else if (ordChecked && appState.mode !== "order") window.setMode("order");
     }
   };
 
   window.setMode = function(m) {
     appState.mode = m;
     const isCmr = m === "cmr";
+    const isKlp = m === "klp";
+    const isOrder = m === "order";
     document.getElementById("btnTabCmr").classList.toggle("active", isCmr);
-    document.getElementById("btnTabOrder").classList.toggle("active", !isCmr);
+    document.getElementById("btnTabKlp").classList.toggle("active", isKlp);
+    document.getElementById("btnTabOrder").classList.toggle("active", isOrder);
     document.getElementById("formCmr").style.display = isCmr ? "block" : "none";
-    document.getElementById("formOrder").style.display = isCmr ? "none" : "block";
-    document.getElementById("copyFilter").style.display = isCmr ? "inline-block" : "none";
+    document.getElementById("formKlp").style.display = isKlp ? "block" : "none";
+    document.getElementById("formOrder").style.display = isOrder ? "block" : "none";
+    document.getElementById("copyFilter").style.display = (isCmr || isKlp) ? "inline-block" : "none";
     document.getElementById("cmrPreview").style.display = isCmr ? "flex" : "none";
-    document.getElementById("orderPreview").style.display = isCmr ? "none" : "flex";
+    document.getElementById("klpPreview").style.display = isKlp ? "flex" : "none";
+    document.getElementById("orderPreview").style.display = isOrder ? "flex" : "none";
     runAutoFit();
   };
 
   window.changeCopyFilter = function() {
     appState.copyFilter = document.getElementById("copyFilter").value;
     drawCmrPages();
+    drawKlpPages();
   };
 
   window.addCargoItem = function() {
@@ -1975,6 +2447,223 @@
     runAutoFit();
   }
 
+  function drawKlpPages() {
+    const host = document.getElementById("klpPreview");
+    if (!host) return;
+
+    const list = appState.copyFilter === "all"
+      ? KLP_COPIES
+      : KLP_COPIES.filter((c) => String(c.n) === appState.copyFilter);
+
+    const sigBlock = appState.klpSig
+      ? `<img src="${appState.klpSig}" alt="Podpis nadawcy" class="sig-preview-img" />`
+      : "";
+
+    host.innerHTML = list.map((copy) => `
+      <article class="klp-page ${copy.cls}">
+        <div>
+          <div class="klp-outer-row">
+            <div class="klp-left-margin">
+              <div class="klp-big-copy-num">${copy.n}</div>
+              <div class="klp-side-vert">Nadawca wypełnia rubryki <strong>1–9</strong> &nbsp;&nbsp; Odbiorca wypełnia rubryki <strong>10–13</strong> &nbsp;&nbsp; Przewoźnik wypełnia rubryki <strong>14–20</strong></div>
+            </div>
+
+            <div class="klp-grid">
+              <!-- Wiersz 1: ZAŁADUNEK + LIST PRZEWOZOWY NR -->
+              <div class="klp-row-3">
+                <div class="klp-cell" style="padding:0;">
+                  <div class="klp-section-banner">ZAŁADUNEK</div>
+                  <div style="padding:1.5mm 2mm;display:flex;flex-direction:column;flex:1;min-height:24mm;">
+                    <div class="klp-lbl"><strong>1</strong> Nadawca (nazwisko lub nazwa, adres)</div>
+                    <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_1">${esc(appState.klp.klp_1)}</textarea>
+                  </div>
+                </div>
+                <div class="klp-title-cell">
+                  <div>
+                    <div class="klp-main-title-row">
+                      <div style="display:flex;align-items:baseline;gap:6px;flex:1;">
+                        <span class="klp-main-title">LIST PRZEWOZOWY NR</span>
+                        <input type="text" data-klp="klp_no" value="${esc(appState.klp.klp_no)}" style="border:none;border-bottom:1.5px solid var(--klp-accent);background:transparent;font-size:11.5pt;font-weight:900;width:115px;outline:none;color:var(--klp-accent);" />
+                      </div>
+                      <span class="klp-copy-subtitle">${copy.name}</span>
+                    </div>
+                    <div class="klp-legal-note">
+                      Ten list przewozowy stanowi jednocześnie umowę na wykonywaną usługę transportową, która podlega obowiązującym przepisom polskiego prawa przewozowego.<br/><br/>
+                      Wszelkie roszczenia z tytułu szkód majątkowych wyrządzonych podczas świadczenia niniejszego zlecenia są pokrywane z aktualnej polisy OC przewoźnika.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wiersz 2: 2 Odbiorca | 4 Miejsce i data załadunku | 14 Przewoźnik -->
+              <div class="klp-row-3">
+                <div class="klp-cell" style="min-height:24mm;">
+                  <div class="klp-lbl"><strong>2</strong> Odbiorca (nazwisko lub nazwa, adres)</div>
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_2">${esc(appState.klp.klp_2)}</textarea>
+                </div>
+                <div class="klp-cell" style="min-height:24mm;">
+                  <div class="klp-lbl"><strong>4</strong> Miejsce i data załadunku</div>
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_4">${esc(appState.klp.klp_4)}</textarea>
+                </div>
+                <div class="klp-cell" style="min-height:24mm;">
+                  <div class="klp-lbl"><strong>14</strong> Przewoźnik</div>
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_14">${esc(appState.klp.klp_14)}</textarea>
+                </div>
+              </div>
+
+              <!-- Wiersz 3: 3 Miejsce przeznaczenia | 5 Załączone dokumenty | 15 + 16 -->
+              <div class="klp-row-3">
+                <div class="klp-cell" style="min-height:24mm;">
+                  <div class="klp-lbl"><strong>3</strong> Miejsce przeznaczenia</div>
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_3">${esc(appState.klp.klp_3)}</textarea>
+                </div>
+                <div class="klp-cell" style="min-height:24mm;">
+                  <div class="klp-lbl"><strong>5</strong> Załączone dokumenty</div>
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_5">${esc(appState.klp.klp_5)}</textarea>
+                </div>
+                <div class="klp-cell" style="padding:0;min-height:24mm;">
+                  <div style="padding:1.4mm 2mm;border-bottom:1px solid var(--klp-accent);flex:1;display:flex;flex-direction:column;">
+                    <div class="klp-lbl"><strong>15</strong> Nr rej. samochodu / Nr rej. naczepy / przyczepy</div>
+                    <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_15" value="${esc(appState.klp.klp_15)}" />
+                  </div>
+                  <div style="padding:1.4mm 2mm;flex:1;display:flex;flex-direction:column;">
+                    <div class="klp-lbl"><strong>16</strong> Imię i nazwisko kierowcy</div>
+                    <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_16" value="${esc(appState.klp.klp_16)}" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wiersz 4: 6 Ładunek (2 kolumny) + ADR | 17 Zastrzeżenia i uwagi przewoźnika -->
+              <div class="klp-row-2-left">
+                <div class="klp-cell" style="min-height:54mm;">
+                  <div class="klp-lbl"><strong>6</strong> Ładunek: cechy i numery, ilość sztuk, opakowanie, rodzaj towaru, waga brutto (kg), objętość (m³), wg załącznika nr</div>
+                  <textarea class="klp-val" data-max-pt="10.2" data-min-pt="7.5" data-klp="klp_6" style="min-height:38mm;">${esc(appState.klp.klp_6)}</textarea>
+                  <div class="klp-adr-bar">
+                    <div class="klp-adr-item"><span>Klasa</span><input type="text" data-klp="klp_adr_class" value="${esc(appState.klp.klp_adr_class)}" /></div>
+                    <div class="klp-adr-item"><span>Liczba</span><input type="text" data-klp="klp_adr_num" value="${esc(appState.klp.klp_adr_num)}" /></div>
+                    <div class="klp-adr-item"><span>Litera</span><input type="text" data-klp="klp_adr_let" value="${esc(appState.klp.klp_adr_let)}" /></div>
+                    <div class="klp-adr-item" style="justify-content:flex-end;font-weight:700;">(ADR*)</div>
+                  </div>
+                </div>
+                <div class="klp-cell" style="min-height:54mm;">
+                  <div class="klp-lbl"><strong>17</strong> Zastrzeżenia i uwagi przewoźnika</div>
+                  <div class="klp-carrier-clause">
+                    Przewoźnik nie ponosi odpowiedzialności za braki towaru znajdujące się w opakowaniu zbiorczym, których ilości nie jest w stanie stwierdzić, pod warunkiem, że opakowanie nie będzie nosiło śladów naruszeń.<br/><br/>
+                    Przewoźnik podczas załadunku nie ma możliwości stwierdzenia wagi towaru, jego jakości i rzeczywistej zawartości opakowań zbiorczych.
+                  </div>
+                  <textarea class="klp-val" data-max-pt="8.6" data-min-pt="6.8" data-klp="klp_17">${esc(appState.klp.klp_17)}</textarea>
+                </div>
+              </div>
+
+              <!-- Wiersz 5: 7 Podpis i stempel nadawcy | 8 Miejsce i data wystawienia + 9 Plomba nr | 18 Czytelny podpis i stempel przewoźnika -->
+              <div class="klp-row-3">
+                <div class="klp-cell" style="min-height:26mm;">
+                  <div class="klp-lbl"><strong>7</strong> Podpis i stempel nadawcy</div>
+                  <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_7" value="${esc(appState.klp.klp_7)}" />
+                  ${sigBlock}
+                </div>
+                <div class="klp-cell" style="padding:0;min-height:26mm;">
+                  <div style="padding:1.4mm 2mm;border-bottom:1px solid var(--klp-accent);flex:1.4;display:flex;flex-direction:column;">
+                    <div class="klp-lbl"><strong>8</strong> Miejsce i data wystawienia</div>
+                    <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_8">${esc(appState.klp.klp_8)}</textarea>
+                  </div>
+                  <div style="padding:1.4mm 2mm;flex:1;display:flex;flex-direction:column;">
+                    <div class="klp-lbl"><strong>9</strong> Plomba nr</div>
+                    <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_9" value="${esc(appState.klp.klp_9)}" />
+                  </div>
+                </div>
+                <div class="klp-cell" style="min-height:26mm;">
+                  <div class="klp-lbl"><strong>18</strong> Czytelny podpis i stempel przewoźnika</div>
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_18">${esc(appState.klp.klp_18)}</textarea>
+                </div>
+              </div>
+
+              <!-- Wiersz 6: ROZŁADUNEK + 10 Stan plomby + 19 Zastrzeżenia -->
+              <div class="klp-row-3">
+                <div class="klp-cell" style="padding:0;justify-content:center;">
+                  <div class="klp-section-banner" style="border-bottom:none;height:100%;display:flex;align-items:center;">ROZŁADUNEK</div>
+                </div>
+                <div class="klp-cell">
+                  <div class="klp-lbl"><strong>10</strong> Stan plomby</div>
+                  <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_10" value="${esc(appState.klp.klp_10)}" />
+                </div>
+                <div class="klp-cell">
+                  <div class="klp-lbl"><strong>19</strong> Zastrzeżenia i uwagi przewoźnika</div>
+                  <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_19" value="${esc(appState.klp.klp_19)}" />
+                </div>
+              </div>
+
+              <!-- Wiersz 7: 11 Zastrzeżenia i uwagi odbiorcy (2 kolumny) | Kontynuacja 19 -->
+              <div class="klp-row-2-left">
+                <div class="klp-cell" style="min-height:42mm;">
+                  <div class="klp-lbl"><strong>11</strong> Zastrzeżenia i uwagi odbiorcy</div>
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_11">${esc(appState.klp.klp_11)}</textarea>
+                </div>
+                <div class="klp-cell" style="min-height:42mm;">
+                  <textarea class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_19">${esc(appState.klp.klp_19)}</textarea>
+                </div>
+              </div>
+
+              <!-- Wiersz 8 (dolny): 12 Przesyłkę otrzymano | 13 Godzina | 20 -->
+              <div class="klp-row-3" style="border-bottom:none;">
+                <div class="klp-cell" style="min-height:34mm;">
+                  <div class="klp-lbl"><strong>12</strong> Przesyłkę otrzymano</div>
+                  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:6px;margin-top:1mm;font-size:6pt;">
+                    <div>
+                      <div>miejscowość</div>
+                      <input type="text" data-klp="klp_12_place" value="${esc(appState.klp.klp_12_place)}" style="border:none;border-bottom:1px dotted #64748b;background:transparent;width:100%;font-size:8.4pt;font-weight:700;outline:none;margin-top:2px;" />
+                    </div>
+                    <div>
+                      <div>data</div>
+                      <input type="text" data-klp="klp_12_date" value="${esc(appState.klp.klp_12_date)}" style="border:none;border-bottom:1px dotted #64748b;background:transparent;width:100%;font-size:8.4pt;font-weight:700;outline:none;margin-top:2px;" />
+                    </div>
+                  </div>
+                  <input type="text" class="klp-val" data-max-pt="8.6" data-min-pt="6.8" data-klp="klp_12_sign" value="${esc(appState.klp.klp_12_sign)}" style="margin-top:3mm;text-align:center;" />
+                  <div class="klp-sign-footer">Podpis i stempel odbiorcy</div>
+                </div>
+
+                <div class="klp-cell" style="min-height:34mm;">
+                  <div class="klp-lbl"><strong>13</strong> Godzina:</div>
+                  <div class="klp-time-line">
+                    <span>przyjazdu</span>
+                    <input type="text" data-klp="klp_13_arr" value="${esc(appState.klp.klp_13_arr)}" />
+                  </div>
+                  <div class="klp-time-line">
+                    <span style="line-height:1.05;">zakończenie<br/>rozładunku</span>
+                    <input type="text" data-klp="klp_13_end" value="${esc(appState.klp.klp_13_end)}" />
+                  </div>
+                  <div class="klp-time-line">
+                    <span>odjazdu</span>
+                    <input type="text" data-klp="klp_13_dep" value="${esc(appState.klp.klp_13_dep)}" />
+                  </div>
+                </div>
+
+                <div class="klp-cell" style="min-height:34mm;">
+                  <div class="klp-lbl"><strong>20</strong></div>
+                  <textarea class="klp-val" data-max-pt="8.6" data-min-pt="6.8" data-klp="klp_20">${esc(appState.klp.klp_20)}</textarea>
+                  <input type="text" class="klp-val" data-max-pt="8.4" data-min-pt="6.8" data-klp="klp_20_sign" value="${esc(appState.klp.klp_20_sign)}" style="text-align:center;flex:0;" />
+                  <div class="klp-sign-footer">Czytelny podpis kierowcy po rozładunku</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="klp-right-margin">
+              <div class="klp-side-vert-right">(ADR*) w przypadku przewozu towarów niebezpiecznych, oprócz ewentualnego posiadania zaświadczenia, należy podać w ostatnim wierszu liczbę oraz w danym przypadku literę.</div>
+            </div>
+          </div>
+
+          <div class="klp-bottom-copyright">
+            <span>Wzór listu przewozowego prawnie zastrzeżony</span>
+            <span>(V. 2007)</span>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    wireInputs();
+    runAutoFit();
+  }
+
   window.addActionRow = function() {
     appState.actions.push({ kind: "załadunek", placeDate: "", contact: "" });
     drawActionsForm();
@@ -2242,6 +2931,20 @@
         el.textContent = appState.order[k];
       }
     });
+
+    document.querySelectorAll("[data-klp]").forEach((el) => {
+      const k = el.getAttribute("data-klp");
+      if ("value" in el) {
+        if (el.value !== appState.klp[k]) el.value = appState.klp[k];
+        el.oninput = function() {
+          appState.klp[k] = this.value;
+          document.querySelectorAll(`[data-klp="${k}"]`).forEach((peer) => {
+            if (peer !== this && "value" in peer) peer.value = this.value;
+          });
+          runAutoFit();
+        };
+      }
+    });
   }
 
   function initPad(canvasId, propName) {
@@ -2289,6 +2992,7 @@
       active = false;
       appState[propName] = c.toDataURL("image/png");
       if (propName === "cmrSig") drawCmrPages();
+      else if (propName === "klpSig") drawKlpPages();
       else drawOrderPage();
     }
 
@@ -2306,6 +3010,11 @@
       if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
       appState.cmrSig = "";
       drawCmrPages();
+    } else if (which === "klp") {
+      const c = document.getElementById("padKlp");
+      if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      appState.klpSig = "";
+      drawKlpPages();
     } else {
       const c = document.getElementById("padOrder");
       if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
@@ -2325,6 +3034,12 @@
       if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
       drawCargoForm();
       drawCmrPages();
+    } else if (appState.mode === "klp") {
+      Object.keys(appState.klp).forEach((k) => { appState.klp[k] = ""; });
+      appState.klpSig = "";
+      const c = document.getElementById("padKlp");
+      if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      drawKlpPages();
     } else {
       Object.keys(appState.order).forEach((k) => {
         appState.order[k] = k === "ord_carrier_sign" ? DEFAULT_CARRIER_SIGN : (k === "ord_vat" ? "23" : (k === "ord_terms" ? DEFAULT_TERMS : ""));
@@ -2485,12 +3200,18 @@
 
   window.sendSelectedDocumentsEmail = async function() {
     const cmrChecked = Boolean(document.getElementById("chkDocCmr")?.checked);
+    const klpChecked = Boolean(document.getElementById("chkDocKlp")?.checked);
     const ordChecked = Boolean(document.getElementById("chkDocOrder")?.checked);
     const mailInput = document.getElementById("studentMailInput");
     const studentEmail = String(mailInput?.value || "").trim();
 
-    if (!cmrChecked && !ordChecked) {
-      showToast("Zaznacz przynajmniej jeden dokument (CMR lub Zlecenie transportowe).", "err");
+    const selectedNames = [];
+    if (cmrChecked) selectedNames.push("List przewozowy CMR");
+    if (klpChecked) selectedNames.push("Krajowy List Przewozowy");
+    if (ordChecked) selectedNames.push("Zlecenie transportowe");
+
+    if (selectedNames.length === 0) {
+      showToast("Zaznacz przynajmniej jeden dokument (CMR, Krajowy List Przewozowy lub Zlecenie).", "err");
       return;
     }
 
@@ -2500,11 +3221,8 @@
       return;
     }
 
-    if (cmrChecked && !ordChecked) {
-      const ok = await askSingleDocConfirmation("List przewozowy CMR");
-      if (!ok) return;
-    } else if (!cmrChecked && ordChecked) {
-      const ok = await askSingleDocConfirmation("Zlecenie transportowe");
+    if (selectedNames.length === 1) {
+      const ok = await askSingleDocConfirmation(selectedNames[0]);
       if (!ok) return;
     }
 
@@ -2514,18 +3232,24 @@
     if (panelBtn) panelBtn.disabled = true;
 
     const prevMode = appState.mode;
-    const prevOrderDisplay = document.getElementById("orderPreview")?.style.display || "none";
-    const prevCmrDisplay = document.getElementById("cmrPreview")?.style.display || "flex";
 
     try {
       showToast("Generowanie PDF i wysyłka na e-mail ucznia oraz " + LOCKED_TEACHER_EMAIL + "...", "info");
 
       drawCmrPages();
+      drawKlpPages();
       drawOrderPage();
 
       const combinedPages = [];
       if (cmrChecked) {
+        const cmrWrap = document.getElementById("cmrPreview");
+        if (cmrWrap) cmrWrap.style.display = "flex";
         document.querySelectorAll("#cmrPreview .cmr-page").forEach((el) => combinedPages.push(el));
+      }
+      if (klpChecked) {
+        const klpWrap = document.getElementById("klpPreview");
+        if (klpWrap) klpWrap.style.display = "flex";
+        document.querySelectorAll("#klpPreview .klp-page").forEach((el) => combinedPages.push(el));
       }
       if (ordChecked) {
         const ordWrap = document.getElementById("orderPreview");
@@ -2533,8 +3257,13 @@
         document.querySelectorAll("#orderPreview .order-page").forEach((el) => combinedPages.push(el));
       }
 
-      const docTag = cmrChecked && ordChecked ? "cmr-i-zlecenie" : (cmrChecked ? "cmr" : "zlecenie");
-      const rawRef = String(appState.cmr.cmr_no || appState.order.ord_no || "dokument").trim();
+      const tagParts = [];
+      if (cmrChecked) tagParts.push("cmr");
+      if (klpChecked) tagParts.push("krajowy");
+      if (ordChecked) tagParts.push("zlecenie");
+      const docTag = tagParts.join("-") || "dokument";
+
+      const rawRef = String(appState.cmr.cmr_no || appState.klp.klp_no || appState.order.ord_no || "dokument").trim();
       const safeRef = rawRef.replace(/[^a-zA-Z0-9_-]/g, "_") || "dokument";
       const fileName = `${docTag}-${safeRef}.pdf`;
 
@@ -2550,14 +3279,15 @@
           copyToStudent: true,
           selectedDocuments: {
             cmr: cmrChecked,
+            klp: klpChecked,
             order: ordChecked
           },
           mode: docTag.toUpperCase(),
-          taskId: "CMR-ZLECENIE",
+          taskId: "CMR-KLP-ZLECENIE",
           waybillNumber: rawRef,
           fileName: fileName,
           pdfBase64: pdfBase64,
-          generatorEngine: "html2pdf-cmr-order"
+          generatorEngine: "html2pdf-cmr-klp-order"
         })
       });
 
@@ -2577,13 +3307,7 @@
     } catch (err) {
       showToast("Błąd wysyłki PDF: " + (err.message || "nieznany błąd"), "err");
     } finally {
-      if (prevMode === "cmr") {
-        document.getElementById("orderPreview").style.display = prevOrderDisplay;
-        document.getElementById("cmrPreview").style.display = "flex";
-      } else {
-        document.getElementById("cmrPreview").style.display = prevCmrDisplay;
-        document.getElementById("orderPreview").style.display = "flex";
-      }
+      window.setMode(prevMode);
       if (topBtn) topBtn.disabled = false;
       if (panelBtn) panelBtn.disabled = false;
     }
@@ -2593,9 +3317,11 @@
     document.getElementById("f_ord_vat_inp").disabled = true;
     drawCargoForm();
     drawCmrPages();
+    drawKlpPages();
     drawActionsForm();
     drawOrderPage();
     initPad("padCmr", "cmrSig");
+    initPad("padKlp", "klpSig");
     initPad("padOrder", "orderSig");
     wireInputs();
     refreshCargoTotals();

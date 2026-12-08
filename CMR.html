@@ -1588,6 +1588,20 @@
             <textarea data-cmr="cmr_16"></textarea>
           </div>
           <div class="inp-box">
+            <label>Imię i nazwisko kierowcy</label>
+            <input type="text" data-cmr="cmr_16_driver" placeholder="Jan Kowalski" />
+          </div>
+          <div class="row-2">
+            <div class="inp-box">
+              <label>Nr tel. kierowcy</label>
+              <input type="text" data-cmr="cmr_16_phone" placeholder="+48 ..." />
+            </div>
+            <div class="inp-box">
+              <label>Nr rej. pojazdu</label>
+              <input type="text" data-cmr="cmr_16_veh" placeholder="np. NIL 12345 / WA 1234A" />
+            </div>
+          </div>
+          <div class="inp-box">
             <label>17. Kolejni przewoźnicy</label>
             <input type="text" data-cmr="cmr_17" />
           </div>
@@ -1758,9 +1772,15 @@
             <label>15. Nr rej. samochodu / Nr rej. naczepy / przyczepy</label>
             <input type="text" data-klp="klp_15" />
           </div>
-          <div class="inp-box">
-            <label>16. Imię i nazwisko kierowcy</label>
-            <input type="text" data-klp="klp_16" />
+          <div class="row-2">
+            <div class="inp-box">
+              <label>16. Imię i nazwisko kierowcy</label>
+              <input type="text" data-klp="klp_16" />
+            </div>
+            <div class="inp-box">
+              <label>16. Nr tel. kierowcy</label>
+              <input type="text" data-klp="klp_16_phone" placeholder="+48 ..." />
+            </div>
           </div>
           <div class="inp-box">
             <label>17. Zastrzeżenia i uwagi przewoźnika (przy załadunku)</label>
@@ -1968,6 +1988,10 @@
       cmr_14: "",
       cmr_15: "",
       cmr_16: "",
+      cmr_16_base: "",
+      cmr_16_driver: "",
+      cmr_16_phone: "",
+      cmr_16_veh: "",
       cmr_17: "",
       cmr_18: "",
       cmr_19: "",
@@ -2014,6 +2038,7 @@
       klp_14: "",
       klp_15: "",
       klp_16: "",
+      klp_16_phone: "",
       klp_17: "",
       klp_18: "",
       klp_19: "",
@@ -2526,9 +2551,15 @@
                     <div class="klp-lbl"><strong>15</strong> Nr rej. samochodu / Nr rej. naczepy / przyczepy</div>
                     <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_15" value="${esc(appState.klp.klp_15)}" />
                   </div>
-                  <div style="padding:1.4mm 2mm;flex:1;display:flex;flex-direction:column;">
-                    <div class="klp-lbl"><strong>16</strong> Imię i nazwisko kierowcy</div>
-                    <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_16" value="${esc(appState.klp.klp_16)}" />
+                  <div style="padding:1.4mm 2mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                    <div>
+                      <div class="klp-lbl"><strong>16</strong> Imię i nazwisko kierowcy</div>
+                      <input type="text" class="klp-val" data-max-pt="8.8" data-min-pt="6.8" data-klp="klp_16" value="${esc(appState.klp.klp_16)}" style="flex:0;" />
+                    </div>
+                    <div style="display:flex;align-items:baseline;gap:3px;margin-top:0.8mm;font-size:6pt;">
+                      <span style="white-space:nowrap;font-weight:700;color:#334155;">nr tel.:</span>
+                      <input type="text" data-klp="klp_16_phone" value="${esc(appState.klp.klp_16_phone)}" style="border:none;border-bottom:1px dotted #64748b;background:transparent;width:100%;font-size:7.8pt;font-weight:700;outline:none;padding:0 2px;color:#0f172a;" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2904,6 +2935,29 @@
         if (el.value !== appState.cmr[k]) el.value = appState.cmr[k];
         el.oninput = function() {
           appState.cmr[k] = this.value;
+          if (k === "cmr_16") {
+            const lines = this.value.split("\n").filter((ln) => !ln.startsWith("Kierowca: "));
+            appState.cmr.cmr_16_base = lines.join("\n");
+          } else if (k === "cmr_16_driver" || k === "cmr_16_phone" || k === "cmr_16_veh") {
+            const parts = [];
+            if (appState.cmr.cmr_16_driver.trim()) parts.push("Kierowca: " + appState.cmr.cmr_16_driver.trim());
+            if (appState.cmr.cmr_16_phone.trim()) parts.push("tel. " + appState.cmr.cmr_16_phone.trim());
+            if (appState.cmr.cmr_16_veh.trim()) parts.push("nr rej. " + appState.cmr.cmr_16_veh.trim());
+            const extraLine = parts.length ? "Kierowca: " + parts.join(" | ").replace(/^Kierowca:\s*Kierowca:\s*/, "") : "";
+            const baseLines = (appState.cmr.cmr_16_base || appState.cmr.cmr_16 || "")
+              .split("\n")
+              .filter((ln) => !ln.startsWith("Kierowca: "));
+            if (!appState.cmr.cmr_16_base) {
+              appState.cmr.cmr_16_base = baseLines.join("\n");
+            }
+            const combined = extraLine
+              ? (baseLines.join("\n").trim() ? baseLines.join("\n").trim() + "\n" + extraLine : extraLine)
+              : baseLines.join("\n");
+            appState.cmr.cmr_16 = combined;
+            document.querySelectorAll('[data-cmr="cmr_16"]').forEach((peer) => {
+              if (peer !== this && "value" in peer) peer.value = combined;
+            });
+          }
           document.querySelectorAll(`[data-cmr="${k}"]`).forEach((peer) => {
             if (peer !== this && "value" in peer) peer.value = this.value;
           });

@@ -1256,7 +1256,7 @@
                         Nauczyciel: <strong style="color: var(--text-primary);">logistyka.robert.c@gmail.com</strong>
                     </div>
                     <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                        Rejestr zbiorczy: <a href="https://docs.google.com/spreadsheets/d/1oxAbgIEAY9lBgTZSYYXD_ds3kzcskJV26SGtS3R4jIw/edit?usp=sharing" target="_blank" style="color: #34d399; text-decoration: underline;">OCENY KPI (Google Sheets)</a>
+                        Rejestr zbiorczy: <a href="https://docs.google.com/spreadsheets/d/19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE/edit?usp=sharing" target="_blank" style="color: #34d399; text-decoration: underline;">Rejestr Sprawdzianu KPI i Koszty Magazynowania (Kl. 2)</a>
                     </div>
                 </div>
 
@@ -1378,8 +1378,8 @@
             studentName: '',
             studentEmail: '',
             teacherEmail: 'logistyka.robert.c@gmail.com',
-            sheetId: '1oxAbgIEAY9lBgTZSYYXD_ds3kzcskJV26SGtS3R4jIw',
-            sheetUrl: 'https://docs.google.com/spreadsheets/d/1oxAbgIEAY9lBgTZSYYXD_ds3kzcskJV26SGtS3R4jIw/edit?usp=sharing',
+            sheetId: '19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE',
+            sheetUrl: 'https://docs.google.com/spreadsheets/d/19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE/edit?usp=sharing',
             sheetTab: 'OCENY KPI',
             stationsTab: 'Rejestr Stanowisk',
             webappUrl: 'https://script.google.com/macros/s/AKfycbxXcdQ3SPq9Z_OWeDRy1cVqtLNiuHiLwNGbHJN_tb3E8v74p5D4uyEYlp10qAsZQc5S/exec',
@@ -1398,6 +1398,8 @@
             elapsedSeconds: 0,
             timeLimitSeconds: 40 * 60,
             timeWarningShown: false,
+            isFinished: false,
+            dispatchInProgress: false,
             variantData: null
         };
 
@@ -1730,6 +1732,51 @@
             } catch (_) {}
         }
 
+        async function logStepProgressToWebApp(stepNum, stepPts, stepMax) {
+            const sum = getEffectiveScoreSummary();
+            const timeSpentStr = formatMMSS(APP_STATE.elapsedSeconds);
+            const payload = {
+                action: 'logProgress',
+                stanowisko: `Stanowisko #${APP_STATE.station}`,
+                numerStanowiska: Number(APP_STATE.station),
+                statusStanowiska: 'ZAJĘTE',
+                uczen: APP_STATE.studentName,
+                emailUcznia: APP_STATE.studentEmail,
+                emailNauczyciela: APP_STATE.teacherEmail,
+                zadanie: `Krok ${stepNum}/5 (${stepPts}/${stepMax} pkt)`,
+                punktyTekst: `${sum.netPts}/${sum.maxPts} pkt (po Kroku ${stepNum}/5, czas: ${timeSpentStr})`,
+                procent: sum.effectivePct,
+                ocena: `W TRAKCIE (Krok ${stepNum}/5)`,
+                kodWeryfikacyjny: `STEP${stepNum}-ST${String(APP_STATE.station).padStart(2, '0')}-${sum.netPts}PKT`,
+                punktySurowe: sum.rawPts,
+                punktyKarne: sum.penaltyPts,
+                odslonietePodpowiedzi: `${sum.hintsUsed}/${sum.totalHints}`,
+                zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                arkuszDocelowyId: APP_STATE.sheetId,
+                arkuszDocelowyUrl: APP_STATE.sheetUrl,
+                arkuszZakladka: APP_STATE.sheetTab,
+                zakladkaStanowisk: APP_STATE.stationsTab,
+                idUcznia: `ST${String(APP_STATE.station).padStart(2, '0')}-${new Date().toISOString().slice(0,10)}`,
+                imieINazwisko: APP_STATE.studentName,
+                klasaGrupa: `Kl. 2 • Stanowisko #${APP_STATE.station}`,
+                dataTestu: new Date().toLocaleDateString('pl-PL'),
+                punktyZdobyte: sum.netPts,
+                punktyMax: sum.maxPts,
+                wynikProcent: sum.effectivePct,
+                ocenaSzkolna: `Krok ${stepNum}/5`,
+                statusZaliczenia: `KROK ${stepNum}/5 ZATWIERDZONY`
+            };
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (_) {}
+        }
+
         async function startWorkshop() {
             const nameInput = document.getElementById('studentName').value.trim();
             const stationVal = document.getElementById('stationSelect').value;
@@ -1825,7 +1872,7 @@
                         noticeBanner.className = 'feedback-banner error show';
                         noticeBanner.innerHTML = '⏰ Czas 40 minut dobiegł końca. Trwa automatyczne generowanie podsumowania i certyfikatu...';
                     }
-                    finishWorkshop();
+                    finishWorkshop('timeout');
                 }
             }, 1000);
         }
@@ -1951,6 +1998,7 @@
 
             APP_STATE.scores[1] = pts;
             APP_STATE.completedSteps[1] = true;
+            logStepProgressToWebApp(1, pts, 8);
             APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 2);
             document.getElementById('next-1').disabled = false;
 
@@ -2095,6 +2143,7 @@
 
             APP_STATE.scores[2] = pts;
             APP_STATE.completedSteps[2] = true;
+            logStepProgressToWebApp(2, pts, 8);
             APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 3);
             document.getElementById('next-2').disabled = false;
 
@@ -2257,6 +2306,7 @@
 
             APP_STATE.scores[3] = pts;
             APP_STATE.completedSteps[3] = true;
+            logStepProgressToWebApp(3, pts, 6);
             APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 4);
             document.getElementById('next-3').disabled = false;
 
@@ -2390,6 +2440,7 @@
 
             APP_STATE.scores[4] = pts;
             APP_STATE.completedSteps[4] = true;
+            logStepProgressToWebApp(4, pts, 7);
             APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 5);
             document.getElementById('next-4').disabled = false;
 
@@ -2555,6 +2606,7 @@
 
             APP_STATE.scores[5] = pts;
             APP_STATE.completedSteps[5] = true;
+            logStepProgressToWebApp(5, pts, 5);
             APP_STATE.maxUnlockedStep = 6;
             document.getElementById('next-5').disabled = false;
 
@@ -2563,8 +2615,103 @@
             updateHUD();
         }
 
-        function finishWorkshop() {
+        function autoGradeUnconfirmedSteps() {
+            // Krok 1 (jeśli niezatwierdzony)
+            if (!APP_STATE.completedSteps[1]) {
+                let pts1 = 0;
+                STEP1_ITEMS.forEach(item => {
+                    const sel = document.getElementById(item.id);
+                    if (sel && sel.value === item.answer) pts1++;
+                });
+                const openText = (document.getElementById('step1OpenAnswer')?.value || '').trim();
+                if (openText.length >= 45) {
+                    const lower = openText.toLowerCase();
+                    pts1 += ((lower.includes('koszt') || lower.includes('cen')) && (lower.includes('proces') || lower.includes('przyczyn') || lower.includes('wynik') || lower.includes('liczb'))) ? 2 : 1;
+                }
+                APP_STATE.scores[1] = pts1;
+            }
+
+            // Krok 2 (jeśli niezatwierdzony)
+            if (!APP_STATE.completedSteps[2]) {
+                let pts2 = 0;
+                getStationQuizQuestions().forEach((item, qIdx) => {
+                    const selected = document.querySelector(`input[name="quiz_${qIdx}"]:checked`);
+                    if (selected && Number(selected.value) === item.correct) pts2++;
+                });
+                APP_STATE.scores[2] = pts2;
+            }
+
+            // Krok 3 (jeśli niezatwierdzony)
+            if (!APP_STATE.completedSteps[3] && APP_STATE.variantData) {
+                const ans3 = APP_STATE.variantData.step3.answers;
+                const fields3 = [
+                    { id: 'kpi_wk', expected: ans3.wk },
+                    { id: 'kpi_otif', expected: ans3.otif },
+                    { id: 'kpi_rz', expected: ans3.rz },
+                    { id: 'kpi_cov', expected: ans3.coverage },
+                    { id: 'kpi_out', expected: ans3.dailyOut },
+                    { id: 'kpi_prod', expected: ans3.productivity }
+                ];
+                let pts3 = 0;
+                fields3.forEach(f => {
+                    const inp = document.getElementById(`in_${f.id}`);
+                    if (inp && inp.value.trim() !== '' && isCloseEnough(parseUserNumber(inp.value), f.expected, 0.06)) pts3++;
+                });
+                APP_STATE.scores[3] = pts3;
+            }
+
+            // Krok 4 (jeśli niezatwierdzony)
+            if (!APP_STATE.completedSteps[4] && APP_STATE.variantData) {
+                const ans4 = APP_STATE.variantData.step4.answers;
+                const fields4 = [
+                    { id: 'c3pl_storage', expected: ans4.storage },
+                    { id: 'c3pl_inout', expected: ans4.inout },
+                    { id: 'c3pl_wrap', expected: ans4.wrap },
+                    { id: 'c3pl_pick', expected: ans4.pick },
+                    { id: 'c3pl_vas', expected: ans4.vas },
+                    { id: 'c3pl_net', expected: ans4.net },
+                    { id: 'c3pl_gross', expected: ans4.gross }
+                ];
+                let pts4 = 0;
+                fields4.forEach(f => {
+                    const inp = document.getElementById(`in_${f.id}`);
+                    if (inp && inp.value.trim() !== '' && isCloseEnough(parseUserNumber(inp.value), f.expected, 0.1)) pts4++;
+                });
+                APP_STATE.scores[4] = pts4;
+            }
+
+            // Krok 5 (jeśli niezatwierdzony)
+            if (!APP_STATE.completedSteps[5] && APP_STATE.variantData) {
+                const ans5 = APP_STATE.variantData.step5.answers;
+                const fields5 = [
+                    { id: 'm_val', expected: ans5.markupVal },
+                    { id: 'm_net', expected: ans5.netPrice },
+                    { id: 'm_gross', expected: ans5.grossPrice },
+                    { id: 'm_conv', expected: ans5.equivMarkup }
+                ];
+                let pts5 = 0;
+                fields5.forEach(f => {
+                    const inp = document.getElementById(`in_${f.id}`);
+                    if (inp && inp.value.trim() !== '' && isCloseEnough(parseUserNumber(inp.value), f.expected, 0.06)) pts5++;
+                });
+                const procSelects = document.querySelectorAll('#processOrderContainer select');
+                let allProcFilled = procSelects.length > 0;
+                let allProcOk = procSelects.length > 0;
+                procSelects.forEach(sel => {
+                    if (!sel.value) allProcFilled = false;
+                    if (sel.value !== sel.dataset.correct) allProcOk = false;
+                });
+                if (allProcFilled && allProcOk) pts5 += 1;
+                APP_STATE.scores[5] = pts5;
+            }
+        }
+
+        function finishWorkshop(reason = 'completed') {
+            if (APP_STATE.isFinished) return;
+            APP_STATE.isFinished = true;
             if (APP_STATE.timerInterval) clearInterval(APP_STATE.timerInterval);
+
+            autoGradeUnconfirmedSteps();
 
             APP_STATE.elapsedSeconds = Math.min(
                 APP_STATE.timeLimitSeconds,
@@ -2741,6 +2888,10 @@
         }
 
         async function triggerPdfAndEmailDispatch(forceDownload) {
+            if (APP_STATE.dispatchInProgress && !forceDownload) return;
+            APP_STATE.dispatchInProgress = true;
+            // Daj przeglądarce chwilę na wyrenderowanie ekranu certyfikatu przed zrzutem do PDF
+            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 350)));
             const statusBox = document.getElementById('autoDispatchStatus');
             statusBox.className = 'feedback-banner show';
             statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
@@ -2789,6 +2940,7 @@
             refreshStationSelectAvailability();
 
             const payload = {
+                action: 'submitFinal',
                 stanowisko: `Stanowisko #${APP_STATE.station}`,
                 numerStanowiska: Number(APP_STATE.station),
                 statusStanowiska: 'ZAJĘTE',
@@ -2840,6 +2992,8 @@
                 statusBox.className = 'feedback-banner error show';
                 statusBox.innerHTML =
                     `⚠ Nie udało się wysłać automatycznego zgłoszenia przez sieć (${err.message}). Użyj przycisku <strong>„Pobierz PDF i wyślij ponownie”</strong> lub <strong>„Kopiuj raport dla nauczyciela”</strong>.`;
+            } finally {
+                APP_STATE.dispatchInProgress = false;
             }
         }
 

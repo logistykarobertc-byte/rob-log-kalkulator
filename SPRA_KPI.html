@@ -2025,15 +2025,15 @@
                 Zrealizowano łącznie <strong>${d.totalOrders} zamówień</strong> klientów: <strong>${d.onTimeOrders}</strong> dotarło terminowo, jednak w <strong>${d.incompleteAmongOnTime}</strong> z tych terminowych zamówień wystąpiły braki ilościowe (nie były kompletne).
             `;
 
-            const grid = document.getElementById('step3DataGrid');
-            grid.innerHTML = `
-                <div class="data-kpi"><div class="lbl">Pojemność / Zajęte miejsca</div><div class="val">${d.occupiedPalletSpaces} / ${d.totalPalletSpaces} m.pal.</div></div>
-                <div class="data-kpi"><div class="lbl">Zamówienia (Wszystkie / Terminowe / Braki)</div><div class="val">${d.totalOrders} / ${d.onTimeOrders} / -${d.incompleteAmongOnTime}</div></div>
-                <div class="data-kpi"><div class="lbl">Roczny rozchód / Średni zapas (wartość)</div><div class="val">${d.annualOutflowValue.toLocaleString('pl-PL')} / ${d.avgStockValue.toLocaleString('pl-PL')} zł</div></div>
-                <div class="data-kpi"><div class="lbl">Śr. zapas / Śr. dzienny popyt (ilość)</div><div class="val">${d.avgStockUnits.toLocaleString('pl-PL')} / ${d.avgDailyDemand.toLocaleString('pl-PL')} op. zb.</div></div>
-                <div class="data-kpi"><div class="lbl">Przyjęcia / Wydania w miesiącu (25 dni)</div><div class="val">${d.inboundUnits} / ${d.outboundUnits} pjł</div></div>
-                <div class="data-kpi"><div class="lbl">Zatrudnienie operacyjne</div><div class="val">${d.employeesCount} pracowników</div></div>
-            `;
+          const grid = document.getElementById('step3DataGrid');
+grid.innerHTML = `
+    <div class="data-kpi"><div class="lbl">Zajęte miejsca / Pojemność</div><div class="val">${d.occupiedPalletSpaces} / ${d.totalPalletSpaces} m.pal.</div></div>
+    <div class="data-kpi"><div class="lbl">Zamówienia (Wszystkie / Terminowe / Braki)</div><div class="val">${d.totalOrders} / ${d.onTimeOrders} / -${d.incompleteAmongOnTime}</div></div>
+    <div class="data-kpi"><div class="lbl">Roczny rozchód / Średni zapas (wartość)</div><div class="val">${d.annualOutflowValue.toLocaleString('pl-PL')} / ${d.avgStockValue.toLocaleString('pl-PL')} zł</div></div>
+    <div class="data-kpi"><div class="lbl">Śr. zapas / Śr. dzienny popyt (ilość)</div><div class="val">${d.avgStockUnits.toLocaleString('pl-PL')} / ${d.avgDailyDemand.toLocaleString('pl-PL')} op. zb.</div></div>
+    <div class="data-kpi"><div class="lbl">Przyjęcia / Wydania (25 dni)</div><div class="val">${d.inboundUnits} / ${d.outboundUnits} pjł</div></div>
+    <div class="data-kpi"><div class="lbl">Zatrudnienie operacyjne</div><div class="val">${d.employeesCount} pracowników</div></div>
+`;
 
             const tasks = [
                 {

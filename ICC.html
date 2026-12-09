@@ -533,7 +533,7 @@
                 <div class="brand-icon">ICC</div>
                 <div class="brand-text">
                     <h1>Warsztat: Formuły Handlowe Incoterms® 2020, Franco i Loco</h1>
-                    <span>Ćwiczenia grupowe (16 grup dwuosobowych) • Procesy transportowe i logistyczne</span>
+                    <span>Ćwiczenia grupowe (18 grup dwuosobowych) • Procesy transportowe i logistyczne</span>
                 </div>
             </div>
             <div class="hud-stats">
@@ -552,7 +552,7 @@
             <div class="stepper">
                 <div class="step-pill active" data-step="0" onclick="goToStep(0)">
                     <span class="step-num">0</span>
-                    <div><strong>Start</strong><br><span>Wybór grupy (1–16)</span></div>
+                    <div><strong>Start</strong><br><span>Wybór grupy (1–18)</span></div>
                 </div>
                 <div class="step-pill" data-step="1" onclick="goToStep(1)">
                     <span class="step-num">1</span>
@@ -579,10 +579,10 @@
 
         <!-- ==================== SCREEN 0: GROUP REGISTRATION ==================== -->
         <section id="screen-0" class="card">
-            <span class="tag">Konfiguracja zespołu dwuosobowego • 16 wariantów ćwiczeniowych</span>
+            <span class="tag">Konfiguracja zespołu dwuosobowego • 18 wariantów ćwiczeniowych</span>
             <h2>Ćwiczenia praktyczne: Incoterms® 2020, Franco i Loco</h2>
             <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
-                Każda z <strong>16 grup dwuosobowych</strong> otrzymuje indywidualny zestaw przypadków handlowych, pytań uzupełniających oraz danych liczbowych do kalkulacji ceny kontraktu.
+                Każda z <strong>18 grup dwuosobowych</strong> otrzymuje indywidualny zestaw przypadków handlowych, pytań uzupełniających oraz danych liczbowych do kalkulacji ceny kontraktu.
             </p>
 
             <div class="grid-2">
@@ -611,7 +611,7 @@
                 <h3>Dane zespołu dwuosobowego</h3>
                 <div class="grid-2">
                     <div class="form-group">
-                        <label for="groupSelect">Numer grupy (1–16) *</label>
+                        <label for="groupSelect">Numer grupy (1–18) *</label>
                         <select id="groupSelect"></select>
                     </div>
                     <div class="form-group">
@@ -766,7 +766,7 @@
             <div class="cert-box">
                 <span class="tag emerald">Ćwiczenia Grupowe Zakończone</span>
                 <h2 style="font-size: 24px; margin-top: 8px;">Podsumowanie Pracy Grupowej — Incoterms® 2020, Franco i Loco</h2>
-                <p style="color: var(--text-secondary); font-size: 13.5px;">Procesy transportowe i logistyczne • Praca w parach (16 wariantów)</p>
+                <p style="color: var(--text-secondary); font-size: 13.5px;">Procesy transportowe i logistyczne • Praca w parach (18 wariantów)</p>
 
                 <div style="margin: 16px auto; max-width: 640px; background: rgba(15, 23, 42, 0.88); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px;">
                     <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Zespół dwuosobowy</div>
@@ -808,7 +808,7 @@
     </main>
 
     <footer>
-        <span>Materiał ćwiczeniowy: Zastosowanie formuł handlowych Incoterms® 2020, franco, loco (16 grup dwuosobowych)</span>
+        <span>Materiał ćwiczeniowy: Zastosowanie formuł handlowych Incoterms® 2020, franco, loco (18 grup dwuosobowych)</span>
         &nbsp;•&nbsp;
         <a href="javascript:void(0)" onclick="openTeacherModal()" style="color: var(--text-secondary); text-decoration: underline;">Panel Nauczyciela (Klucz odpowiedzi)</a>
     </footer>
@@ -817,13 +817,13 @@
     <div class="modal-backdrop" id="teacherModal">
         <div class="modal-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
-                <h3 style="font-size: 18px; color: var(--accent-amber); margin: 0;">🔐 Panel Nauczyciela — Klucz odpowiedzi (Grupy 1–16)</h3>
+                <h3 style="font-size: 18px; color: var(--accent-amber); margin: 0;">🔐 Panel Nauczyciela — Klucz odpowiedzi (Grupy 1–18)</h3>
                 <button type="button" class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTeacherModal()">✕ Zamknij</button>
             </div>
 
             <div id="teacherPinGate">
                 <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
-                    Podaj kod PIN nauczyciela, aby wyświetlić klucz odpowiedzi dla dowolnej z 16 grup oraz zarządzać blokadą podglądu.
+                    Podaj kod PIN nauczyciela, aby wyświetlić klucz odpowiedzi dla dowolnej z 18 grup oraz zarządzać blokadą podglądu.
                 </p>
                 <div style="display: flex; gap: 10px; max-width: 320px;">
                     <input type="password" id="teacherPinInput" placeholder="Kod PIN" maxlength="6" onkeydown="if(event.key==='Enter') unlockTeacherPanel()">
@@ -1064,7 +1064,7 @@
             ];
 
             function buildVariantForGroup(groupNum) {
-                const g = Math.max(1, Math.min(16, Number(groupNum) || 1));
+                const g = Math.max(1, Math.min(18, Number(groupNum) || 1));
 
                 // 1. Dobór 6 unikalnych scenariuszy dla grupy g
                 const selectedScenarios = [];
@@ -1260,10 +1260,10 @@
             function initSelectors() {
                 const groupSelect = document.getElementById('groupSelect');
                 const teacherGroupPicker = document.getElementById('teacherGroupPicker');
-                groupSelect.innerHTML = '<option value="">-- Wybierz numer grupy (1–16) --</option>';
+                groupSelect.innerHTML = '<option value="">-- Wybierz numer grupy (1–18) --</option>';
                 teacherGroupPicker.innerHTML = '';
 
-                for (let i = 1; i <= 16; i++) {
+                for (let i = 1; i <= 18; i++) {
                     const opt = document.createElement('option');
                     opt.value = String(i);
                     opt.textContent = `Grupa #${i} (Wariant #${i} – para dwuosobowa)`;
@@ -1284,7 +1284,7 @@
                 const errEl = document.getElementById('startError');
 
                 if (!gVal || !cls || !s1 || !s2) {
-                    errEl.textContent = 'Uzupełnij wszystkie pola: wybierz numer grupy (1–16), wpisz klasę oraz imię i nazwisko obu osób w parze.';
+                    errEl.textContent = 'Uzupełnij wszystkie pola: wybierz numer grupy (1–18), wpisz klasę oraz imię i nazwisko obu osób w parze.';
                     errEl.classList.remove('hidden');
                     return;
                 }

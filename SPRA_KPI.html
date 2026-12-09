@@ -1693,7 +1693,44 @@
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         }
 
-        function startWorkshop() {
+                async function registerStationStartInWebApp() {
+            const payload = {
+                action: 'occupyStation',
+                stanowisko: `Stanowisko #${APP_STATE.station}`,
+                numerStanowiska: Number(APP_STATE.station),
+                statusStanowiska: 'ZAJĘTE',
+                uczen: APP_STATE.studentName,
+                emailUcznia: APP_STATE.studentEmail,
+                emailNauczyciela: APP_STATE.teacherEmail,
+                zadanie: 'KPI i Koszty Magazynowania (Klasa 2)',
+                punktyTekst: 'W trakcie (0/34 pkt)',
+                procent: 0,
+                ocena: 'W TRAKCIE',
+                kodWeryfikacyjny: `START-ST${String(APP_STATE.station).padStart(2, '0')}-${Date.now().toString().slice(-6)}`,
+                zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                arkuszDocelowyId: APP_STATE.sheetId,
+                arkuszDocelowyUrl: APP_STATE.sheetUrl,
+                arkuszZakladka: APP_STATE.sheetTab,
+                zakladkaStanowisk: APP_STATE.stationsTab,
+                rejestrujWszystkichUczestnikow: true,
+                idUcznia: `ST${String(APP_STATE.station).padStart(2, '0')}-${new Date().toISOString().slice(0,10)}`,
+                imieINazwisko: APP_STATE.studentName,
+                klasaGrupa: `Kl. 2 • Stanowisko #${APP_STATE.station}`,
+                dataTestu: new Date().toLocaleDateString('pl-PL'),
+                statusZaliczenia: 'ROZPOCZĘTY'
+            };
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (_) {}
+        }
+
+        async function startWorkshop() {
             const nameInput = document.getElementById('studentName').value.trim();
             const stationVal = document.getElementById('stationSelect').value;
             const emailInput = document.getElementById('studentEmail').value.trim();
@@ -1709,8 +1746,9 @@
                 errBox.classList.add('show');
                 return;
             }
+            await syncTakenStationsFromWebApp();
             if (APP_STATE.takenStations.has(Number(stationVal))) {
-                errBox.textContent = `⚠ Stanowisko nr ${stationVal} jest już zajęte w rejestrze. Wybierz wolny numer lub kliknij „Losuj”.`;
+                errBox.textContent = `⚠ Stanowisko nr ${stationVal} zostało właśnie zajęte w rejestrze przez innego ucznia. Wybierz wolny numer lub kliknij „Losuj”.`;
                 errBox.classList.add('show');
                 return;
             }
@@ -1729,6 +1767,7 @@
             APP_STATE.takenStations.add(APP_STATE.station);
             saveLocalTakenStations();
             refreshStationSelectAvailability();
+            registerStationStartInWebApp();
             APP_STATE.elapsedSeconds = 0;
             APP_STATE.timeWarningShown = false;
 
@@ -2842,15 +2881,33 @@
             }
         }
 
-        function toggleStationTakenManual(st) {
-            if (APP_STATE.takenStations.has(st)) {
-                APP_STATE.takenStations.delete(st);
-            } else {
+        async function toggleStationTakenManual(st) {
+            const willBeTaken = !APP_STATE.takenStations.has(st);
+            if (willBeTaken) {
                 APP_STATE.takenStations.add(st);
+            } else {
+                APP_STATE.takenStations.delete(st);
             }
             saveLocalTakenStations();
             refreshStationSelectAvailability();
             renderTeacherKeyTable();
+
+            try {
+                await fetch(APP_STATE.webappUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: willBeTaken ? 'occupyStation' : 'releaseStation',
+                        stanowisko: `Stanowisko #${st}`,
+                        numerStanowiska: Number(st),
+                        statusStanowiska: willBeTaken ? 'ZAJĘTE' : 'WOLNE',
+                        zajeteStanowiska: Array.from(APP_STATE.takenStations).sort((a, b) => a - b),
+                        arkuszDocelowyId: APP_STATE.sheetId,
+                        zakladkaStanowisk: APP_STATE.stationsTab
+                    })
+                });
+            } catch (_) {}
         }
 
         function renderTeacherKeyTable() {
@@ -2914,6 +2971,11 @@
         window.addEventListener('DOMContentLoaded', () => {
             initStationSelectors();
             syncTakenStationsFromWebApp();
+            setInterval(() => {
+                if (APP_STATE.currentStep === 0) {
+                    syncTakenStationsFromWebApp();
+                }
+            }, 8000);
         });
     </script>
 </body>

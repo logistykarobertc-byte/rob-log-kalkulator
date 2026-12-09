@@ -2846,5 +2846,51 @@
             syncTakenStationsFromWebApp();
         });
     </script>
+
+    <!-- OCHRONA PODGLĄDU KODU: PIN nauczyciela 7559 -->
+    <script>
+    (() => {
+        let sourceAccessUnlocked = false;
+
+        function requestSourceAccess() {
+            if (sourceAccessUnlocked) return true;
+            const enteredPin = window.prompt('Dostęp nauczyciela. Wprowadź PIN, aby odblokować skróty i menu kontekstowe:');
+            if (enteredPin === '7559') {
+                sourceAccessUnlocked = true;
+                window.alert('Dostęp odblokowany do zamknięcia tej karty.');
+                return true;
+            }
+            if (enteredPin !== null) window.alert('Nieprawidłowy PIN.');
+            return false;
+        }
+
+        // Blokada menu kontekstowego (prawy przycisk myszy).
+        document.addEventListener('contextmenu', event => {
+            if (!sourceAccessUnlocked) {
+                event.preventDefault();
+                requestSourceAccess();
+            }
+        }, true);
+
+        // Blokada typowych skrótów otwierających źródło i narzędzia deweloperskie.
+        document.addEventListener('keydown', event => {
+            if (sourceAccessUnlocked) return;
+
+            const key = (event.key || '').toLowerCase();
+            const ctrlOrMeta = event.ctrlKey || event.metaKey;
+            const blocked =
+                key === 'f12' ||
+                (ctrlOrMeta && key === 'u') ||
+                (ctrlOrMeta && event.shiftKey && ['i', 'j', 'c'].includes(key));
+
+            if (blocked) {
+                event.preventDefault();
+                event.stopPropagation();
+                requestSourceAccess();
+            }
+        }, true);
+    })();
+    </script>
+
 </body>
 </html>

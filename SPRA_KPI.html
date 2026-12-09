@@ -1382,7 +1382,7 @@
             sheetUrl: 'https://docs.google.com/spreadsheets/d/19kr-V4TPQUwL5dWrAi4aQH-aqHb4PzeAjtLwANMLHTE/edit?usp=sharing',
             sheetTab: 'OCENY KPI',
             stationsTab: 'Rejestr Stanowisk',
-            webappUrl: 'https://script.google.com/macros/s/AKfycbxXcdQ3SPq9Z_OWeDRy1cVqtLNiuHiLwNGbHJN_tb3E8v74p5D4uyEYlp10qAsZQc5S/exec',
+            webappUrl: 'https://script.google.com/macros/s/AKfycbweC-lwr6Mguf3M9j1fmfYkhSjOi-8mmolj8sr6j5n4fmEjCWAG-yiQqdRkFuQ5E9XO/exec',
             takenStations: new Set(),
             station: 1,
             currentStep: 0,
@@ -1872,7 +1872,7 @@
                         noticeBanner.className = 'feedback-banner error show';
                         noticeBanner.innerHTML = '⏰ Czas 40 minut dobiegł końca. Trwa automatyczne generowanie podsumowania i certyfikatu...';
                     }
-                    finishWorkshop('timeout');
+                    finishWorkshop('UPŁYNĄŁ CZAS');
                 }
             }, 1000);
         }
@@ -2914,19 +2914,18 @@
                 if (typeof html2pdf !== 'undefined') {
                     const certEl = document.querySelector('#screen-6 .cert-box');
                     certEl.classList.add('a4-single-page');
-                    const worker = html2pdf().set({
+                    const pdfOpt = {
                         margin: [5, 7, 5, 7],
                         filename: fileName,
-                        image: { type: 'jpeg', quality: 0.98 },
-                        html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 794 },
+                        image: { type: 'jpeg', quality: 0.95 },
+                        html2canvas: { scale: 1.5, useCORS: true, scrollY: 0, windowWidth: 794 },
                         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
                         pagebreak: { mode: ['avoid-all'] }
-                    }).from(certEl);
-
+                    };
                     if (forceDownload) {
-                        await worker.save();
+                        await html2pdf().set(pdfOpt).from(certEl).save();
                     }
-                    const dataUri = await worker.outputPdf('datauristring');
+                    const dataUri = await html2pdf().set(pdfOpt).from(certEl).outputPdf('datauristring');
                     if (dataUri && dataUri.includes('base64,')) {
                         pdfBase64 = dataUri.split('base64,')[1];
                     }
@@ -2940,7 +2939,8 @@
             refreshStationSelectAvailability();
 
             const payload = {
-                action: 'submitFinal',
+                action: reason === 'UPŁYNĄŁ CZAS' ? 'timeExpired' : 'submitFinal',
+                powodZakonczenia: reason === 'UPŁYNĄŁ CZAS' ? 'UPŁYNĄŁ CZAS' : 'ZAKOŃCZENIE UCZNIA',
                 stanowisko: `Stanowisko #${APP_STATE.station}`,
                 numerStanowiska: Number(APP_STATE.station),
                 statusStanowiska: 'ZAJĘTE',
@@ -2977,21 +2977,63 @@
             };
 
             try {
-                await fetch(APP_STATE.webappUrl, {
+                const payloadStr = JSON.stringify(payload);
+                const resp = await fetch(APP_STATE.webappUrl, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
+                    body: payloadStr,
+                    keepalive: true
                 });
+
+                let serverJson = null;
+                try {
+                    serverJson = await resp.json();
+                } catch (_) {}
+
+                if (serverJson && serverJson.ok === false) {
+                    throw new Error(serverJson.error || serverJson.message || 'Błąd po stronie skryptu Apps Script');
+                }
+
+                const pdfModeLabel = serverJson && serverJson.pdfSource === 'server_generated'
+                    ? ' (PDF wygenerowany awaryjnie na serwerze)'
+                    : ' (PDF załączony)';
 
                 statusBox.className = 'feedback-banner success show';
                 statusBox.innerHTML =
-                    `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano zgłoszenie do nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz na adres ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                    `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>${pdfModeLabel}, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano zgłoszenie do nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz na adres ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
                     (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
-            } catch (err) {
-                statusBox.className = 'feedback-banner error show';
-                statusBox.innerHTML =
-                    `⚠ Nie udało się wysłać automatycznego zgłoszenia przez sieć (${err.message}). Użyj przycisku <strong>„Pobierz PDF i wyślij ponownie”</strong> lub <strong>„Kopiuj raport dla nauczyciela”</strong>.`;
+            } catch (corsOrNetErr) {
+                // Awaryjna wysyłka z no-cors lub sendBeacon w razie blokady CORS odpowiedzi Web App
+                let fallbackSent = false;
+                try {
+                    if (navigator.sendBeacon && new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=utf-8' }).size < 60000) {
+                        fallbackSent = navigator.sendBeacon(APP_STATE.webappUrl, new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=utf-8' }));
+                    }
+                } catch (_) {}
+
+                if (!fallbackSent) {
+                    try {
+                        await fetch(APP_STATE.webappUrl, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(payload),
+                            keepalive: true
+                        });
+                        fallbackSent = true;
+                    } catch (_) {}
+                }
+
+                if (fallbackSent) {
+                    statusBox.className = 'feedback-banner success show';
+                    statusBox.innerHTML =
+                        `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano żądanie raportu do nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz na adres ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                        (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
+                } else {
+                    statusBox.className = 'feedback-banner error show';
+                    statusBox.innerHTML =
+                        `⚠ Nie udało się wysłać automatycznego zgłoszenia przez sieć (${corsOrNetErr.message}). Użyj przycisku <strong>„Pobierz PDF i wyślij ponownie”</strong> lub <strong>„Kopiuj raport dla nauczyciela”</strong>.`;
+                }
             } finally {
                 APP_STATE.dispatchInProgress = false;
             }
@@ -3111,12 +3153,36 @@
             `;
         }
 
+        function parseStationsGetResponse(data) {
+            if (!data || typeof data !== 'object') return;
+            if (Array.isArray(data.occupiedStations)) {
+                data.occupiedStations.forEach(n => {
+                    const num = Number(n);
+                    if (num >= 1 && num <= 18) {
+                        APP_STATE.takenStations.add(num);
+                    }
+                });
+            }
+            if (Array.isArray(data.stations)) {
+                data.stations.forEach(st => {
+                    const num = Number(st && st.station);
+                    const status = String((st && st.status) || '').trim().toUpperCase();
+                    if (num >= 1 && num <= 18 && ['ZAJĘTE', 'ZAJETE', 'ZABLOKOWANE'].includes(status)) {
+                        APP_STATE.takenStations.add(num);
+                    }
+                });
+            }
+            parseTakenStationsFromPayload(data);
+            saveLocalTakenStations();
+            refreshStationSelectAvailability();
+        }
+
         async function syncTakenStationsFromWebApp() {
             try {
                 const resp = await fetch(`${APP_STATE.webappUrl}?action=getTakenStations`);
                 if (resp.ok) {
                     const data = await resp.json();
-                    parseTakenStationsFromPayload(data);
+                    parseStationsGetResponse(data);
                 }
             } catch (_) {
             }

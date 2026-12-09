@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warsztat Grupowy: Formuły Handlowe Incoterms® 2020, Franco i Loco | Technikum Logistyczne</title>
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --bg-card: #111827;
+            --bg-card-elevated: #1e293b;
+            --bg-input: #0f172a;
+            --border-color: #334155;
+            --border-focus: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-amber: #f59e0b;
+            --accent-amber-hover: #d97706;
+            --accent-amber-soft: rgba(245, 158, 11, 0.14);
+            --accent-emerald: #10b981;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.14);
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.06) 0px, transparent 50%),
+                radial-gradient(at 85% 85%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+            flex: 1;
+        }
+
+        /* Header */
+        .wms-header {
+            background: rgba(17, 24, 39, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 20px;
+        }
+
+        .wms-header-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--accent-amber), #ea580c);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: #0b1120;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .brand-text h1 { font-size: 15.5px; font-weight: 700; color: var(--text-primary); }
+        .brand-text span { font-size: 12px; color: var(--text-secondary); display: block; }
+
+        .hud-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .hud-badge {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-badge.amber { border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber); }
+        .hud-badge.emerald { border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald); }
+
+        /* Progress Stepper */
+        .stepper-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 720px;
+            gap: 8px;
+        }
+
+        .step-pill {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .step-pill.unlocked {
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-color: #475569;
+        }
+
+        .step-pill.active {
+            background: var(--accent-amber-soft);
+            border-color: var(--accent-amber);
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .step-pill.completed {
+            background: var(--accent-emerald-soft);
+            border-color: var(--accent-emerald);
+            color: var(--accent-emerald);
+        }
+
+        .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--bg-card-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .step-pill.active .step-num { background: var(--accent-amber); color: #0b1120; }
+        .step-pill.completed .step-num { background: var(--accent-emerald); color: #0b1120; }
+
+        /* Cards & Layout */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--accent-amber-soft);
+            color: var(--accent-amber);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            margin-bottom: 8px;
+        }
+
+        .tag.emerald {
+            background: var(--accent-emerald-soft);
+            color: var(--accent-emerald);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .tag.blue {
+            background: var(--accent-blue-soft);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, 0.35);
+        }
+
+        h2 { font-size: 21px; font-weight: 800; margin-bottom: 6px; color: var(--text-primary); }
+        h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 10px; color: var(--text-primary); }
+
+        .theory-box {
+            background: var(--bg-card-elevated);
+            border-left: 4px solid var(--accent-amber);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            font-size: 13.5px;
+        }
+
+        .theory-box.emerald { border-left-color: var(--accent-emerald); }
+        .theory-box.blue { border-left-color: var(--accent-blue); }
+        .theory-box h4 { font-size: 14px; margin-bottom: 6px; color: var(--text-primary); }
+        .theory-box p, .theory-box li { color: var(--text-secondary); }
+        .theory-box ul { padding-left: 18px; margin-top: 4px; }
+
+        /* Forms */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-amber);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-amber);
+            color: #0b1120;
+        }
+
+        .btn-primary:hover { background: var(--accent-amber-hover); }
+
+        .btn-emerald {
+            background: var(--accent-emerald);
+            color: #0b1120;
+        }
+
+        .btn-emerald:hover { background: #059669; }
+
+        .btn-secondary {
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover { border-color: #64748b; }
+
+        .btn-hint {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 6px 12px;
+            font-size: 12.5px;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-hint:hover { background: rgba(59, 130, 246, 0.22); }
+
+        /* Hint Drawer */
+        .formula-drawer {
+            display: none;
+            margin-top: 10px;
+            margin-bottom: 14px;
+            background: #0f172a;
+            border: 1px dashed rgba(96, 165, 250, 0.5);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .formula-drawer.open { display: block; }
+
+        /* Scenario & Question Cards */
+        .scenario-item {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .scenario-badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.16);
+            color: var(--accent-amber);
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 12px 0;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: var(--bg-card-elevated);
+            color: var(--accent-amber);
+            font-weight: 700;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        /* Visual Incoterms Bar Legend */
+        .inco-legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .inco-group-pill {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 12.5px;
+        }
+
+        .inco-group-pill strong { display: block; margin-bottom: 3px; }
+
+        /* Action Bar */
+        .step-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .feedback-banner {
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .feedback-banner.success {
+            background: var(--accent-emerald-soft);
+            border: 1px solid var(--accent-emerald);
+            color: #6ee7b7;
+        }
+
+        .feedback-banner.error {
+            background: var(--accent-red-soft);
+            border: 1px solid var(--accent-red);
+            color: #fca5a5;
+        }
+
+        /* Certificate / Report */
+        .cert-box {
+            background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+            border: 2px solid var(--accent-amber);
+            border-radius: var(--radius-lg);
+            padding: 28px 22px;
+            text-align: center;
+        }
+
+        .cert-score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cert-score-circle .pct {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--accent-emerald);
+            line-height: 1.1;
+        }
+
+        .cert-score-circle .pts {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            max-width: 820px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 22px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            background: rgba(17, 24, 39, 0.7);
+        }
+
+        @media print {
+            body { background: #fff !important; color: #111827 !important; }
+            .wms-header, .stepper-wrapper, .no-print, footer { display: none !important; }
+            .card { border: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+            .cert-box { background: #fff !important; color: #111827 !important; border: 2px solid #111827 !important; }
+            .cert-box * { color: #111827 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top HUD Header -->
+    <header class="wms-header">
+        <div class="wms-header-inner">
+            <div class="brand">
+                <div class="brand-icon">ICC</div>
+                <div class="brand-text">
+                    <h1>Warsztat: Formuły Handlowe Incoterms® 2020, Franco i Loco</h1>
+                    <span>Ćwiczenia grupowe (16 grup dwuosobowych) • Procesy transportowe i logistyczne</span>
+                </div>
+            </div>
+            <div class="hud-stats">
+                <div class="hud-badge amber" id="hudGroupBadge">Grupa: nie wybrano</div>
+                <div class="hud-badge emerald" id="hudScoreBadge">Wynik: po zakończeniu (max 32 pkt)</div>
+                <div class="hud-badge" id="hudHintsPenalty" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Podpowiedzi: 0/5 (-0,0 pkt)</div>
+                <div class="hud-badge" id="hudTimer">⏱ 40:00</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Stepper -->
+        <div class="stepper-wrapper no-print">
+            <div class="stepper">
+                <div class="step-pill active" data-step="0" onclick="goToStep(0)">
+                    <span class="step-num">0</span>
+                    <div><strong>Start</strong><br><span>Wybór grupy (1–16)</span></div>
+                </div>
+                <div class="step-pill" data-step="1" onclick="goToStep(1)">
+                    <span class="step-num">1</span>
+                    <div><strong>Etap 1: Dobór reguły</strong><br><span>Analiza 6 przypadków</span></div>
+                </div>
+                <div class="step-pill" data-step="2" onclick="goToStep(2)">
+                    <span class="step-num">2</span>
+                    <div><strong>Etap 2: Klasyfikacja</strong><br><span>Gałęzie i podział E/F/C/D</span></div>
+                </div>
+                <div class="step-pill" data-step="3" onclick="goToStep(3)">
+                    <span class="step-num">3</span>
+                    <div><strong>Etap 3: Franco, Loco, ICC</strong><br><span>Uzupełnienie pojęć i luk</span></div>
+                </div>
+                <div class="step-pill" data-step="4" onclick="goToStep(4)">
+                    <span class="step-num">4</span>
+                    <div><strong>Etap 4: Kalkulacja</strong><br><span>Obliczenia kosztów dostawy</span></div>
+                </div>
+                <div class="step-pill" data-step="5" onclick="goToStep(5)">
+                    <span class="step-num">5</span>
+                    <div><strong>Finał</strong><br><span>Ocena i raport pary</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 0: GROUP REGISTRATION ==================== -->
+        <section id="screen-0" class="card">
+            <span class="tag">Konfiguracja zespołu dwuosobowego • 16 wariantów ćwiczeniowych</span>
+            <h2>Ćwiczenia praktyczne: Incoterms® 2020, Franco i Loco</h2>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+                Każda z <strong>16 grup dwuosobowych</strong> otrzymuje indywidualny zestaw przypadków handlowych, pytań uzupełniających oraz danych liczbowych do kalkulacji ceny kontraktu.
+            </p>
+
+            <div class="grid-2">
+                <div class="theory-box">
+                    <h4>📋 Struktura warsztatu (32 punkty)</h4>
+                    <ul>
+                        <li><strong>Etap 1 (12 pkt):</strong> Dobór konkretnej formuły (Incoterms 2020 / franco / loco) do 6 opisanych sytuacji handlowych.</li>
+                        <li><strong>Etap 2 (6 pkt):</strong> Uzupełnienie klasyfikacji reguł według gałęzi transportu oraz grup E, F, C, D.</li>
+                        <li><strong>Etap 3 (6 pkt):</strong> Uzupełnienie luk w opisie formuł <em>franco</em>, <em>loco</em> oraz zasad przejścia ryzyka i ubezpieczenia.</li>
+                        <li><strong>Etap 4 (8 pkt):</strong> Kalkulacja ceny oferty dla 4 wybranych formuł dostawy na podstawie tabeli kosztów.</li>
+                    </ul>
+                </div>
+
+                <div class="theory-box emerald">
+                    <h4>💡 Podpowiedzi i punktacja</h4>
+                    <p>
+                        W każdym etapie macie dostęp do przycisku <strong>Podpowiedź</strong>. Każde odsłonięcie podpowiedzi nalicza <strong>-2,0 pkt karnego</strong> (maksymalnie 5 podpowiedzi). Użycie wszystkich 5 podpowiedzi ogranicza maksymalną ocenę końcową zespołu do <strong>3-</strong>.
+                    </p>
+                    <p style="margin-top: 6px;">
+                        Czas pracy zespołu: <strong>40 minut</strong>. Po upływie czasu sprawdzian zostanie automatycznie zakończony i oceniony.
+                    </p>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-card-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; margin-top: 12px;">
+                <h3>Dane zespołu dwuosobowego</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="groupSelect">Numer grupy (1–16) *</label>
+                        <select id="groupSelect"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="classInput">Klasa *</label>
+                        <input type="text" id="classInput" value="4 TL" placeholder="np. 4 TL">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="student1Input">Uczeń 1 (Imię i nazwisko) *</label>
+                        <input type="text" id="student1Input" placeholder="np. Jan Kowalski">
+                    </div>
+                    <div class="form-group">
+                        <label for="student2Input">Uczeń 2 (Imię i nazwisko) *</label>
+                        <input type="text" id="student2Input" placeholder="np. Anna Nowak">
+                    </div>
+                </div>
+                <div id="startError" class="feedback-banner error hidden"></div>
+                <div style="margin-top: 12px;">
+                    <button type="button" class="btn btn-primary" onclick="startExam()">▶ Rozpocznij ćwiczenia grupowe</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 1: STEP 1 - CHOOSE SPECIFIC RULE ==================== -->
+        <section id="screen-1" class="card hidden">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <span class="tag">Etap 1 z 4 • Dobór konkretnej formuły handlowej (12 pkt)</span>
+                    <h2>Wybierz właściwą regułę Incoterms® 2020, Franco lub Loco</h2>
+                    <p style="color: var(--text-secondary); font-size: 13.5px;">
+                        Przeanalizuj dokładnie miejsce wydania towaru, środek transportu, obowiązek ubezpieczenia oraz podział kosztów i wybierz z listy jedną konkretną regułę dla każdego z 6 przypadków (<strong id="step1GroupLabel">Grupa #1</strong>).
+                    </p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-hint" onclick="toggleHint('hint_s1_1')">💡 Podpowiedź 1: Grupy E, F, C, D (-2,0 pkt)</button>
+                    <button type="button" class="btn btn-hint" onclick="toggleHint('hint_s1_2')">💡 Podpowiedź 2: Morski vs Wszystkie (-2,0 pkt)</button>
+                </div>
+            </div>
+
+            <div class="formula-drawer" id="hint_s1_1">
+                <strong>Podpowiedź 1 (Podział według grup oraz franco/loco):</strong><br>
+                • <strong>EXW</strong> – minimum obowiązków sprzedającego (udostępnienie w swoim zakładzie); odpowiednik krajowy: <strong>Loco</strong>.<br>
+                • <strong>FCA / FAS / FOB</strong> – sprzedający dostarcza towar przewoźnikowi lub do portu załadunku, ale nie opłaca głównego frachtu.<br>
+                • <strong>CPT / CIP / CFR / CIF</strong> – sprzedający opłaca główny transport (i w <strong>CIP / CIF</strong> także ubezpieczenie), lecz ryzyko przechodzi już przy wydaniu pierwszemu przewoźnikowi lub załadunku na statek.<br>
+                • <strong>DAP / DPU / DDP</strong> – sprzedający ponosi koszty i ryzyko aż do kraju/miejsca przeznaczenia (<strong>DPU</strong> – z rozładunkiem, <strong>DDP</strong> – z opłaconym cłem importowym). Krajowy odpowiednik dostawy na koszt sprzedającego: <strong>Franco</strong>.
+            </div>
+
+            <div class="formula-drawer" id="hint_s1_2">
+                <strong>Podpowiedź 2 (Dobór do gałęzi transportu):</strong><br>
+                • Jeśli w zadaniu opisano transport <strong>morski lub wodny śródlądowy</strong> (statek, burta statku, pokład statku, port załadunku/przeznaczenia, towar masowy/niekontenerowy), wybierz spośród: <strong>FAS, FOB, CFR, CIF</strong>.<br>
+                • Jeśli transport odbywa się <strong>samochodem, koleją, samolotem lub w kontenerze multimodalnie</strong>, wybierz spośród: <strong>EXW, FCA, CPT, CIP, DAP, DPU, DDP</strong> (lub <strong>Franco / Loco</strong> dla transakcji krajowych).
+            </div>
+
+            <div id="step1ScenariosContainer" style="margin-top: 16px;"></div>
+
+            <div class="step-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(0)">← Wróć do danych grupy</button>
+                <button type="button" class="btn btn-primary" onclick="completeStep1()">Sprawdź Etap 1 i przejdź do Etapu 2 →</button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: STEP 2 - CLASSIFICATION COMPLETION ==================== -->
+        <section id="screen-2" class="card hidden">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <span class="tag blue">Etap 2 z 4 • Uzupełnienie klasyfikacji Incoterms® 2020 (6 pkt)</span>
+                    <h2>Uzupełnij przynależność reguł do gałęzi transportu i grup literowych</h2>
+                    <p style="color: var(--text-secondary); font-size: 13.5px;">
+                        Uzupełnij brakujące elementy w zestawieniu reguł Incoterms® 2020 (wpisuj wielkimi literami, np. <code>FOB</code>, oddzielając przecinkami tam, gdzie wymagana jest lista).
+                    </p>
+                </div>
+                <button type="button" class="btn btn-hint" onclick="toggleHint('hint_s2')">💡 Podpowiedź: Zestaw 11 reguł (-2,0 pkt)</button>
+            </div>
+
+            <div class="formula-drawer" id="hint_s2">
+                <strong>Podpowiedź (11 reguł Incoterms® 2020):</strong><br>
+                • <strong>4 reguły wyłącznie morskie i wodne śródlądowe:</strong> FAS, FOB, CFR, CIF.<br>
+                • <strong>7 reguł dla wszystkich gałęzi transportu:</strong> EXW, FCA, CPT, CIP, DAP, DPU, DDP.<br>
+                • <strong>Zmiana w edycji 2020:</strong> reguła <strong>DAT</strong> (Delivered at Terminal) została zastąpiona przez <strong>DPU</strong> (Delivered at Place Unloaded).
+            </div>
+
+            <div id="step2ContentContainer" style="margin-top: 16px;"></div>
+
+            <div class="step-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(1)">← Wróć do Etapu 1</button>
+                <button type="button" class="btn btn-primary" onclick="completeStep2()">Sprawdź Etap 2 i przejdź do Etapu 3 →</button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: STEP 3 - GAP FILLING (FRANCO, LOCO, RISK, INSURANCE) ==================== -->
+        <section id="screen-3" class="card hidden">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <span class="tag emerald">Etap 3 z 4 • Uzupełnianie luk pojęciowych (6 pkt)</span>
+                    <h2>Uzupełnij luki w opisach formuł Franco, Loco oraz zasad Incoterms® 2020</h2>
+                    <p style="color: var(--text-secondary); font-size: 13.5px;">
+                        Wybierz poprawne uzupełnienia z list rozwijanych lub wpisz brakujące symbole w 6 zdaniach przypisanych do Waszej grupy.
+                    </p>
+                </div>
+                <button type="button" class="btn btn-hint" onclick="toggleHint('hint_s3')">💡 Podpowiedź: Franco vs Loco i punkty ryzyka (-2,0 pkt)</button>
+            </div>
+
+            <div class="formula-drawer" id="hint_s3">
+                <strong>Podpowiedź do uzupełnień:</strong><br>
+                • <strong>Loco</strong> (np. loco magazyn sprzedawcy) – kupujący odbiera towar u sprzedającego i pokrywa cały transport (odpowiednik <strong>EXW</strong>).<br>
+                • <strong>Franco</strong> (np. franco plac budowy / magazyn odbiorcy) – sprzedający organizuje i opłaca transport do wskazanego miejsca (odpowiednik zbliżony do <strong>CPT / DAP</strong>).<br>
+                • W regułach grupy <strong>C (CPT, CIP, CFR, CIF)</strong> występują <strong>dwa różne punkty krytyczne</strong>: koszt transportu sprzedający opłaca do miejsca przeznaczenia, ale <strong>ryzyko przechodzi na kupującego</strong> już w kraju wysyłki (przy przekazaniu pierwszemu przewoźnikowi lub załadunku na statek).
+            </div>
+
+            <div id="step3GapsContainer" style="margin-top: 16px;"></div>
+
+            <div class="step-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← Wróć do Etapu 2</button>
+                <button type="button" class="btn btn-primary" onclick="completeStep3()">Sprawdź Etap 3 i przejdź do Etapu 4 →</button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: STEP 4 - COST CALCULATION ==================== -->
+        <section id="screen-4" class="card hidden">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <span class="tag">Etap 4 z 4 • Kalkulacja ceny kontraktu dla reguł Incoterms® 2020 (8 pkt)</span>
+                    <h2>Oblicz i uzupełnij ceny ofertowe eksportera dla 4 formuł dostawy</h2>
+                    <p style="color: var(--text-secondary); font-size: 13.5px;">
+                        Na podstawie poniższego zestawienia kosztów dla <strong id="step4GroupLabel">Grupy #1</strong> oblicz wartość oferty (w PLN), jaką eksporter powinien wpisać na fakturze dla każdej z 4 wskazanych formuł.
+                    </p>
+                </div>
+                <button type="button" class="btn btn-hint" onclick="toggleHint('hint_s4')">💡 Podpowiedź: Co wchodzi w skład EXW, FCA, FOB, CIF, DDP (-2,0 pkt)</button>
+            </div>
+
+            <div class="formula-drawer" id="hint_s4">
+                <strong>Schemat narastającego doliczania kosztów sprzedającego (w PLN):</strong><br>
+                1. <strong>EXW</strong> = Koszt wytworzenia i pakowania + marża zysku eksportera.<br>
+                2. <strong>FCA (zakład sprzedającego)</strong> = EXW + załadunek na pojazd kupującego + odprawa celna eksportowa.<br>
+                3. <strong>FOB (port załadunku)</strong> = FCA + dowóz do portu załadunku + opłaty terminalowe i załadunek na statek.<br>
+                4. <strong>CIF (port przeznaczenia)</strong> = FOB + fracht morski + ubezpieczenie cargo na trasie morskiej.<br>
+                5. <strong>DAP (magazyn kupującego)</strong> = CIF + wyładunek w porcie docelowym + dowóz lądowy do kupującego (bez cła importowego).<br>
+                6. <strong>DDP (magazyn kupującego)</strong> = DAP + odprawa celna importowa i cło w kraju importera.
+            </div>
+
+            <div id="step4CalcContainer" style="margin-top: 16px;"></div>
+
+            <div class="step-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(3)">← Wróć do Etapu 3</button>
+                <button type="button" class="btn btn-emerald" onclick="finishExam(false)">🏁 Podsumuj ćwiczenia i wygeneruj kartę pracy</button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 5: FINAL REPORT ==================== -->
+        <section id="screen-5" class="card hidden">
+            <div class="cert-box">
+                <span class="tag emerald">Ćwiczenia Grupowe Zakończone</span>
+                <h2 style="font-size: 24px; margin-top: 8px;">Podsumowanie Pracy Grupowej — Incoterms® 2020, Franco i Loco</h2>
+                <p style="color: var(--text-secondary); font-size: 13.5px;">Procesy transportowe i logistyczne • Praca w parach (16 wariantów)</p>
+
+                <div style="margin: 16px auto; max-width: 640px; background: rgba(15, 23, 42, 0.88); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px;">
+                    <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Zespół dwuosobowy</div>
+                    <div style="font-size: 20px; font-weight: 800; color: var(--accent-amber); margin: 4px 0;" id="certGroupTitle">Grupa #1</div>
+                    <div style="font-size: 14px; font-weight: 700; color: var(--text-primary);" id="certStudentsNames">—</div>
+                    <div style="font-size: 13px; color: var(--text-secondary); margin-top: 6px;">
+                        Klasa: <strong style="color: var(--text-primary);" id="certClass">—</strong> &nbsp;|&nbsp;
+                        Czas pracy: <strong style="color: var(--text-primary);" id="certTime">—</strong> &nbsp;|&nbsp;
+                        Zakończono: <strong style="color: var(--accent-emerald);" id="certDateTime">—</strong>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; align-items: center; gap: 24px; flex-wrap: wrap; margin: 14px 0;">
+                    <div class="cert-score-circle">
+                        <span class="pct" id="certPercent">0%</span>
+                        <span class="pts" id="certPoints">0 / 32 pkt</span>
+                    </div>
+                    <div style="background: rgba(245, 158, 11, 0.12); border: 2px solid var(--accent-amber); border-radius: 14px; padding: 16px 26px; text-align: center;">
+                        <div style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Poziom opanowania (skala)</div>
+                        <div style="font-size: 40px; font-weight: 900; color: var(--accent-amber); line-height: 1.1;" id="certGradeBadge">—</div>
+                        <div style="font-size: 12.5px; color: var(--text-primary); margin-top: 4px;" id="certGradeFull">—</div>
+                    </div>
+                </div>
+
+                <div id="certPenaltyInfo" style="max-width: 640px; margin: 10px auto; padding: 8px 12px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-sm); font-size: 12.5px; color: #fecaca;">
+                    Odsłonięte podpowiedzi: 0 / 5 • Punkty karne: -0,0 pkt
+                </div>
+
+                <div id="certBreakdown" style="max-width: 780px; margin: 16px auto; text-align: left;"></div>
+
+                <div class="no-print" style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 18px;">
+                    <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Drukuj / Zapisz raport jako PDF</button>
+                    <button type="button" class="btn btn-secondary" onclick="copyReportSummary()">📋 Kopiuj podsumowanie dla nauczyciela</button>
+                </div>
+                <div id="copyFeedback" style="font-size: 13px; color: var(--accent-emerald); margin-top: 8px; font-weight: 600;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <span>Materiał ćwiczeniowy: Zastosowanie formuł handlowych Incoterms® 2020, franco, loco (16 grup dwuosobowych)</span>
+        &nbsp;•&nbsp;
+        <a href="javascript:void(0)" onclick="openTeacherModal()" style="color: var(--text-secondary); text-decoration: underline;">Panel Nauczyciela (Klucz odpowiedzi)</a>
+    </footer>
+
+    <!-- Teacher Modal (PIN: 7559) -->
+    <div class="modal-backdrop" id="teacherModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                <h3 style="font-size: 18px; color: var(--accent-amber); margin: 0;">🔐 Panel Nauczyciela — Klucz odpowiedzi (Grupy 1–16)</h3>
+                <button type="button" class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTeacherModal()">✕ Zamknij</button>
+            </div>
+
+            <div id="teacherPinGate">
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
+                    Podaj kod PIN nauczyciela, aby wyświetlić klucz odpowiedzi dla dowolnej z 16 grup oraz zarządzać blokadą podglądu.
+                </p>
+                <div style="display: flex; gap: 10px; max-width: 320px;">
+                    <input type="password" id="teacherPinInput" placeholder="Kod PIN" maxlength="6" onkeydown="if(event.key==='Enter') unlockTeacherPanel()">
+                    <button type="button" class="btn btn-primary" onclick="unlockTeacherPanel()">Odblokuj</button>
+                </div>
+                <div id="teacherPinError" style="color: var(--accent-red); font-size: 13px; margin-top: 8px;"></div>
+            </div>
+
+            <div id="teacherKeyContent" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; background: var(--bg-card-elevated); padding: 12px; border-radius: 8px;">
+                    <div style="min-width: 220px;">
+                        <label for="teacherGroupPicker" style="margin-bottom: 4px;">Wybierz numer grupy (1–16):</label>
+                        <select id="teacherGroupPicker" onchange="renderTeacherKey()"></select>
+                    </div>
+                    <button type="button" class="btn btn-secondary" style="padding: 8px 12px; font-size: 12.5px;" onclick="toggleSourceLock()">
+                        🔓 Przełącz blokadę menu / skrótów
+                    </button>
+                </div>
+                <div id="teacherKeyDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // Ochrona podczas sprawdzianu (odblokowywana w panelu nauczyciela na PIN 7559)
+            const _0xPIN = [55, 53, 53, 57].map(c => String.fromCharCode(c)).join('');
+            let sourceLockActive = true;
+
+            document.addEventListener('contextmenu', function (e) {
+                if (sourceLockActive) e.preventDefault();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (!sourceLockActive) return;
+                const k = (e.key || '').toUpperCase();
+                if (
+                    e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(k)) ||
+                    ((e.ctrlKey || e.metaKey) && ['U', 'S'].includes(k))
+                ) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
+
+            /* ==========================================================================
+               1. BAZA SCENARIUSZY, LUK I KALKULACJI (DETERMINISTYCZNE 16 WARIANTÓW)
+               ========================================================================== */
+            const RULE_OPTIONS = [
+                { value: '', label: '-- Wybierz właściwą formułę --' },
+                { value: 'EXW', label: 'EXW (Ex Works – Z zakładu)' },
+                { value: 'FCA', label: 'FCA (Free Carrier – Franco przewoźnik)' },
+                { value: 'FAS', label: 'FAS (Free Alongside Ship – Franco wzdłuż burty statku)' },
+                { value: 'FOB', label: 'FOB (Free On Board – Franco statek)' },
+                { value: 'CFR', label: 'CFR (Cost and Freight – Koszt i fracht)' },
+                { value: 'CIF', label: 'CIF (Cost, Insurance and Freight – Koszt, ubezpieczenie i fracht)' },
+                { value: 'CPT', label: 'CPT (Carriage Paid To – Przewóz opłacony do)' },
+                { value: 'CIP', label: 'CIP (Carriage and Insurance Paid To – Przewóz i ubezpieczenie opłacone do)' },
+                { value: 'DAP', label: 'DAP (Delivered at Place – Dostarczono do miejsca, bez rozładunku)' },
+                { value: 'DPU', label: 'DPU (Delivered at Place Unloaded – Dostarczono do miejsca wyładowane)' },
+                { value: 'DDP', label: 'DDP (Delivered Duty Paid – Dostarczono, cło opłacone)' },
+                { value: 'FRANCO', label: 'FRANCO (Formuła krajowa – koszt dostawy po stronie sprzedawcy)' },
+                { value: 'LOCO', label: 'LOCO (Formuła krajowa – odbiór z magazynu/składu sprzedawcy)' }
+            ];
+
+            // Pula 16 starannie opracowanych przypadków handlowych (każda grupa dostaje 6 dopasowanych i unikalnych zestawów)
+            const SCENARIO_POOL = [
+                {
+                    code: 'SC01',
+                    tag: 'Minimum obowiązków eksportera',
+                    text: 'Producent mebli z Radomia udostępnia spakowany towar na rampie swojego magazynu. Kupujący z Czech podstawia własną ciężarówkę, odpowiada za załadunek, odprawę eksportową oraz pełny transport i ryzyko od chwili odbioru z zakładu sprzedawcy.',
+                    answer: 'EXW',
+                    explanation: 'EXW (Ex Works) – sprzedający jedynie stawia towar do dyspozycji kupującego w swoim zakładzie.'
+                },
+                {
+                    code: 'SC02',
+                    tag: 'Przekazanie przewoźnikowi + odprawa eksportowa',
+                    text: 'Eksporter z Poznania ładuje 12 palet elektroniki na naczepę przewoźnika wyznaczonego przez importera z Niemiec oraz dokonuje odprawy eksportowej. Od momentu zakończenia załadunku na środek transportu przewoźnika koszty i ryzyko przechodzą na kupującego.',
+                    answer: 'FCA',
+                    explanation: 'FCA (Free Carrier) – dostawa następuje z chwilą wydania towaru przewoźnikowi wskazanemu przez kupującego (w zakładzie sprzedawcy z załadunkiem).'
+                },
+                {
+                    code: 'SC03',
+                    tag: 'Transport morski – nadbrzeże przy statku',
+                    text: 'Eksporter zboża dostarcza ładunek na nabrzeże w Porcie Gdańsk bezpośrednio wzdłuż burty masowca wyczarterowanego przez importera. Koszt załadunku dźwigiem na pokład statku oraz fracht morski opłaca już kupujący.',
+                    answer: 'FAS',
+                    explanation: 'FAS (Free Alongside Ship) – obowiązki i ryzyko sprzedającego kończą się po ustawieniu towaru wzdłuż burty statku w porcie załadunku.'
+                },
+                {
+                    code: 'SC04',
+                    tag: 'Transport morski – załadunek na statek',
+                    text: 'Polska huta sprzedaje kręgi stali odbiorcy z USA. Sprzedający opłaca transport do Portu Gdynia, odprawę eksportową oraz załadunek na pokład statku. Ryzyko przechodzi na kupującego w momencie umieszczenia towaru na pokładzie statku.',
+                    answer: 'FOB',
+                    explanation: 'FOB (Free On Board) – sprzedający ponosi koszty i ryzyko aż do momentu załadowania towaru na pokład statku w porcie załadunku.'
+                },
+                {
+                    code: 'SC05',
+                    tag: 'Transport morski bez ubezpieczenia po stronie sprzedawcy',
+                    text: 'Dostawca z Brazylii opłaca transport do portu, załadunek na statek oraz fracht morski do Portu Gdynia. Nie zawiera jednak umowy ubezpieczenia cargo – ryzyko przechodzi na polskiego importera już w porcie załadunku po umieszczeniu towaru na statku.',
+                    answer: 'CFR',
+                    explanation: 'CFR (Cost and Freight) – sprzedający opłaca fracht morski do portu przeznaczenia, ale nie ubezpiecza towaru; ryzyko przechodzi w porcie załadunku.'
+                },
+                {
+                    code: 'SC06',
+                    tag: 'Transport morski z obowiązkowym ubezpieczeniem',
+                    text: 'Eksporter kawy z Wietnamu opłaca fracht morski do Portu Gdańsk oraz wykupuje na rzecz kupującego morską polisę ubezpieczeniową ładunku. Ryzyko utraty towaru przechodzi na importera w momencie załadunku na statek w Wietnamie.',
+                    answer: 'CIF',
+                    explanation: 'CIF (Cost, Insurance and Freight) – sprzedający opłaca fracht morski oraz podstawowe ubezpieczenie morskie do portu przeznaczenia.'
+                },
+                {
+                    code: 'SC07',
+                    tag: 'Transport drogowy/kolejowy opłacony do celu bez ubezpieczenia',
+                    text: 'Polski producent maszyn wysyła towar transportem samochodowym do Paryża. Sprzedający opłaca przewóz aż do Paryża, ale nie ma obowiązku wykupienia ubezpieczenia, a ryzyko przechodzi na kupującego już w Polsce w chwili wydania towaru pierwszemu przewoźnikowi.',
+                    answer: 'CPT',
+                    explanation: 'CPT (Carriage Paid To) – reguła wielogałęziowa dwupunktowa: sprzedający opłaca transport do miejsca przeznaczenia, lecz ryzyko przechodzi przy przekazaniu pierwszemu przewoźnikowi.'
+                },
+                {
+                    code: 'SC08',
+                    tag: 'Transport lotniczy/drogowy z pełnym ubezpieczeniem (klauzula A)',
+                    text: 'Eksporter aparatury medycznej z Warszawy wysyła ładunek samolotem do Toronto. Sprzedający opłaca fracht lotniczy oraz obowiązkowe ubezpieczenie cargo o szerokim zakresie ochrony (ICC A) na rzecz kupującego, choć ryzyko przechodzi przy przekazaniu przewoźnikowi lotniczemu w Warszawie.',
+                    answer: 'CIP',
+                    explanation: 'CIP (Carriage and Insurance Paid To) – sprzedający opłaca główny transport dowolną gałęzią oraz obowiązkowe ubezpieczenie towaru.'
+                },
+                {
+                    code: 'SC09',
+                    tag: 'Dostawa do miejsca przeznaczenia bez rozładunku',
+                    text: 'Dostawca z Niemiec dowozi na własny koszt i ryzyko linię technologiczną pod bramę magazynu kupującego w Katowicach. Towar pozostaje na naczepie gotowy do wyładunku – za rozładunek oraz ewentualne formalności importowe odpowiada kupujący.',
+                    answer: 'DAP',
+                    explanation: 'DAP (Delivered at Place) – sprzedający odpowiada za dostawę do uzgodnionego miejsca przeznaczenia na środku transportu gotowym do wyładunku (bez rozładunku).'
+                },
+                {
+                    code: 'SC10',
+                    tag: 'Dostawa do terminalu/miejsca z rozładunkiem (zastąpiła DAT)',
+                    text: 'Eksporter ponosi wszelkie koszty i ryzyko transportu aż do wyznaczonego centrum przeładunkowego w kraju odbiorcy oraz zobowiązany jest dodatkowo do rozładowania towaru ze środka transportu i postawienia go wyładowanego do dyspozycji kupującego.',
+                    answer: 'DPU',
+                    explanation: 'DPU (Delivered at Place Unloaded) – jedyna reguła Incoterms 2020 nakładająca na sprzedającego obowiązek rozładunku w miejscu przeznaczenia.'
+                },
+                {
+                    code: 'SC11',
+                    tag: 'Maksimum obowiązków sprzedającego (z cłem importowym)',
+                    text: 'Importer z Polski zamawia elektronikę ze Szwajcarii na warunkach "pod drzwi" z pełną obsługą. Eksporter organizuje i opłaca transport do magazynu w Krakowie, dokonuje odprawy eksportowej i importowej oraz opłaca cło i podatki importowe.',
+                    answer: 'DDP',
+                    explanation: 'DDP (Delivered Duty Paid) – maksymalny zakres kosztów i ryzyka po stronie sprzedającego, łącznie z opłaceniem cła importowego.'
+                },
+                {
+                    code: 'SC12',
+                    tag: 'Transakcja krajowa – dostawa na koszt sprzedawcy',
+                    text: 'Hurtownia materiałów budowlanych w Bydgoszczy sprzedaje 20 palet kostki brukowej lokalnej firmie wykonawczej na warunkach krajowych "… plac budowy w Toruniu". Hurtownia pokrywa koszty pakowania, załadunku i transportu na plac budowy odbiorcy.',
+                    answer: 'FRANCO',
+                    explanation: 'FRANCO – krajowa formuła handlowa oznaczająca, że sprzedający pokrywa koszty transportu do miejsca przeznaczenia wskazanego przez kupującego.'
+                },
+                {
+                    code: 'SC13',
+                    tag: 'Transakcja krajowa – odbiór bezpośrednio u sprzedawcy',
+                    text: 'Skład opału w Gdańsku oferuje węgiel w cenie "… skład sprzedawcy". Kupujący musi podstawić własny samochód ciężarowy do składu i na własny koszt oraz ryzyko przewieźć towar do swojego zakładu.',
+                    answer: 'LOCO',
+                    explanation: 'LOCO – krajowa formuła handlowa oznaczająca wydanie towaru bezpośrednio w magazynie/składzie sprzedawcy (odpowiednik EXW).'
+                },
+                {
+                    code: 'SC14',
+                    tag: 'Kontener w transporcie kombinowanym (zalecenie ICC 2020)',
+                    text: 'Eksporter z Łodzi pakuje towar do kontenera i przekazuje go przewoźnikowi drogowemu w terminalu kontenerowym w Łodzi celem dalszego przewozu koleją i statkiem do USA. Kupujący organizuje i opłaca cały główny przewóz kontenera.',
+                    answer: 'FCA',
+                    explanation: 'FCA – zgodnie z wytycznymi ICC 2020 przy przewozie kontenerów należy stosować FCA zamiast FOB, ponieważ towar przekazuje się w terminalu przed załadunkiem na statek.'
+                }
+            ];
+
+            // Pula luk do Etapu 3 (każda grupa dostaje 6 pytań)
+            const GAP_POOL = [
+                {
+                    id: 'G01',
+                    prompt: 'Formuła krajowa, w której sprzedający wydaje towar bezpośrednio w swoim magazynie lub składzie, a kupujący organizuje i opłaca cały transport, to formuła ________ (odpowiednik reguły EXW).',
+                    options: ['LOCO', 'FRANCO', 'DDP', 'CIF'],
+                    answer: 'LOCO'
+                },
+                {
+                    id: 'G02',
+                    prompt: 'Formuła krajowa, w której sprzedający pokrywa koszty transportu, pakowania i dostarczenia towaru do miejsca wskazanego przez kupującego (np. na plac budowy), to formuła ________.',
+                    options: ['FRANCO', 'LOCO', 'EXW', 'FAS'],
+                    answer: 'FRANCO'
+                },
+                {
+                    id: 'G03',
+                    prompt: 'W aktualizacji Incoterms® 2020 dotychczasową regułę DAT (Delivered at Terminal) zastąpiono regułą ________, która jako jedyna wymaga od sprzedającego rozładunku w miejscu przeznaczenia.',
+                    options: ['DPU', 'DAP', 'DDP', 'FCA'],
+                    answer: 'DPU'
+                },
+                {
+                    id: 'G04',
+                    prompt: 'W regułach grupy C (CPT, CIP, CFR, CIF) ryzyko utraty lub uszkodzenia towaru przechodzi ze sprzedającego na kupującego już w momencie ________.',
+                    options: [
+                        'przekazania towaru pierwszemu przewoźnikowi lub załadunku na statek',
+                        'rozładunku towaru w magazynie kupującego',
+                        'opłacenia cła importowego w kraju odbiorcy',
+                        'podpisania umowy sprzedaży w banku'
+                    ],
+                    answer: 'przekazania towaru pierwszemu przewoźnikowi lub załadunku na statek'
+                },
+                {
+                    id: 'G05',
+                    prompt: 'Regułą Incoterms® 2020 nakładającą najmniejszy zakres obowiązków i kosztów na sprzedającego (najkorzystniejszą dla eksportera) jest ________.',
+                    options: ['EXW', 'DDP', 'CIF', 'DPU'],
+                    answer: 'EXW'
+                },
+                {
+                    id: 'G06',
+                    prompt: 'Regułą Incoterms® 2020 nakładającą maksymalny zakres obowiązków na sprzedającego – w tym obowiązek odprawy importowej i opłacenia cła – jest ________.',
+                    options: ['DDP', 'DAP', 'EXW', 'FOB'],
+                    answer: 'DDP'
+                },
+                {
+                    id: 'G07',
+                    prompt: 'Obowiązek zawarcia przez sprzedającego umowy ubezpieczenia ładunku na rzecz kupującego występuje wyłącznie w dwóch regułach Incoterms® 2020: ________.',
+                    options: ['CIF oraz CIP', 'CFR oraz CPT', 'FOB oraz FCA', 'DAP oraz DDP'],
+                    answer: 'CIF oraz CIP'
+                },
+                {
+                    id: 'G08',
+                    prompt: 'Stosowanie reguł Incoterms® opracowanych przez Międzynarodową Izbę Handlową (ICC) ma charakter ________ – strony muszą wyraźnie powołać się na nie w kontrakcie.',
+                    options: ['dobrowolny', 'obowiązkowy z mocy ustawy we wszystkich krajach', 'obowiązkowy wyłącznie w transporcie morskim', 'zakazany w handlu wewnątrzunijnym'],
+                    answer: 'dobrowolny'
+                },
+                {
+                    id: 'G09',
+                    prompt: 'Różnica między regułą DAP a DPU polega na tym, że w regule ________ sprzedający musi dodatkowo wyładować towar ze środka transportu w miejscu przeznaczenia.',
+                    options: ['DPU', 'DAP', 'EXW', 'CPT'],
+                    answer: 'DPU'
+                },
+                {
+                    id: 'G10',
+                    prompt: 'W regule FAS sprzedający dostarcza towar wzdłuż burty statku w porcie załadunku, natomiast w regule ________ towar musi zostać załadowany na pokład statku.',
+                    options: ['FOB', 'EXW', 'FCA', 'DAP'],
+                    answer: 'FOB'
+                }
+            ];
+
+            function buildVariantForGroup(groupNum) {
+                const g = Math.max(1, Math.min(16, Number(groupNum) || 1));
+
+                // 1. Dobór 6 unikalnych scenariuszy dla grupy g
+                const selectedScenarios = [];
+                const totalPool = SCENARIO_POOL.length;
+                for (let i = 0; i < 6; i++) {
+                    const idx = (g * 3 + i * 2) % totalPool;
+                    selectedScenarios.push(SCENARIO_POOL[idx]);
+                }
+
+                // 2. Wariant pytania klasyfikacyjnego w Etapie 2
+                const step2VariantType = g % 2; // 0: morskie + grupa C + grupa D; 1: wszystkie gałęzie + grupa F + grupa E/D
+
+                // 3. Dobór 6 luk w Etapie 3
+                const selectedGaps = [];
+                for (let i = 0; i < 6; i++) {
+                    const idx = (g * 2 + i) % GAP_POOL.length;
+                    selectedGaps.push(GAP_POOL[idx]);
+                }
+
+                // 4. Dane kalkulacyjne w Etapie 4 (unikalne liczby dla każdej grupy 1..16)
+                const commodities = [
+                    { name: '10 palet pomp przemysłowych', route: 'Poznań → Port Gdynia → Santos (Brazylia)' },
+                    { name: '16 palet agregatów chłodniczych', route: 'Wrocław → Port Gdańsk → Nowy Jork (USA)' },
+                    { name: '20 palet komponentów automatyki', route: 'Kraków → Port Gdynia → Tokio (Japonia)' },
+                    { name: '14 palet maszyn pakujących', route: 'Bydgoszcz → Port Gdańsk → Montreal (Kanada)' }
+                ];
+                const comm = commodities[(g - 1) % commodities.length];
+
+                const prodCost = 80000 + g * 5000;          // np. 85 000 .. 160 000 PLN
+                const marginPct = 15 + (g % 3) * 5;         // 15%, 20% lub 25%
+                const marginVal = Math.round(prodCost * (marginPct / 100));
+                const loadingLocal = 400 + (g % 4) * 100;   // 400..700 PLN
+                const exportClearance = 300 + (g % 3) * 100;// 300..500 PLN
+                const inlandToPort = 2000 + g * 150;        // 2150..4400 PLN
+                const portThcAndLoad = 1200 + (g % 5) * 200;// 1200..2000 PLN
+                const seaFreight = 9000 + g * 500;          // 9500..17000 PLN
+                const seaInsurance = 800 + (g % 4) * 200;   // 800..1400 PLN
+                const importDutyAndClearance = 6000 + g * 400; // 6400..12400 PLN
+                const destInland = 2200 + (g % 5) * 300;    // 2200..3400 PLN
+
+                const exw = prodCost + marginVal;
+                const fca = exw + loadingLocal + exportClearance;
+                const fob = fca + inlandToPort + portThcAndLoad;
+                const cif = fob + seaFreight + seaInsurance;
+                const ddp = cif + importDutyAndClearance + destInland;
+
+                // Wybór 4 formuł do obliczenia dla danej grupy (zawsze EXW jako baza + 3 kolejne)
+                const calcTargets = (g % 2 === 1)
+                    ? [
+                        { key: 'EXW', label: 'Cena EXW (zakład eksportera w Polsce)', value: exw },
+                        { key: 'FCA', label: 'Cena FCA (zakład eksportera – załadunek + odprawa eksp.)', value: fca },
+                        { key: 'FOB', label: 'Cena FOB (port załadunku w Polsce)', value: fob },
+                        { key: 'CIF', label: 'Cena CIF (port przeznaczenia za granicą)', value: cif }
+                    ]
+                    : [
+                        { key: 'EXW', label: 'Cena EXW (zakład eksportera w Polsce)', value: exw },
+                        { key: 'FOB', label: 'Cena FOB (port załadunku w Polsce)', value: fob },
+                        { key: 'CIF', label: 'Cena CIF (port przeznaczenia za granicą)', value: cif },
+                        { key: 'DDP', label: 'Cena DDP (magazyn kupującego za granicą)', value: ddp }
+                    ];
+
+                return {
+                    group: g,
+                    scenarios: selectedScenarios,
+                    step2VariantType,
+                    gaps: selectedGaps,
+                    calc: {
+                        commodity: comm.name,
+                        route: comm.route,
+                        prodCost,
+                        marginPct,
+                        marginVal,
+                        loadingLocal,
+                        exportClearance,
+                        inlandToPort,
+                        portThcAndLoad,
+                        seaFreight,
+                        seaInsurance,
+                        importDutyAndClearance,
+                        destInland,
+                        exw,
+                        fca,
+                        fob,
+                        cif,
+                        ddp,
+                        targets: calcTargets
+                    }
+                };
+            }
+
+            /* ==========================================================================
+               2. STAN APLIKACJI I PUNKTACJA
+               ========================================================================== */
+            const APP_STATE = {
+                group: 1,
+                className: '4 TL',
+                student1: '',
+                student2: '',
+                currentStep: 0,
+                maxUnlockedStep: 0,
+                completedSteps: { 1: false, 2: false, 3: false, 4: false },
+                scores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+                maxScores: { 1: 12, 2: 6, 3: 6, 4: 8 },
+                revealedHints: new Set(),
+                totalHintsCount: 5,
+                penaltyPerHint: 2.0,
+                maxGradeWhenAllHintsUsed: '3-',
+                timeLimitSeconds: 40 * 60,
+                remainingSeconds: 40 * 60,
+                timerId: null,
+                startTime: null,
+                finished: false,
+                variant: buildVariantForGroup(1)
+            };
+
+            function formatPL(num) {
+                return Number(num).toLocaleString('pl-PL', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            }
+
+            function round2(n) {
+                return Math.round(n * 100) / 100;
+            }
+
+            function computeGradeFromPct(pct) {
+                if (pct >= 100) return { short: '6', full: 'celujący (6)' };
+                if (pct >= 96) return { short: '5+', full: 'bardzo dobry plus (5+)' };
+                if (pct >= 91) return { short: '5', full: 'bardzo dobry (5)' };
+                if (pct >= 88) return { short: '5-', full: 'bardzo dobry minus (5-)' };
+                if (pct >= 84) return { short: '4+', full: 'dobry plus (4+)' };
+                if (pct >= 76) return { short: '4', full: 'dobry (4)' };
+                if (pct >= 72) return { short: '4-', full: 'dobry minus (4-)' };
+                if (pct >= 67) return { short: '3+', full: 'dostateczny plus (3+)' };
+                if (pct >= 56) return { short: '3', full: 'dostateczny (3)' };
+                if (pct >= 51) return { short: '3-', full: 'dostateczny minus (3-)' };
+                if (pct >= 46) return { short: '2+', full: 'dopuszczający plus (2+)' };
+                if (pct >= 41) return { short: '2', full: 'dopuszczający (2)' };
+                if (pct >= 39) return { short: '2-', full: 'dopuszczający minus (2-)' };
+                return { short: '1', full: 'niedostateczny (1)' };
+            }
+
+            function getScoreSummary() {
+                const rawPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
+                const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
+                const penaltyPts = round2(APP_STATE.revealedHints.size * APP_STATE.penaltyPerHint);
+                const netPts = Math.max(0, round2(rawPts - penaltyPts));
+                let pct = Math.round((netPts / maxPts) * 100);
+
+                const allHintsUsed = APP_STATE.revealedHints.size >= APP_STATE.totalHintsCount;
+                if (allHintsUsed && pct > 55) {
+                    pct = 55;
+                }
+
+                let gradeObj = computeGradeFromPct(pct);
+                const gradeOrder = ['1', '2-', '2', '2+', '3-', '3', '3+', '4-', '4', '4+', '5-', '5', '5+', '6'];
+                if (allHintsUsed && gradeOrder.indexOf(gradeObj.short) > gradeOrder.indexOf('3-')) {
+                    gradeObj = { short: '3-', full: 'dostateczny minus (3-) [limit po użyciu wszystkich podpowiedzi]' };
+                }
+
+                return { rawPts, maxPts, penaltyPts, netPts, pct, gradeObj, allHintsUsed };
+            }
+
+            function updateHUD() {
+                const s = getScoreSummary();
+                document.getElementById('hudGroupBadge').textContent = APP_STATE.startTime
+                    ? `Grupa #${APP_STATE.group} (${APP_STATE.student1} & ${APP_STATE.student2})`
+                    : 'Grupa: nie wybrano';
+
+                document.getElementById('hudHintsPenalty').textContent =
+                    `Podpowiedzi: ${APP_STATE.revealedHints.size}/${APP_STATE.totalHintsCount} (-${formatPL(s.penaltyPts)} pkt)`;
+
+                const scoreBadge = document.getElementById('hudScoreBadge');
+                if (APP_STATE.finished) {
+                    scoreBadge.textContent = `Wynik: ${formatPL(s.netPts)} / ${s.maxPts} pkt (${s.pct}%) • Ocena: ${s.gradeObj.short}`;
+                } else {
+                    scoreBadge.textContent = `Wynik: po zakończeniu (max ${s.maxPts} pkt)`;
+                }
+            }
+
+            window.toggleHint = function (hintId) {
+                const el = document.getElementById(hintId);
+                if (!el) return;
+                const willOpen = !el.classList.contains('open');
+                el.classList.toggle('open');
+                if (willOpen && !APP_STATE.revealedHints.has(hintId)) {
+                    APP_STATE.revealedHints.add(hintId);
+                    updateHUD();
+                }
+            };
+
+            /* ==========================================================================
+               3. INICJALIZACJA WYBORU GRUP 1..16 I START
+               ========================================================================== */
+            function initSelectors() {
+                const groupSelect = document.getElementById('groupSelect');
+                const teacherGroupPicker = document.getElementById('teacherGroupPicker');
+                groupSelect.innerHTML = '<option value="">-- Wybierz numer grupy (1–16) --</option>';
+                teacherGroupPicker.innerHTML = '';
+
+                for (let i = 1; i <= 16; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(i);
+                    opt.textContent = `Grupa #${i} (Wariant #${i} – para dwuosobowa)`;
+                    groupSelect.appendChild(opt);
+
+                    const tOpt = document.createElement('option');
+                    tOpt.value = String(i);
+                    tOpt.textContent = `Grupa #${i}`;
+                    teacherGroupPicker.appendChild(tOpt);
+                }
+            }
+
+            window.startExam = function () {
+                const gVal = document.getElementById('groupSelect').value;
+                const cls = document.getElementById('classInput').value.trim();
+                const s1 = document.getElementById('student1Input').value.trim();
+                const s2 = document.getElementById('student2Input').value.trim();
+                const errEl = document.getElementById('startError');
+
+                if (!gVal || !cls || !s1 || !s2) {
+                    errEl.textContent = 'Uzupełnij wszystkie pola: wybierz numer grupy (1–16), wpisz klasę oraz imię i nazwisko obu osób w parze.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                errEl.classList.add('hidden');
+                APP_STATE.group = Number(gVal);
+                APP_STATE.className = cls;
+                APP_STATE.student1 = s1;
+                APP_STATE.student2 = s2;
+                APP_STATE.variant = buildVariantForGroup(APP_STATE.group);
+                APP_STATE.startTime = new Date();
+                APP_STATE.maxUnlockedStep = 1;
+
+                renderAllSteps();
+                startTimer();
+                updateHUD();
+                goToStep(1);
+            };
+
+            function startTimer() {
+                if (APP_STATE.timerId) clearInterval(APP_STATE.timerId);
+                APP_STATE.timerId = setInterval(() => {
+                    if (APP_STATE.finished) {
+                        clearInterval(APP_STATE.timerId);
+                        return;
+                    }
+                    APP_STATE.remainingSeconds--;
+                    if (APP_STATE.remainingSeconds <= 0) {
+                        APP_STATE.remainingSeconds = 0;
+                        clearInterval(APP_STATE.timerId);
+                        finishExam(true);
+                        return;
+                    }
+                    const m = Math.floor(APP_STATE.remainingSeconds / 60);
+                    const s = APP_STATE.remainingSeconds % 60;
+                    document.getElementById('hudTimer').textContent =
+                        `⏱ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                }, 1000);
+            }
+
+            window.goToStep = function (step) {
+                if (step > 0 && !APP_STATE.startTime) return;
+                if (step > APP_STATE.maxUnlockedStep && !APP_STATE.finished) return;
+
+                APP_STATE.currentStep = step;
+                for (let i = 0; i <= 5; i++) {
+                    const sec = document.getElementById(`screen-${i}`);
+                    if (sec) sec.classList.toggle('hidden', i !== step);
+                }
+
+                document.querySelectorAll('.step-pill').forEach(pill => {
+                    const pStep = Number(pill.dataset.step);
+                    pill.classList.remove('active', 'unlocked', 'completed');
+                    if (pStep === step) pill.classList.add('active');
+                    else if (APP_STATE.completedSteps[pStep]) pill.classList.add('completed', 'unlocked');
+                    else if (pStep <= APP_STATE.maxUnlockedStep) pill.classList.add('unlocked');
+                });
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            /* ==========================================================================
+               4. RENDEROWANIE ZADAŃ DLA WYBRANEJ GRUPY (1..16)
+               ========================================================================== */
+            function renderAllSteps() {
+                const v = APP_STATE.variant;
+                document.getElementById('step1GroupLabel').textContent = `Grupa #${v.group}`;
+                document.getElementById('step4GroupLabel').textContent = `Grupa #${v.group}`;
+
+                // ETAP 1: 6 scenariuszy do wyboru konkretnej reguły
+                const s1Container = document.getElementById('step1ScenariosContainer');
+                s1Container.innerHTML = v.scenarios.map((sc, idx) => `
+                    <div class="scenario-item">
+                        <div class="scenario-header">
+                            <strong>Przypadek ${idx + 1} z 6 (2 pkt)</strong>
+                            <span class="scenario-badge">${sc.tag}</span>
+                        </div>
+                        <p style="font-size: 14px; color: var(--text-primary); margin-bottom: 10px;">${sc.text}</p>
+                        <div style="max-width: 480px;">
+                            <label for="s1_ans_${idx}">Wybierz konkretną regułę handlową:</label>
+                            <select id="s1_ans_${idx}">
+                                ${RULE_OPTIONS.map(o => `<option value="${o.value}">${o.label}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                `).join('');
+
+                // ETAP 2: Klasyfikacja gałęzi transportu i grup literowych
+                const s2Container = document.getElementById('step2ContentContainer');
+                if (v.step2VariantType === 0) {
+                    s2Container.innerHTML = `
+                        <div class="scenario-item">
+                            <h3>2A. Podział Incoterms® 2020 według rodzaju transportu (2 pkt)</h3>
+                            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                Wpisz wszystkie <strong>4 reguły</strong> mające zastosowanie <strong>wyłącznie w transporcie morskim i wodnym śródlądowym</strong> (oddziel je przecinkami):
+                            </p>
+                            <input type="text" id="s2_q1" placeholder="np. XXX, YYY, ZZZ, QQQ">
+                        </div>
+                        <div class="scenario-item">
+                            <h3>2B. Grupa C – Główny transport opłacony przez sprzedającego (2 pkt)</h3>
+                            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                Wymień wszystkie <strong>4 reguły należące do grupy C</strong> (oddziel je przecinkami):
+                            </p>
+                            <input type="text" id="s2_q2" placeholder="np. XXX, YYY, ZZZ, QQQ">
+                        </div>
+                        <div class="scenario-item">
+                            <h3>2C. Grupa D – Dostawa do miejsca przeznaczenia (2 pkt)</h3>
+                            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                Wymień wszystkie <strong>3 reguły należące do grupy D</strong> według Incoterms® 2020 (oddziel je przecinkami):
+                            </p>
+                            <input type="text" id="s2_q3" placeholder="np. XXX, YYY, ZZZ">
+                        </div>
+                    `;
+                } else {
+                    s2Container.innerHTML = `
+                        <div class="scenario-item">
+                            <h3>2A. Podział Incoterms® 2020 według rodzaju transportu (2 pkt)</h3>
+                            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                Wpisz wszystkie <strong>7 reguł</strong> mających zastosowanie <strong>we wszystkich gałęziach transportu</strong> (oddziel je przecinkami):
+                            </p>
+                            <input type="text" id="s2_q1" placeholder="np. EXW, FCA, ...">
+                        </div>
+                        <div class="scenario-item">
+                            <h3>2B. Grupa F – Główny transport nieopłacony przez sprzedającego (2 pkt)</h3>
+                            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                Wymień wszystkie <strong>3 reguły należące do grupy F</strong> (oddziel je przecinkami):
+                            </p>
+                            <input type="text" id="s2_q2" placeholder="np. XXX, YYY, ZZZ">
+                        </div>
+                        <div class="scenario-item">
+                            <h3>2C. Reguły z obowiązkowym ubezpieczeniem ładunku przez sprzedającego (2 pkt)</h3>
+                            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                Wymień <strong>2 reguły Incoterms® 2020</strong>, w których sprzedający ma obowiązek zawrzeć umowę ubezpieczenia na rzecz kupującego:
+                            </p>
+                            <input type="text" id="s2_q3" placeholder="np. XXX, YYY">
+                        </div>
+                    `;
+                }
+
+                // ETAP 3: Uzupełnienie luk (franco, loco, Incoterms)
+                const s3Container = document.getElementById('step3GapsContainer');
+                s3Container.innerHTML = v.gaps.map((gItem, idx) => `
+                    <div class="scenario-item">
+                        <div class="scenario-header">
+                            <strong>Uzupełnienie ${idx + 1} z 6 (1 pkt)</strong>
+                        </div>
+                        <p style="font-size: 14px; color: var(--text-primary); margin-bottom: 10px;">${gItem.prompt}</p>
+                        <div style="max-width: 520px;">
+                            <select id="s3_gap_${idx}">
+                                <option value="">-- Wybierz właściwe uzupełnienie luki --</option>
+                                ${gItem.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                `).join('');
+
+                // ETAP 4: Kalkulacja kosztów dostawy
+                const c = v.calc;
+                const s4Container = document.getElementById('step4CalcContainer');
+                s4Container.innerHTML = `
+                    <div class="theory-box">
+                        <h4>📦 Specyfikacja kontraktu eksportowego — Grupa #${v.group}</h4>
+                        <p><strong>Przedmiot dostawy:</strong> ${c.commodity} &nbsp;|&nbsp; <strong>Trasa:</strong> ${c.route}</p>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Lp.</th>
+                                    <th>Pozycja kosztowa kontraktu</th>
+                                    <th>Wartość (PLN)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td>Koszt wytworzenia i pakowania towaru w zakładzie eksportera</td><td><strong>${formatPL(c.prodCost)} PLN</strong></td></tr>
+                                <tr><td>2</td><td>Planowana marża zysku eksportera (<strong>${c.marginPct}%</strong> od kosztu wytworzenia)</td><td><strong>${formatPL(c.marginVal)} PLN</strong></td></tr>
+                                <tr><td>3</td><td>Załadunek na samochód ciężarowy w zakładzie eksportera</td><td><strong>${formatPL(c.loadingLocal)} PLN</strong></td></tr>
+                                <tr><td>4</td><td>Odprawa celna eksportowa w Polsce</td><td><strong>${formatPL(c.exportClearance)} PLN</strong></td></tr>
+                                <tr><td>5</td><td>Transport samochodowy z zakładu do portu załadunku w Polsce</td><td><strong>${formatPL(c.inlandToPort)} PLN</strong></td></tr>
+                                <tr><td>6</td><td>Opłaty terminalowe (THC) i załadunek na pokład statku w porcie załadunku</td><td><strong>${formatPL(c.portThcAndLoad)} PLN</strong></td></tr>
+                                <tr><td>7</td><td>Fracht morski do portu przeznaczenia</td><td><strong>${formatPL(c.seaFreight)} PLN</strong></td></tr>
+                                <tr><td>8</td><td>Ubezpieczenie transportowe (cargo) na trasie morskiej</td><td><strong>${formatPL(c.seaInsurance)} PLN</strong></td></tr>
+                                <tr><td>9</td><td>Odprawa celna importowa i cło w kraju importera</td><td><strong>${formatPL(c.importDutyAndClearance)} PLN</strong></td></tr>
+                                <tr><td>10</td><td>Transport lądowy z portu przeznaczenia do magazynu kupującego</td><td><strong>${formatPL(c.destInland)} PLN</strong></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid-2" style="margin-top: 14px;">
+                        ${c.targets.map((t, idx) => `
+                            <div class="scenario-item" style="margin-bottom: 0;">
+                                <label for="s4_calc_${idx}">${idx + 1}. ${t.label} [PLN] (2 pkt):</label>
+                                <input type="number" id="s4_calc_${idx}" placeholder="Wpisz kwotę w PLN (np. 125000)" step="1">
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            /* ==========================================================================
+               5. OCENIANIE POSZCZEGÓLNYCH ETAPÓW
+               ========================================================================== */
+            function parseCodeList(raw) {
+                return (raw || '')
+                    .toUpperCase()
+                    .split(/[,;\s\/]+/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+            }
+
+            function setsEqual(arrA, arrB) {
+                const a = Array.from(new Set(arrA)).sort();
+                const b = Array.from(new Set(arrB)).sort();
+                return a.length === b.length && a.every((val, i) => val === b[i]);
+            }
+
+            function gradeStep1() {
+                const v = APP_STATE.variant;
+                let pts = 0;
+                v.scenarios.forEach((sc, idx) => {
+                    const el = document.getElementById(`s1_ans_${idx}`);
+                    if (el && el.value === sc.answer) pts += 2;
+                });
+                APP_STATE.scores[1] = pts;
+                APP_STATE.completedSteps[1] = true;
+            }
+
+            function gradeStep2() {
+                const v = APP_STATE.variant;
+                const q1 = parseCodeList(document.getElementById('s2_q1')?.value);
+                const q2 = parseCodeList(document.getElementById('s2_q2')?.value);
+                const q3 = parseCodeList(document.getElementById('s2_q3')?.value);
+
+                let pts = 0;
+                if (v.step2VariantType === 0) {
+                    if (setsEqual(q1, ['FAS', 'FOB', 'CFR', 'CIF'])) pts += 2;
+                    if (setsEqual(q2, ['CPT', 'CIP', 'CFR', 'CIF'])) pts += 2;
+                    if (setsEqual(q3, ['DAP', 'DPU', 'DDP'])) pts += 2;
+                } else {
+                    if (setsEqual(q1, ['EXW', 'FCA', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'])) pts += 2;
+                    if (setsEqual(q2, ['FCA', 'FAS', 'FOB'])) pts += 2;
+                    if (setsEqual(q3, ['CIF', 'CIP'])) pts += 2;
+                }
+                APP_STATE.scores[2] = pts;
+                APP_STATE.completedSteps[2] = true;
+            }
+
+            function gradeStep3() {
+                const v = APP_STATE.variant;
+                let pts = 0;
+                v.gaps.forEach((gItem, idx) => {
+                    const el = document.getElementById(`s3_gap_${idx}`);
+                    if (el && el.value === gItem.answer) pts += 1;
+                });
+                APP_STATE.scores[3] = pts;
+                APP_STATE.completedSteps[3] = true;
+            }
+
+            function gradeStep4() {
+                const v = APP_STATE.variant;
+                let pts = 0;
+                v.calc.targets.forEach((t, idx) => {
+                    const el = document.getElementById(`s4_calc_${idx}`);
+                    const val = Number((el?.value || '').replace(/\s+/g, '').replace(',', '.'));
+                    if (!isNaN(val) && Math.abs(val - t.value) <= 1) pts += 2;
+                });
+                APP_STATE.scores[4] = pts;
+                APP_STATE.completedSteps[4] = true;
+            }
+
+            window.completeStep1 = function () {
+                gradeStep1();
+                APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 2);
+                updateHUD();
+                goToStep(2);
+            };
+
+            window.completeStep2 = function () {
+                gradeStep2();
+                APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 3);
+                updateHUD();
+                goToStep(3);
+            };
+
+            window.completeStep3 = function () {
+                gradeStep3();
+                APP_STATE.maxUnlockedStep = Math.max(APP_STATE.maxUnlockedStep, 4);
+                updateHUD();
+                goToStep(4);
+            };
+
+            window.finishExam = function (byTimeout) {
+                gradeStep1();
+                gradeStep2();
+                gradeStep3();
+                gradeStep4();
+                APP_STATE.finished = true;
+                APP_STATE.maxUnlockedStep = 5;
+                if (APP_STATE.timerId) clearInterval(APP_STATE.timerId);
+
+                const s = getScoreSummary();
+                const now = new Date();
+                const elapsedSec = APP_STATE.timeLimitSeconds - APP_STATE.remainingSeconds;
+                const elMin = Math.floor(elapsedSec / 60);
+                const elSec = elapsedSec % 60;
+
+                document.getElementById('certGroupTitle').textContent = `Grupa #${APP_STATE.group} (Wariant #${APP_STATE.group})`;
+                document.getElementById('certStudentsNames').textContent = `${APP_STATE.student1}  •  ${APP_STATE.student2}`;
+                document.getElementById('certClass').textContent = APP_STATE.className;
+                document.getElementById('certTime').textContent = `${elMin} min ${String(elSec).padStart(2, '0')} s` + (byTimeout ? ' (limit czasu)' : '');
+                document.getElementById('certDateTime').textContent = now.toLocaleString('pl-PL');
+
+                document.getElementById('certPercent').textContent = `${s.pct}%`;
+                document.getElementById('certPoints').textContent = `${formatPL(s.netPts)} / ${s.maxPts} pkt`;
+                document.getElementById('certGradeBadge').textContent = s.gradeObj.short;
+                document.getElementById('certGradeFull').textContent = s.gradeObj.full;
+                document.getElementById('certPenaltyInfo').textContent =
+                    `Punkty surowe: ${formatPL(s.rawPts)} pkt • Odsłonięte podpowiedzi: ${s.allHintsUsed ? APP_STATE.totalHintsCount : APP_STATE.revealedHints.size} / ${APP_STATE.totalHintsCount} • Punkty karne: -${formatPL(s.penaltyPts)} pkt`;
+
+                const v = APP_STATE.variant;
+                document.getElementById('certBreakdown').innerHTML = `
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Etap sprawdzianu</th>
+                                    <th>Uzyskane punkty</th>
+                                    <th>Maksimum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Etap 1: Dobór konkretnej formuły do 6 przypadków</td><td><strong>${APP_STATE.scores[1]} pkt</strong></td><td>12 pkt</td></tr>
+                                <tr><td>Etap 2: Klasyfikacja gałęzi transportu i grup E/F/C/D</td><td><strong>${APP_STATE.scores[2]} pkt</strong></td><td>6 pkt</td></tr>
+                                <tr><td>Etap 3: Uzupełnienie luk (franco, loco, Incoterms 2020)</td><td><strong>${APP_STATE.scores[3]} pkt</strong></td><td>6 pkt</td></tr>
+                                <tr><td>Etap 4: Kalkulacja kosztów dostawy (${v.calc.targets.map(t => t.key).join(', ')})</td><td><strong>${APP_STATE.scores[4]} pkt</strong></td><td>8 pkt</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                updateHUD();
+                goToStep(5);
+            };
+
+            window.copyReportSummary = function () {
+                const s = getScoreSummary();
+                const text = [
+                    `WARSZTAT GRUPOWY: INCOTERMS 2020, FRANCO, LOCO`,
+                    `Grupa: #${APP_STATE.group} | Klasa: ${APP_STATE.className}`,
+                    `Uczniowie: ${APP_STATE.student1}, ${APP_STATE.student2}`,
+                    `Wynik: ${formatPL(s.netPts)} / ${s.maxPts} pkt (${s.pct}%) | Ocena: ${s.gradeObj.short}`,
+                    `Etapy: E1=${APP_STATE.scores[1]}/12, E2=${APP_STATE.scores[2]}/6, E3=${APP_STATE.scores[3]}/6, E4=${APP_STATE.scores[4]}/8 | Podpowiedzi: ${APP_STATE.revealedHints.size}/5 (-${formatPL(s.penaltyPts)} pkt)`
+                ].join('\n');
+                navigator.clipboard?.writeText(text);
+                document.getElementById('copyFeedback').textContent = 'Skopiowano podsumowanie wyniku do schowka!';
+            };
+
+            /* ==========================================================================
+               6. PANEL NAUCZYCIELA (PIN: 7559)
+               ========================================================================== */
+            window.openTeacherModal = function () {
+                document.getElementById('teacherModal').classList.add('open');
+            };
+
+            window.closeTeacherModal = function () {
+                document.getElementById('teacherModal').classList.remove('open');
+            };
+
+            window.unlockTeacherPanel = function () {
+                const entered = (document.getElementById('teacherPinInput').value || '').trim();
+                const errEl = document.getElementById('teacherPinError');
+                if (entered === _0xPIN) {
+                    errEl.textContent = '';
+                    document.getElementById('teacherPinGate').classList.add('hidden');
+                    document.getElementById('teacherKeyContent').classList.remove('hidden');
+                    document.getElementById('teacherGroupPicker').value = String(APP_STATE.group || 1);
+                    renderTeacherKey();
+                } else {
+                    errEl.textContent = 'Nieprawidłowy kod PIN.';
+                }
+            };
+
+            window.toggleSourceLock = function () {
+                sourceLockActive = !sourceLockActive;
+                alert(sourceLockActive ? 'Blokada menu kontekstowego i skrótów WŁĄCZONA.' : 'Blokada menu kontekstowego i skrótów WYŁĄCZONA.');
+            };
+
+            window.renderTeacherKey = function () {
+                const g = Number(document.getElementById('teacherGroupPicker').value) || 1;
+                const v = buildVariantForGroup(g);
+
+                const s2Answers = (v.step2VariantType === 0)
+                    ? '2A (morskie): FAS, FOB, CFR, CIF | 2B (grupa C): CPT, CIP, CFR, CIF | 2C (grupa D): DAP, DPU, DDP'
+                    : '2A (wszystkie): EXW, FCA, CPT, CIP, DAP, DPU, DDP | 2B (grupa F): FCA, FAS, FOB | 2C (ubezpieczenie): CIF, CIP';
+
+                document.getElementById('teacherKeyDetails').innerHTML = `
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr><th>Etap / Zadanie</th><th>Poprawna odpowiedź — Grupa #${g}</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="2" style="background: rgba(245,158,11,0.12); color: #fbbf24; font-weight: 700;">ETAP 1: Dobór konkretnej formuły (12 pkt)</td></tr>
+                                ${v.scenarios.map((sc, i) => `
+                                    <tr>
+                                        <td>Przypadek ${i + 1} (${sc.tag})</td>
+                                        <td><strong>${sc.answer}</strong> — <span style="color: var(--text-secondary); font-size: 12.5px;">${sc.explanation}</span></td>
+                                    </tr>
+                                `).join('')}
+
+                                <tr><td colspan="2" style="background: rgba(59,130,246,0.12); color: #60a5fa; font-weight: 700;">ETAP 2: Klasyfikacja gałęzi i grup (6 pkt)</td></tr>
+                                <tr><td>Zestaw 2A–2C</td><td><strong>${s2Answers}</strong></td></tr>
+
+                                <tr><td colspan="2" style="background: rgba(16,185,129,0.12); color: #34d399; font-weight: 700;">ETAP 3: Uzupełnienie luk (6 pkt)</td></tr>
+                                ${v.gaps.map((gp, i) => `
+                                    <tr>
+                                        <td>Luka ${i + 1} (${gp.id})</td>
+                                        <td><strong>${gp.answer}</strong></td>
+                                    </tr>
+                                `).join('')}
+
+                                <tr><td colspan="2" style="background: rgba(245,158,11,0.12); color: #fbbf24; font-weight: 700;">ETAP 4: Kalkulacja kosztów dostawy (8 pkt)</td></tr>
+                                ${v.calc.targets.map((t, i) => `
+                                    <tr>
+                                        <td>${i + 1}. ${t.label}</td>
+                                        <td><strong>${formatPL(t.value)} PLN</strong></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            };
+
+            initSelectors();
+        })();
+    </script>
+</body>
+</html>

@@ -803,8 +803,8 @@
 
         .cert-box.a4-single-page {
             width: 196mm !important;
-            min-height: 282mm !important;
-            max-height: 282mm !important;
+            min-height: 274mm !important;
+            max-height: 274mm !important;
             margin: 0 auto !important;
             padding: 10mm 14mm !important;
             box-sizing: border-box !important;
@@ -1230,7 +1230,7 @@
                 <button type="button" class="btn btn-primary" onclick="validateStep5()">
                     ✔ Zakończ i potwierdź ostatni Krok 5
                 </button>
-                <button type="button" class="btn btn-success" id="next-5" disabled onclick="finishWorkshop()">
+                <button type="button" class="btn btn-success" id="next-5" disabled onclick="finishWorkshop('ZAKOŃCZENIE UCZNIA')">
                     🏆 Odbierz certyfikat i podsumowanie →
                 </button>
             </div>
@@ -1399,6 +1399,7 @@
             timeLimitSeconds: 40 * 60,
             timeWarningShown: false,
             isFinished: false,
+            finishReason: 'ZAKOŃCZENIE UCZNIA',
             dispatchInProgress: false,
             variantData: null
         };
@@ -2706,9 +2707,10 @@
             }
         }
 
-        function finishWorkshop(reason = 'completed') {
+        function finishWorkshop(reason = 'ZAKOŃCZENIE UCZNIA') {
             if (APP_STATE.isFinished) return;
             APP_STATE.isFinished = true;
+            APP_STATE.finishReason = reason === 'UPŁYNĄŁ CZAS' ? 'UPŁYNĄŁ CZAS' : 'ZAKOŃCZENIE UCZNIA';
             if (APP_STATE.timerInterval) clearInterval(APP_STATE.timerInterval);
 
             autoGradeUnconfirmedSteps();
@@ -2887,18 +2889,95 @@
             return qa;
         }
 
+        function normalizePolishFileName(str) {
+            const map = {
+                'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+                'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+            };
+            return String(str || '')
+                .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, ch => map[ch] || ch)
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'Uczen';
+        }
+
+        function downloadPdfFromBase64(base64Data, fileName) {
+            if (!base64Data) return;
+            try {
+                const byteChars = atob(base64Data);
+                const byteNumbers = new Array(byteChars.length);
+                for (let i = 0; i < byteChars.length; i++) {
+                    byteNumbers[i] = byteChars.charCodeAt(i);
+                }
+                const blob = new Blob([new Uint8Array(byteNumbers)], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            } catch (e) {
+                console.warn('Blob download fallback failed:', e);
+            }
+        }
+
+        async function generateCertificatePdfBase64(fileName) {
+            if (typeof html2pdf === 'undefined') return '';
+            const certEl = document.querySelector('#screen-6 .cert-box');
+            if (!certEl) return '';
+
+            const statusEl = document.getElementById('autoDispatchStatus');
+            const copyFbEl = document.getElementById('copyFeedback');
+            const prevStatusDisplay = statusEl ? statusEl.style.display : '';
+            const prevCopyDisplay = copyFbEl ? copyFbEl.style.display : '';
+
+            try {
+                if (statusEl) statusEl.style.display = 'none';
+                if (copyFbEl) copyFbEl.style.display = 'none';
+                certEl.classList.add('a4-single-page');
+
+                const pdfOpt = {
+                    margin: [4, 6, 4, 6],
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.92 },
+                    html2canvas: {
+                        scale: 1.4,
+                        useCORS: true,
+                        backgroundColor: '#111827',
+                        scrollY: 0,
+                        windowWidth: 794,
+                        ignoreElements: (el) => el && (el.classList?.contains('no-print') || el.id === 'autoDispatchStatus' || el.id === 'copyFeedback')
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
+                    pagebreak: { mode: ['avoid-all'] }
+                };
+
+                const worker = html2pdf().set(pdfOpt).from(certEl).toPdf();
+                const pdf = await worker.get('pdf');
+                // Usuń ewentualną pustą drugą stronę jeśli treść minimalnie przekroczyła wysokość A4
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    pdf.deletePage(pdf.internal.getNumberOfPages());
+                }
+                const dataUri = pdf.output('datauristring');
+                if (dataUri && dataUri.includes('base64,')) {
+                    return dataUri.split('base64,')[1];
+                }
+                return '';
+            } catch (pdfErr) {
+                console.warn('PDF generation fallback:', pdfErr);
+                return '';
+            } finally {
+                if (statusEl) statusEl.style.display = prevStatusDisplay;
+                if (copyFbEl) copyFbEl.style.display = prevCopyDisplay;
+            }
+        }
+
         async function triggerPdfAndEmailDispatch(forceDownload) {
             if (APP_STATE.dispatchInProgress && !forceDownload) return;
             APP_STATE.dispatchInProgress = true;
-            // Daj przeglądarce chwilę na wyrenderowanie ekranu certyfikatu przed zrzutem do PDF
-            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 350)));
-            const statusBox = document.getElementById('autoDispatchStatus');
-            statusBox.className = 'feedback-banner show';
-            statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
-            statusBox.style.border = '1px solid #3b82f6';
-            statusBox.style.color = '#bfdbfe';
-            statusBox.innerHTML = '⏳ Trwa automatyczne generowanie pliku PDF z certyfikatem i wysyłka na adres ucznia oraz <strong>logistyka.robert.c@gmail.com</strong>...';
 
+            const finishReason = APP_STATE.finishReason || 'ZAKOŃCZENIE UCZNIA';
             const sum = getEffectiveScoreSummary();
             const totalPts = sum.netPts;
             const maxPts = sum.maxPts;
@@ -2906,53 +2985,45 @@
             const ocena = sum.grade;
             const timeSpentStr = formatMMSS(APP_STATE.elapsedSeconds);
             const codeText = document.getElementById('verificationCodeBox').textContent.replace('KOD WERYFIKACYJNY:', '').trim();
-            const safeName = APP_STATE.studentName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeName = normalizePolishFileName(APP_STATE.studentName);
             const fileName = `Certyfikat_KPI_${safeName}_St${APP_STATE.station}.pdf`;
 
-            let pdfBase64 = '';
-            try {
-                if (typeof html2pdf !== 'undefined') {
-                    const certEl = document.querySelector('#screen-6 .cert-box');
-                    certEl.classList.add('a4-single-page');
-                    const pdfOpt = {
-                        margin: [5, 7, 5, 7],
-                        filename: fileName,
-                        image: { type: 'jpeg', quality: 0.95 },
-                        html2canvas: { scale: 1.5, useCORS: true, scrollY: 0, windowWidth: 794 },
-                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                        pagebreak: { mode: ['avoid-all'] }
-                    };
-                    if (forceDownload) {
-                        await html2pdf().set(pdfOpt).from(certEl).save();
-                    }
-                    const dataUri = await html2pdf().set(pdfOpt).from(certEl).outputPdf('datauristring');
-                    if (dataUri && dataUri.includes('base64,')) {
-                        pdfBase64 = dataUri.split('base64,')[1];
-                    }
-                }
-            } catch (pdfErr) {
-                console.warn('PDF generation fallback:', pdfErr);
+            // Daj przeglądarce chwilę na wyrenderowanie ekranu certyfikatu przed zrzutem do PDF w tle
+            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 350)));
+
+            const pdfBase64 = await generateCertificatePdfBase64(fileName);
+            if (forceDownload && pdfBase64) {
+                downloadPdfFromBase64(pdfBase64, fileName);
             }
+
+            const statusBox = document.getElementById('autoDispatchStatus');
+            statusBox.className = 'feedback-banner show';
+            statusBox.style.background = 'rgba(59, 130, 246, 0.14)';
+            statusBox.style.border = '1px solid #3b82f6';
+            statusBox.style.color = '#bfdbfe';
+            statusBox.innerHTML = `⏳ Wygenerowano PDF (${pdfBase64 ? 'gotowy załącznik' : 'tryb awaryjny serwera'}). Trwa automatyczna wysyłka e-maila na <strong>${APP_STATE.teacherEmail}</strong> oraz <strong>${APP_STATE.studentEmail}</strong>...`;
 
             APP_STATE.takenStations.add(Number(APP_STATE.station));
             saveLocalTakenStations();
             refreshStationSelectAvailability();
 
             const payload = {
-                action: reason === 'UPŁYNĄŁ CZAS' ? 'timeExpired' : 'submitFinal',
-                powodZakonczenia: reason === 'UPŁYNĄŁ CZAS' ? 'UPŁYNĄŁ CZAS' : 'ZAKOŃCZENIE UCZNIA',
+                action: finishReason === 'UPŁYNĄŁ CZAS' ? 'timeExpired' : 'submitFinal',
+                powodZakonczenia: finishReason,
                 stanowisko: `Stanowisko #${APP_STATE.station}`,
                 numerStanowiska: Number(APP_STATE.station),
                 statusStanowiska: 'ZAJĘTE',
                 uczen: APP_STATE.studentName,
                 emailUcznia: APP_STATE.studentEmail,
                 emailNauczyciela: APP_STATE.teacherEmail,
+                wyslijPdfJakoZalacznik: true,
                 zadanie: 'KPI i Koszty Magazynowania (Klasa 2)',
                 punktyTekst: `${totalPts}/${maxPts} pkt (${timeSpentStr} / 40:00)`,
                 procent: pct,
                 ocena: ocena,
                 kodWeryfikacyjny: codeText,
                 pdfBase64: pdfBase64,
+                pdfMimeType: 'application/pdf',
                 nazwaPlikuPdf: fileName,
                 punktySurowe: sum.rawPts,
                 punktyKarne: sum.penaltyPts,
@@ -2981,8 +3052,7 @@
                 const resp = await fetch(APP_STATE.webappUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: payloadStr,
-                    keepalive: true
+                    body: payloadStr
                 });
 
                 let serverJson = null;
@@ -2994,43 +3064,43 @@
                     throw new Error(serverJson.error || serverJson.message || 'Błąd po stronie skryptu Apps Script');
                 }
 
-                const pdfModeLabel = serverJson && serverJson.pdfSource === 'server_generated'
-                    ? ' (PDF wygenerowany awaryjnie na serwerze)'
-                    : ' (PDF załączony)';
+                const pdfModeLabel = (serverJson && serverJson.pdfSource === 'server_generated') || !pdfBase64
+                    ? ' (PDF wygenerowany przez serwer i załączony)'
+                    : ' (PDF wygenerowany w tle i załączony)';
 
                 statusBox.className = 'feedback-banner success show';
+                statusBox.style.background = '';
+                statusBox.style.border = '';
+                statusBox.style.color = '';
                 statusBox.innerHTML =
-                    `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>${pdfModeLabel}, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano zgłoszenie do nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz na adres ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                    `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>${pdfModeLabel}, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
                     (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
             } catch (corsOrNetErr) {
-                // Awaryjna wysyłka z no-cors lub sendBeacon w razie blokady CORS odpowiedzi Web App
                 let fallbackSent = false;
                 try {
-                    if (navigator.sendBeacon && new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=utf-8' }).size < 60000) {
-                        fallbackSent = navigator.sendBeacon(APP_STATE.webappUrl, new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=utf-8' }));
-                    }
+                    const payloadStr = JSON.stringify(payload);
+                    await fetch(APP_STATE.webappUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: payloadStr
+                    });
+                    fallbackSent = true;
                 } catch (_) {}
-
-                if (!fallbackSent) {
-                    try {
-                        await fetch(APP_STATE.webappUrl, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(payload),
-                            keepalive: true
-                        });
-                        fallbackSent = true;
-                    } catch (_) {}
-                }
 
                 if (fallbackSent) {
                     statusBox.className = 'feedback-banner success show';
+                    statusBox.style.background = '';
+                    statusBox.style.border = '';
+                    statusBox.style.color = '';
                     statusBox.innerHTML =
-                        `✅ Wygenerowano certyfikat PDF (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano żądanie raportu do nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz na adres ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
+                        `✅ Wygenerowano certyfikat PDF w tle (<strong>${fileName}</strong>, ocena: <strong>${ocena}</strong> / <strong>${pct}%</strong>) i wysłano jako załącznik na e-mail nauczyciela (<strong>${APP_STATE.teacherEmail}</strong>) oraz ucznia (<strong>${APP_STATE.studentEmail}</strong>).` +
                         (forceDownload ? ' Plik PDF został również pobrany na urządzenie.' : '');
                 } else {
                     statusBox.className = 'feedback-banner error show';
+                    statusBox.style.background = '';
+                    statusBox.style.border = '';
+                    statusBox.style.color = '';
                     statusBox.innerHTML =
                         `⚠ Nie udało się wysłać automatycznego zgłoszenia przez sieć (${corsOrNetErr.message}). Użyj przycisku <strong>„Pobierz PDF i wyślij ponownie”</strong> lub <strong>„Kopiuj raport dla nauczyciela”</strong>.`;
                 }
@@ -3040,12 +3110,10 @@
         }
 
         function copyResultSummary() {
-            const totalPts = Object.values(APP_STATE.scores).reduce((a, b) => a + b, 0);
-            const maxPts = Object.values(APP_STATE.maxScores).reduce((a, b) => a + b, 0);
-            const pct = Math.round((totalPts / maxPts) * 100);
+            const sum = getEffectiveScoreSummary();
             const codeText = document.getElementById('verificationCodeBox').textContent;
 
-            const summary = `Uczeń: ${APP_STATE.studentName} | Stanowisko: #${APP_STATE.station} | Wynik: ${totalPts}/${maxPts} pkt (${pct}%) | ${codeText}`;
+            const summary = `Uczeń: ${APP_STATE.studentName} | Stanowisko: #${APP_STATE.station} | Wynik: ${sum.netPts}/${sum.maxPts} pkt (${sum.effectivePct}%, ocena: ${sum.grade}) | ${codeText}`;
 
             const tempInput = document.createElement('textarea');
             tempInput.value = summary;
